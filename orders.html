@@ -13,13 +13,14 @@
       --lotus-yellow-dark: #dca814;
       --lotus-navy: #102538;
       --lotus-green: #1e8468;
+      --lotus-green-soft: #e8f7f2;
       --lotus-red: #c92a2a;
       --bg-page: #f4f6f9;
       --bg-card: #ffffff;
       --border-soft: #dce3ec;
       --text-main: #102538;
       --text-muted: #5c6b7a;
-      --item-unscanned: #6c757d;
+      --item-unscanned: #495057;
       --item-scanned: #1e8468;
     }
 
@@ -38,7 +39,7 @@
       background-color: var(--lotus-yellow);
       padding: 10px 14px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
       border-bottom: 2px solid var(--lotus-yellow-dark);
@@ -48,32 +49,35 @@
       flex-wrap: wrap;
     }
 
-    .nav-order-stack {
+    .brand-lockup {
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .orders-under-btn-logo {
+    .orders-badge-logo {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       line-height: 0.95;
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 800;
+      background: #ffffff;
+      padding: 5px 9px;
+      border-radius: 6px;
       user-select: none;
     }
 
-    .orders-under-btn-logo .orders-word {
-      color: var(--lotus-yellow, #f4c430);
+    .orders-badge-logo .orders-word {
+      color: var(--lotus-navy);
       font-size: 13px;
       letter-spacing: -0.2px;
-      text-shadow: 0 1px 1px rgba(16, 37, 56, 0.25);
     }
 
-    .orders-under-btn-logo .web-word {
-      color: var(--lotus-green, #2a8c72);
+    .orders-badge-logo .web-word {
+      color: var(--lotus-green);
       font-size: 13px;
       letter-spacing: -0.2px;
     }
@@ -84,7 +88,7 @@
       font-size: 17px;
       background: #ffffff;
       color: var(--lotus-navy);
-      padding: 4px 12px;
+      padding: 6px 12px;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
@@ -96,7 +100,7 @@
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
     }
 
@@ -140,7 +144,7 @@
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-size: 13px !important;
       font-weight: 700 !important;
-      padding: 6px 12px !important;
+      padding: 7px 13px !important;
       line-height: 1.2 !important;
       border-radius: 6px !important;
       width: auto !important;
@@ -154,8 +158,13 @@
       transition: opacity 0.15s ease;
     }
 
-    .action-small-btn:hover {
+    .action-small-btn:hover:not(:disabled) {
       opacity: 0.9;
+    }
+
+    .action-small-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-nav {
@@ -175,9 +184,40 @@
 
     .action-small-btn.history-view-btn {
       margin-left: auto !important;
-      background-color: var(--lotus-yellow) !important;
+      background-color: var(--lotus-navy) !important;
       color: #ffffff !important;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 210px;
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      font-size: 14px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .filter-select {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
     }
 
     .order-list {
@@ -190,7 +230,12 @@
       background: #fffbeb;
       border: 1px solid #f3e2a3;
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 10px;
+    }
+
+    .history-record-row.is-received {
+      background: #f4fbf7;
+      border-color: #b7e4c7;
     }
 
     .history-inline-group {
@@ -200,8 +245,19 @@
       flex-wrap: wrap;
     }
 
+    .order-id-chip {
+      background: #ffffff;
+      border: 1px solid #e5d494;
+      color: var(--lotus-navy);
+      font-family: 'Prompt', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
     .stamp-badge {
-      background: var(--lotus-yellow);
+      background: var(--lotus-yellow-dark);
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
@@ -210,11 +266,12 @@
     }
 
     .order-sub {
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 13px;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -222,7 +279,7 @@
     .status-pill {
       font-size: 12px;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 6px;
       background: #e9ecef;
       color: var(--lotus-navy);
@@ -237,10 +294,24 @@
       background: #f8fafc;
       border: 1px solid var(--border-soft);
       border-radius: 6px;
-      padding: 10px;
+      padding: 10px 12px;
       margin-bottom: 12px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+
+    .scan-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #eef3f8;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     .product-stack {
@@ -255,13 +326,22 @@
       padding: 10px 12px;
       background: #ffffff;
       color: var(--item-unscanned);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       transition: all 0.2s ease;
     }
 
     .product-scan-card.scanned {
       border-color: var(--item-scanned);
-      background: #f2fbf6;
+      background: var(--lotus-green-soft);
       color: var(--item-scanned);
+    }
+
+    .product-info-main {
+      flex: 1;
+      min-width: 0;
     }
 
     .product-name {
@@ -282,12 +362,19 @@
       font-weight: 700;
     }
 
+    .product-right-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .scan-status-tag {
       display: inline-block;
-      margin-top: 4px;
       font-size: 12px;
       font-weight: 700;
-      padding: 1px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: #e9ecef;
       color: var(--item-unscanned);
@@ -296,6 +383,22 @@
     .product-scan-card.scanned .scan-status-tag {
       background: #d3f9d8;
       color: var(--item-scanned);
+    }
+
+    .toggle-scan-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-scan-btn:hover {
+      background: #f1f5f9;
     }
 
     .scanner-modal {
@@ -349,7 +452,7 @@
     .manual-barcode-row {
       display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
 
     .manual-barcode-row input {
@@ -360,17 +463,39 @@
       border: 1px solid var(--border-soft);
       border-radius: 6px;
     }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--lotus-navy);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(16, 37, 56, 0.25);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
   <header class="top-bar">
-    <div class="action-row">
-      <div class="nav-order-stack">
-        <a href="./index.html" class="action-small-btn btn-nav">&lt; หน้าสั่งสินค้า</a>
-        <div class="orders-under-btn-logo" aria-label="Orders Web">
-          <span class="orders-word">Orders</span>
-          <span class="web-word">Web</span>
-        </div>
+    <div class="brand-lockup">
+      <div class="orders-badge-logo" aria-label="Orders Web">
+        <span class="orders-word">Orders</span>
+        <span class="web-word">Web</span>
       </div>
       <span class="top-title">
         รับออร์เดอร์สินค้า
@@ -378,33 +503,50 @@
       </span>
     </div>
     <div class="action-row">
-      <button type="button" class="action-small-btn btn-nav" onclick="syncFromLocalStorage()">ดึงออร์เดอร์</button>
-      <button type="button" class="action-small-btn btn-clear" onclick="clearReceivedOrders()">Clear</button>
+      <button type="button" id="refreshOrdersBtn" class="action-small-btn btn-nav" onclick="fetchOrdersFromSheet(true)">ดึงออร์เดอร์</button>
+      <button type="button" class="action-small-btn btn-clear" onclick="clearReceivedOrders()">Clear รายการที่รับแล้ว</button>
     </div>
   </header>
 
   <main class="container">
     <section id="orderListView" class="card">
       <div class="card-header">
-        <span>รายการออร์เดอร์ที่ลูกค้าสั่งเข้ามา</span>
+        <span>รายการออร์เดอร์ที่รอรับ</span>
         <span id="orderSourceStatus" style="font-size:12px;color:var(--text-muted);">กำลังเชื่อมข้อมูลออร์เดอร์...</span>
       </div>
+
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="orderSearchInput"
+          class="filter-input"
+          placeholder="ค้นหารหัสออร์เดอร์ / ลูกค้า / วันที่..."
+          oninput="renderOrderList()"
+        />
+        <select id="orderStatusFilter" class="filter-select" onchange="renderOrderList()">
+          <option value="ALL">ทุกสถานะ</option>
+          <option value="PENDING">รอรับออร์เดอร์</option>
+          <option value="RECEIVED">รับออร์เดอร์แล้ว</option>
+        </select>
+      </div>
+
       <div id="orderListEl" class="order-list"></div>
     </section>
 
     <section id="orderDetailView" class="card" style="display:none;">
       <div class="card-header">
         <div class="action-row">
-          <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">&lt; รายการออร์เดอร์</button>
+          <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">รายการออร์เดอร์</button>
           <span id="detailOrderTitle">รายละเอียดออร์เดอร์</span>
         </div>
         <div class="action-row">
           <button type="button" class="action-small-btn btn-save" onclick="openCameraScanner()">สแกนบาร์โค้ด</button>
-          <button type="button" class="action-small-btn btn-save" onclick="markSelectedReceived()">รับออร์เดอร์</button>
+          <button type="button" id="markReceivedBtn" class="action-small-btn btn-save" onclick="markSelectedReceived()">รับออร์เดอร์</button>
         </div>
       </div>
 
       <div id="orderMetaBox" class="order-meta-box"></div>
+      <div id="scanSummaryBar" class="scan-summary-bar"></div>
       <div id="productStackEl" class="product-stack"></div>
     </section>
   </main>
@@ -426,19 +568,33 @@
     </div>
   </div>
 
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
   <script>
     const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
     const STORAGE_KEYS = ['order_app_saved_orders_v1', 'savedOrdersHistory', 'orderHistory', 'ordersData', 'webOrdersQueue'];
     const INTAKE_KEY = 'intakeReceivedOrders_v2';
 
     let orders = [];
-    let activeOrderIndex = 0;
+    let activeOrderId = '';
+    let toastTimer = null;
 
     let cameraStream = null;
     let scanLoopId = null;
     let barcodeDetector = null;
     let lastScannedCode = '';
     let lastScannedAt = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
 
     function setSourceStatus(text) {
       const el = document.getElementById('orderSourceStatus');
@@ -448,6 +604,15 @@
     function formatMoney2(num) {
       const n = Number(num) || 0;
       return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function parseItemsArray(raw) {
@@ -464,12 +629,21 @@
     function normalizeItem(it, idx) {
       const code = String(it.code || it.productCode || it.sku || it.id || `SKU-${idx + 1}`).trim();
       const barcode = String(it.barcode || it.barCode || it.ean || code).trim();
+      const qtyNum = Number(it.qty ?? it.quantity ?? 1);
+      const priceNum = Number(String(it.price ?? it.unitPrice ?? 0).replace(/[^0-9.-]+/g, ''));
+      const subtotalNum = Number(String(it.subtotal ?? '').replace(/[^0-9.-]+/g, ''));
+      const safeQty = Number.isFinite(qtyNum) && qtyNum > 0 ? qtyNum : 1;
+      const safePrice = Number.isFinite(priceNum) ? priceNum : 0;
+      const safeSubtotal = Number.isFinite(subtotalNum) && subtotalNum > 0 ? subtotalNum : (safeQty * safePrice);
+
       return {
         name: String(it.name || it.productName || it.title || 'สินค้า').trim(),
         code,
         barcode,
-        qty: Number(it.qty || it.quantity || 1),
-        price: Number(it.price || it.unitPrice || 0),
+        unit: String(it.unit || 'ชิ้น').trim() || 'ชิ้น',
+        qty: safeQty,
+        price: safePrice,
+        subtotal: safeSubtotal,
         scanned: Boolean(it.scanned || (Number(it.scannedQty) > 0))
       };
     }
@@ -477,79 +651,215 @@
     function normalizeOrder(raw, idx) {
       const rawItems = parseItemsArray(raw);
       const items = rawItems.map((it, i) => normalizeItem(it, i));
-      const computedTotal = items.reduce((sum, it) => sum + (it.qty * it.price), 0);
-      const totalAmount = Number(String(raw.totalAmount ?? raw.total ?? computedTotal).replace(/[^0-9.-]+/g, '')) || computedTotal;
+      const computedTotal = items.reduce((sum, it) => sum + (Number(it.subtotal) || (it.qty * it.price)), 0);
+      const parsedTotal = Number(String(raw.totalAmount ?? raw.total ?? '').replace(/[^0-9.-]+/g, ''));
+      const totalAmount = Number.isFinite(parsedTotal) && parsedTotal > 0 ? parsedTotal : computedTotal;
+
+      const custId = String(raw.custId || '').trim();
+      const custName = String(raw.custName || '').trim();
+      const fallbackCustomer = custId && custName ? `${custId} | ${custName}` : (custId || custName || 'ลูกค้าทั่วไป');
+
+      const deliveryType = String(raw.deliveryType || '').trim();
+      const pickupDate = String(raw.pickupDate || '').trim();
+      const pickupTime = String(raw.pickupTime || '').trim();
+      const fallbackDelivery = [deliveryType, pickupDate, pickupTime].filter(Boolean).join(' | ') || 'รับเอง';
 
       return {
-        id: raw.orderId || raw.id || `ORD-${Date.now()}-${idx}`,
-        orderDate: raw.orderDate || raw.date || new Date().toLocaleDateString('en-GB'),
-        orderTime: raw.orderTime || raw.time || new Date().toLocaleTimeString('en-GB'),
-        customer: raw.customer || raw.customerName || 'ลูกค้าทั่วไป',
-        delivery: raw.delivery || raw.deliveryInfo || 'รับเอง',
-        address: raw.address || '-',
-        note: raw.note || raw.remark || '-',
-        status: raw.status || 'รอรับออร์เดอร์',
+        id: String(raw.orderId || raw.id || `ORD-${Date.now()}-${idx}`).trim(),
+        orderDate: String(raw.orderDate || raw.date || new Date().toLocaleDateString('en-GB')).trim(),
+        orderTime: String(raw.orderTime || raw.time || new Date().toLocaleTimeString('en-GB')).trim(),
+        customer: String(raw.customer || raw.customerName || fallbackCustomer).trim(),
+        delivery: String(raw.delivery || raw.deliveryInfo || fallbackDelivery).trim(),
+        address: String(raw.address || '-').trim() || '-',
+        note: String(raw.note || raw.remark || '-').trim() || '-',
+        status: String(raw.status || 'รอรับออร์เดอร์').trim() || 'รอรับออร์เดอร์',
         totalAmount,
         items
       };
     }
 
-    async function syncFromLocalStorage() {
+    function getActiveOrder() {
+      if (!orders.length) return null;
+      const found = orders.find(o => String(o.id) === String(activeOrderId));
+      if (found) return found;
+      activeOrderId = String(orders[0].id);
+      return orders[0];
+    }
+
+    function mergeLocalScanState(fetchedList) {
+      let localMap = {};
+      try {
+        const savedRaw = localStorage.getItem(INTAKE_KEY);
+        const savedArr = savedRaw ? JSON.parse(savedRaw) : [];
+        if (Array.isArray(savedArr)) {
+          savedArr.forEach(o => {
+            if (o && o.id) localMap[String(o.id)] = o;
+          });
+        }
+      } catch (e) {}
+
+      return fetchedList.map(rec => {
+        const localRec = localMap[String(rec.id)];
+        if (!localRec) return rec;
+
+        const mergedItems = rec.items.map(item => {
+          const match = (localRec.items || []).find(li =>
+            (li.code && item.code && String(li.code) === String(item.code)) ||
+            (li.barcode && item.barcode && String(li.barcode) === String(item.barcode)) ||
+            (li.name && item.name && String(li.name) === String(item.name))
+          );
+          return {
+            ...item,
+            scanned: Boolean(item.scanned || (match && match.scanned))
+          };
+        });
+
+        const mergedStatus = rec.status === 'รับออร์เดอร์แล้ว' || localRec.status === 'รับออร์เดอร์แล้ว'
+          ? (rec.status || localRec.status)
+          : rec.status;
+
+        return {
+          ...rec,
+          status: mergedStatus,
+          items: mergedItems
+        };
+      });
+    }
+
+    function fetchOrdersViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'orders_jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP Timeout'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[cbName];
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP Error'));
+        };
+
+        script.src = `${url}${sep}callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchOrdersFromSheet(showFeedbackToast = false) {
+      const btn = document.getElementById('refreshOrdersBtn');
+      if (btn) btn.disabled = true;
+
       const params = new URLSearchParams(window.location.search);
-      const targetOrderId = params.get('orderId') || params.get('order') || '';
+      const targetOrderId = (params.get('orderId') || params.get('order') || '').trim();
+
+      let loadedFromSheet = false;
 
       if (SHEET_WEB_APP_URL) {
+        const baseUrl = SHEET_WEB_APP_URL.includes('?')
+          ? `${SHEET_WEB_APP_URL}&action=getOrders&t=${Date.now()}`
+          : `${SHEET_WEB_APP_URL}?action=getOrders&t=${Date.now()}`;
+        const url = targetOrderId
+          ? `${baseUrl}&orderId=${encodeURIComponent(targetOrderId)}`
+          : baseUrl;
+
         try {
-          const baseUrl = SHEET_WEB_APP_URL.includes('?')
-            ? `${SHEET_WEB_APP_URL}&action=getOrders&t=${Date.now()}`
-            : `${SHEET_WEB_APP_URL}?action=getOrders&t=${Date.now()}`;
-          const url = targetOrderId
-            ? `${baseUrl}&orderId=${encodeURIComponent(targetOrderId)}`
-            : baseUrl;
-          const res = await fetch(url);
-          const data = await res.json();
-          const list = Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []);
-          if (list.length > 0) {
-            orders = list.map((r, i) => normalizeOrder(r, i));
-            activeOrderIndex = targetOrderId
-              ? Math.max(0, orders.findIndex(o => String(o.id) === String(targetOrderId)))
-              : 0;
-            saveOrders();
-            setSourceStatus(`เชื่อมชีต DATA Orders แล้ว (${orders.length} ออร์เดอร์)`);
-            renderOrderList();
-            if (targetOrderId && orders[activeOrderIndex]) {
-              openOrderDetail(activeOrderIndex);
-            }
-            return;
+          let data;
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            data = await res.json();
+          } catch (fetchErr) {
+            data = await fetchOrdersViaJsonp(url);
           }
-          setSourceStatus('เชื่อมชีต DATA Orders แล้ว (ยังไม่มีออร์เดอร์ในชีต)');
+
+          if (data && data.ok === false) {
+            throw new Error(data.error || 'Apps Script returned error');
+          }
+
+          const list = Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []);
+          const normalized = list.map((r, i) => normalizeOrder(r, i));
+          orders = mergeLocalScanState(normalized);
+          loadedFromSheet = true;
+
+          if (targetOrderId && orders.length > 0) {
+            activeOrderId = String(orders[0].id);
+          } else if (orders.length > 0 && !getActiveOrder()) {
+            activeOrderId = String(orders[0].id);
+          }
+
+          saveOrders();
+          setSourceStatus(`เชื่อมชีต DATA Orders แล้ว (${orders.length} ออร์เดอร์)`);
+          renderOrderList();
+          if (document.getElementById('orderDetailView').style.display !== 'none') {
+            renderOrderDetail();
+          }
+          if (targetOrderId && orders.length > 0) {
+            openOrderDetailById(orders[0].id);
+          }
+          if (showFeedbackToast) {
+            showToast(`ดึงข้อมูลออร์เดอร์แล้ว (${orders.length} รายการ)`);
+          }
         } catch (err) {
-          console.warn('ดึงข้อมูลจากชีทไม่สำเร็จ ใช้ข้อมูลในเครื่องแทน:', err);
+          console.warn('ดึงข้อมูลจากชีทไม่สำเร็จ:', err);
           setSourceStatus('ดึงจากชีตไม่ได้ชั่วคราว ใช้ข้อมูลในเครื่องแทน');
+          if (showFeedbackToast) {
+            showToast('ดึงข้อมูลจากชีตไม่สำเร็จ ตรวจสอบการ Deploy Web App');
+          }
         }
       }
 
-      let found = [];
-      for (const key of STORAGE_KEYS) {
+      if (!loadedFromSheet) {
+        let found = [];
         try {
-          const val = localStorage.getItem(key);
-          if (val) {
-            const parsed = JSON.parse(val);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              found = parsed.map((r, i) => normalizeOrder(r, i));
-              break;
+          const intakeRaw = localStorage.getItem(INTAKE_KEY);
+          if (intakeRaw) {
+            const parsedIntake = JSON.parse(intakeRaw);
+            if (Array.isArray(parsedIntake) && parsedIntake.length > 0) {
+              found = parsedIntake.map((r, i) => normalizeOrder(r, i));
             }
           }
         } catch (e) {}
+
+        if (!found.length) {
+          for (const key of STORAGE_KEYS) {
+            try {
+              const val = localStorage.getItem(key);
+              if (val) {
+                const parsed = JSON.parse(val);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  found = parsed.map((r, i) => normalizeOrder(r, i));
+                  break;
+                }
+              }
+            } catch (e) {}
+          }
+        }
+
+        orders = found;
+        if (orders.length > 0 && !getActiveOrder()) {
+          activeOrderId = String(orders[0].id);
+        }
+        saveOrders();
+        if (orders.length > 0) {
+          setSourceStatus(`โหลดออร์เดอร์จากเครื่อง (${orders.length} ออร์เดอร์)`);
+        }
+        renderOrderList();
       }
 
-      orders = found;
-      activeOrderIndex = 0;
-      saveOrders();
-      if (orders.length > 0) {
-        setSourceStatus(`โหลดออร์เดอร์จากเครื่อง (${orders.length} ออร์เดอร์)`);
-      }
-      renderOrderList();
+      if (btn) btn.disabled = false;
     }
 
     function saveOrders() {
@@ -561,36 +871,51 @@
     function renderOrderList() {
       const listEl = document.getElementById('orderListEl');
       const badgeEl = document.getElementById('orderCountBadge');
+      const keyword = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('orderStatusFilter')?.value || 'ALL';
+
       badgeEl.textContent = String(orders.length);
 
-      if (!orders.length) {
-        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">ยังไม่มีออร์เดอร์ที่เข้ามา กด "ดึงออร์เดอร์" เพื่อรีเฟรชจากชีต</p>';
+      const filtered = orders.filter(rec => {
+        const isReceived = rec.status === 'รับออร์เดอร์แล้ว';
+        if (statusFilter === 'PENDING' && isReceived) return false;
+        if (statusFilter === 'RECEIVED' && !isReceived) return false;
+
+        if (!keyword) return true;
+        const hay = `${rec.id} ${rec.customer} ${rec.orderDate} ${rec.orderTime} ${rec.delivery} ${rec.address}`.toLowerCase();
+        return hay.includes(keyword);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin:0;">ไม่พบรายการออร์เดอร์ตามเงื่อนไข กด "ดึงออร์เดอร์" เพื่อรีเฟรชข้อมูล</p>';
         return;
       }
 
-      listEl.innerHTML = orders.map((rec, idx) => {
+      listEl.innerHTML = filtered.map(rec => {
         const scannedCount = rec.items.filter(i => i.scanned).length;
+        const isReceived = rec.status === 'รับออร์เดอร์แล้ว';
         return `
-          <div class="history-record-row">
+          <div class="history-record-row ${isReceived ? 'is-received' : ''}">
             <div class="history-inline-group">
-              <span class="stamp-badge">วันสั่ง ${rec.orderDate}</span>
-              <span class="stamp-badge">เวลาสั่ง ${rec.orderTime}</span>
+              <span class="order-id-chip">${escapeHtml(rec.id)}</span>
+              <span class="stamp-badge">วันสั่ง ${escapeHtml(rec.orderDate)}</span>
+              <span class="stamp-badge">เวลาสั่ง ${escapeHtml(rec.orderTime)}</span>
               <strong>Amount : ฿${formatMoney2(rec.totalAmount)}</strong>
-              <button type="button" class="action-small-btn history-view-btn" onclick="openOrderDetail(${idx})">
+              <button type="button" class="action-small-btn history-view-btn" onclick="openOrderDetailById('${escapeHtml(rec.id)}')">
                 View
               </button>
             </div>
             <div class="order-sub">
-              <span>${rec.customer} (${rec.items.length} รายการ | สแกนแล้ว ${scannedCount}/${rec.items.length})</span>
-              <span class="status-pill ${rec.status === 'รับออร์เดอร์แล้ว' ? 'received' : ''}">${rec.status}</span>
+              <span>${escapeHtml(rec.customer)} (${rec.items.length} รายการ | สแกนแล้ว ${scannedCount}/${rec.items.length})</span>
+              <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(rec.status)}</span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openOrderDetail(idx) {
-      activeOrderIndex = idx;
+    function openOrderDetailById(orderId) {
+      activeOrderId = String(orderId);
       document.getElementById('orderListView').style.display = 'none';
       document.getElementById('orderDetailView').style.display = 'block';
       renderOrderDetail();
@@ -605,40 +930,83 @@
     }
 
     function renderOrderDetail() {
-      const record = orders[activeOrderIndex];
+      const record = getActiveOrder();
       if (!record) return;
 
-      document.getElementById('detailOrderTitle').textContent = `ออร์เดอร์ : ${record.customer}`;
+      const isReceived = record.status === 'รับออร์เดอร์แล้ว';
+      const scannedCount = record.items.filter(i => i.scanned).length;
+      const totalItems = record.items.length;
+
+      document.getElementById('detailOrderTitle').textContent = `ออร์เดอร์ : ${record.customer} (${record.id})`;
+
+      const markBtn = document.getElementById('markReceivedBtn');
+      if (markBtn) {
+        markBtn.textContent = isReceived ? 'รับออร์เดอร์แล้ว' : 'รับออร์เดอร์';
+      }
 
       document.getElementById('orderMetaBox').innerHTML = `
-        <div><strong>วันสั่ง:</strong> ${record.orderDate} | <strong>เวลาสั่ง:</strong> ${record.orderTime}</div>
-        <div><strong>รับ/จัดส่ง:</strong> ${record.delivery} | <strong>สถานะ:</strong> ${record.status}</div>
-        <div><strong>ยอดรวม:</strong> ฿${formatMoney2(record.totalAmount)} | <strong>หมายเหตุ:</strong> ${record.note}</div>
+        <div><strong>รหัสออร์เดอร์:</strong> ${escapeHtml(record.id)} | <strong>วันสั่ง:</strong> ${escapeHtml(record.orderDate)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(record.orderTime)}</div>
+        <div><strong>รับ/จัดส่ง:</strong> ${escapeHtml(record.delivery)} | <strong>ที่อยู่:</strong> ${escapeHtml(record.address)}</div>
+        <div><strong>สถานะ:</strong> <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(record.status)}</span> | <strong>ยอดรวม:</strong> ฿${formatMoney2(record.totalAmount)} | <strong>หมายเหตุ:</strong> ${escapeHtml(record.note)}</div>
+      `;
+
+      document.getElementById('scanSummaryBar').innerHTML = `
+        <span>ความคืบหน้าการตรวจนับสินค้า: ${scannedCount} / ${totalItems} รายการ</span>
+        <span>${scannedCount === totalItems && totalItems > 0 ? 'ครบทุกรายการแล้ว' : 'ยังไม่ครบทุกรายการ'}</span>
       `;
 
       const stackEl = document.getElementById('productStackEl');
+      if (!record.items.length) {
+        stackEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">ไม่พบรายการสินค้าในออร์เดอร์นี้</p>';
+        return;
+      }
+
       stackEl.innerHTML = record.items.map((item, idx) => `
         <div id="productCard-${idx}" class="product-scan-card ${item.scanned ? 'scanned' : ''}">
-          <div class="product-name">${item.name}</div>
-          <div class="product-code-barcode">${item.code} | ${item.barcode}</div>
-          <div class="product-qty">จำนวน ${item.qty}</div>
-          <span class="scan-status-tag">${item.scanned ? 'สแกนตรงแล้ว' : 'รอสแกน'}</span>
+          <div class="product-info-main">
+            <div class="product-name">${escapeHtml(item.name)}</div>
+            <div class="product-code-barcode">รหัส: ${escapeHtml(item.code)} | บาร์โค้ด: ${escapeHtml(item.barcode)}</div>
+            <div class="product-qty">จำนวน ${item.qty} ${escapeHtml(item.unit)} (รวม ฿${formatMoney2(item.subtotal || item.qty * item.price)})</div>
+          </div>
+          <div class="product-right-actions">
+            <span class="scan-status-tag">${item.scanned ? 'สแกนตรงแล้ว' : 'รอสแกน'}</span>
+            <button type="button" class="toggle-scan-btn" onclick="toggleItemScanned(${idx})">
+              ${item.scanned ? 'ยกเลิกสแกน' : 'ทำเครื่องหมายตรง'}
+            </button>
+          </div>
         </div>
       `).join('');
     }
 
+    function toggleItemScanned(itemIndex) {
+      const record = getActiveOrder();
+      if (!record || !record.items[itemIndex]) return;
+      record.items[itemIndex].scanned = !record.items[itemIndex].scanned;
+      saveOrders();
+      renderOrderDetail();
+    }
+
     async function markSelectedReceived() {
-      const rec = orders[activeOrderIndex];
+      const rec = getActiveOrder();
       if (!rec) return;
+
+      const unscannedCount = rec.items.filter(i => !i.scanned).length;
+      if (unscannedCount > 0) {
+        const ok = confirm(`ยังมีสินค้าที่ยังไม่ได้สแกนอีก ${unscannedCount} รายการ ยืนยันรับออร์เดอร์นี้หรือไม่?`);
+        if (!ok) return;
+      }
+
       rec.status = 'รับออร์เดอร์แล้ว';
       saveOrders();
       renderOrderDetail();
+      showToast(`บันทึกสถานะ "รับออร์เดอร์แล้ว" (${rec.id})`);
 
       if (SHEET_WEB_APP_URL) {
         try {
           await fetch(SHEET_WEB_APP_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'updateOrder',
               orderId: rec.id,
@@ -653,10 +1021,19 @@
     }
 
     function clearReceivedOrders() {
+      const receivedCount = orders.filter(o => o.status === 'รับออร์เดอร์แล้ว').length;
+      if (!receivedCount) {
+        showToast('ยังไม่มีรายการที่รับออร์เดอร์แล้วให้ล้าง');
+        return;
+      }
+      if (!confirm(`ต้องการล้างรายการที่ "รับออร์เดอร์แล้ว" จำนวน ${receivedCount} รายการออกจากหน้าจอนี้หรือไม่?`)) {
+        return;
+      }
       orders = orders.filter(o => o.status !== 'รับออร์เดอร์แล้ว');
-      activeOrderIndex = 0;
+      activeOrderId = orders.length ? String(orders[0].id) : '';
       saveOrders();
       backToOrderList();
+      showToast(`ล้างรายการที่รับแล้ว ${receivedCount} รายการเรียบร้อย`);
     }
 
     async function openCameraScanner() {
@@ -697,6 +1074,9 @@
           feedbackEl.textContent = 'ไม่สามารถเข้าถึงกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือพิมพ์/ยิงบาร์โค้ดด้านล่าง)';
         }
       }
+      setTimeout(() => {
+        document.getElementById('manualBarcodeInput')?.focus();
+      }, 150);
     }
 
     function startScanLoop(videoEl) {
@@ -747,7 +1127,7 @@
       const feedbackEl = document.getElementById('scanFeedback');
       if (!code) return;
 
-      const record = orders[activeOrderIndex];
+      const record = getActiveOrder();
       if (!record) return;
 
       const matchedIndex = record.items.findIndex(item =>
@@ -766,11 +1146,14 @@
       }
 
       const manualInput = document.getElementById('manualBarcodeInput');
-      if (manualInput) manualInput.value = '';
+      if (manualInput) {
+        manualInput.value = '';
+        manualInput.focus();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      syncFromLocalStorage();
+      fetchOrdersFromSheet(false);
     });
   </script>
 </body>
