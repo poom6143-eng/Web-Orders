@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>รับออร์เดอร์สินค้า | Order Intake</title>
@@ -28,24 +28,37 @@
 
     * {
       box-sizing: border-box;
+      -webkit-text-size-adjust: 100%;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
       font-family: 'Sarabun', 'Prompt', Tahoma, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
       padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    input, select, textarea, button {
+      font-size: 16px;
+      touch-action: manipulation;
     }
 
     .top-bar {
       background-color: var(--lotus-yellow);
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       border-bottom: 2px solid var(--lotus-yellow-dark);
       position: sticky;
       top: 0;
@@ -56,7 +69,7 @@
     .brand-lockup {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: nowrap;
       min-width: 0;
     }
@@ -66,56 +79,57 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 0.95;
+      line-height: 0.9;
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 800;
       background: #ffffff;
       border: 1px solid var(--lotus-yellow-dark);
-      padding: 4px 7px;
-      border-radius: 6px;
+      padding: 2px 5px;
+      border-radius: 5px;
       user-select: none;
       flex-shrink: 0;
     }
 
     .orders-badge-logo .orders-word {
       color: var(--lotus-yellow);
-      font-size: 11.5px;
-      letter-spacing: -0.2px;
+      font-size: 9.5px;
+      letter-spacing: -0.3px;
       text-shadow: 0 1px 1px rgba(16, 37, 56, 0.35);
     }
 
     .orders-badge-logo .web-word {
       color: var(--lotus-green);
-      font-size: 11.5px;
-      letter-spacing: -0.2px;
+      font-size: 9.5px;
+      letter-spacing: -0.3px;
     }
 
     .top-title {
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 12px;
       background: #ffffff;
       color: var(--lotus-navy);
-      padding: 5px 8px;
-      border-radius: 6px;
+      padding: 4px 6px;
+      border-radius: 5px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
     }
 
     .badge-count {
       background: var(--lotus-red);
       color: #ffffff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
+      line-height: 1.2;
     }
 
     .container {
       max-width: 680px;
-      margin: 10px auto;
+      margin: 8px auto;
       padding: 0 8px calc(28px + env(safe-area-inset-bottom, 0px));
     }
 
@@ -139,32 +153,39 @@
       border-bottom: 1px solid var(--border-soft);
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
-      font-size: 14.5px;
+      font-size: 14px;
     }
 
     .action-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     #openDonePageBtn {
-      font-size: 12px !important;
-      padding: 5px 8px !important;
-      min-height: 32px !important;
+      font-size: 11px !important;
+      padding: 4px 7px !important;
+      min-height: 28px !important;
+      border-radius: 6px !important;
       white-space: nowrap;
+    }
+
+    #openDonePageBtn svg {
+      width: 11px;
+      height: 11px;
+      margin-right: 3px !important;
     }
 
     .action-small-btn {
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 13px !important;
+      font-size: 12.5px !important;
       font-weight: 700 !important;
-      padding: 7px 12px !important;
+      padding: 6px 10px !important;
       line-height: 1.2 !important;
-      border-radius: 8px !important;
+      border-radius: 7px !important;
       width: auto !important;
-      min-height: 36px !important;
+      min-height: 32px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -173,6 +194,13 @@
       text-decoration: none;
       transition: opacity 0.15s ease, transform 0.1s ease;
       touch-action: manipulation;
+    }
+
+    .action-small-btn svg {
+      width: 12px;
+      height: 12px;
+      margin-right: 4px !important;
+      flex-shrink: 0;
     }
 
     .action-small-btn:active:not(:disabled) {
@@ -198,9 +226,9 @@
       border: 1px solid #ffd8a8;
       color: #8a4b08;
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       margin-bottom: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -228,8 +256,9 @@
       margin-left: auto !important;
       background-color: var(--lotus-navy) !important;
       color: #ffffff !important;
-      min-height: 34px !important;
-      padding: 6px 13px !important;
+      min-height: 30px !important;
+      padding: 4px 11px !important;
+      font-size: 12px !important;
     }
 
     .filter-bar {
@@ -250,7 +279,7 @@
       width: 100%;
       min-width: 0;
       font-family: 'Sarabun', 'Prompt', sans-serif;
-      font-size: 16px;
+      font-size: 16px !important;
       padding: 8px 11px;
       min-height: 40px;
       border: 1px solid var(--border-soft);
@@ -270,7 +299,7 @@
       flex: 1;
       min-width: 0;
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 14px;
+      font-size: 16px !important;
       font-weight: 600;
       height: 40px;
       padding: 0 10px;
@@ -283,8 +312,8 @@
 
     .refresh-rect-btn {
       height: 40px;
-      min-width: 84px;
-      padding: 0 14px;
+      min-width: 78px;
+      padding: 0 12px;
       border-radius: 8px;
       border: 1px solid var(--lotus-yellow-dark);
       background-color: var(--lotus-yellow);
@@ -331,7 +360,7 @@
       }
       .filter-select {
         flex: none;
-        min-width: 145px;
+        min-width: 155px;
       }
     }
 
@@ -345,7 +374,7 @@
       background: #fffbeb;
       border: 1px solid #f3e2a3;
       border-radius: 8px;
-      padding: 10px;
+      padding: 9px 10px;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
@@ -382,7 +411,7 @@
     .history-inline-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
@@ -391,29 +420,29 @@
       border: 1px solid #e5d494;
       color: #111111;
       font-family: 'Prompt', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
     }
 
     .order-amount-text {
       color: #111111;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .stamp-badge {
       background: var(--lotus-yellow-dark);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 2px 6px;
+      border-radius: 5px;
     }
 
     .order-sub {
       margin-top: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
@@ -423,10 +452,10 @@
     }
 
     .status-pill {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
       background: #e9ecef;
       color: var(--lotus-navy);
     }
@@ -440,9 +469,9 @@
       background: #f8fafc;
       border: 1px solid var(--border-soft);
       border-radius: 8px;
-      padding: 10px;
+      padding: 9px 10px;
       margin-bottom: 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.55;
     }
 
@@ -454,28 +483,28 @@
       gap: 6px;
       background: #eef3f8;
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       margin-bottom: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
     .product-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .product-scan-card {
       border: 1px solid #d0d7de;
-      border-radius: 10px;
-      padding: 11px;
+      border-radius: 9px;
+      padding: 10px;
       background: #ffffff;
       color: var(--item-unscanned);
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.2s ease;
     }
 
@@ -492,19 +521,19 @@
 
     .product-name {
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       margin-bottom: 3px;
     }
 
     .product-code-barcode {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       margin-bottom: 3px;
     }
 
     .product-qty {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
     }
 
@@ -521,9 +550,9 @@
 
     .scan-status-tag {
       display: inline-block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: #e9ecef;
       color: var(--item-unscanned);
@@ -536,11 +565,11 @@
 
     .toggle-scan-btn {
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      min-height: 36px;
-      padding: 6px 12px;
-      border-radius: 8px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 7px;
       border: 1px solid var(--border-soft);
       background: #ffffff;
       color: var(--text-main);
@@ -610,7 +639,7 @@
     .manual-barcode-row input {
       width: 100%;
       font-family: 'Sarabun', sans-serif;
-      font-size: 16px;
+      font-size: 16px !important;
       min-height: 42px;
       padding: 8px 10px;
       border: 1px solid var(--border-soft);
@@ -619,7 +648,7 @@
 
     .manual-barcode-row .action-small-btn {
       width: 100% !important;
-      min-height: 40px !important;
+      min-height: 38px !important;
     }
 
     .toast-banner {
@@ -630,9 +659,9 @@
       background: var(--lotus-navy);
       color: #ffffff;
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
       box-shadow: 0 6px 18px rgba(16, 37, 56, 0.25);
       z-index: 200;
@@ -651,39 +680,44 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 15px;
+      height: 15px;
       border-radius: 999px;
       background: var(--lotus-green);
       color: #ffffff;
       flex-shrink: 0;
     }
 
+    .done-check-icon svg {
+      width: 9px;
+      height: 9px;
+    }
+
     .done-item-row {
       border: 1px solid #b7e4c7;
       background: #f4fbf7;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: 7px;
     }
 
     .done-item-title {
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--lotus-green);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .done-item-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .complete-popup-overlay {
@@ -705,8 +739,8 @@
       background: #ffffff;
       border: 2px solid var(--lotus-green);
       border-radius: 14px;
-      padding: 22px 24px;
-      max-width: 340px;
+      padding: 20px 22px;
+      max-width: 320px;
       width: 100%;
       text-align: center;
       box-shadow: 0 14px 36px rgba(16, 37, 56, 0.28);
@@ -725,9 +759,9 @@
     }
 
     .complete-popup-check {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 12px;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
       border-radius: 999px;
       background: var(--lotus-green);
       color: #ffffff;
@@ -737,16 +771,21 @@
       box-shadow: 0 6px 16px rgba(30, 132, 104, 0.35);
     }
 
+    .complete-popup-check svg {
+      width: 28px;
+      height: 28px;
+    }
+
     .complete-popup-title {
       font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--lotus-navy);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .complete-popup-sub {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-muted);
       line-height: 1.45;
     }
@@ -766,8 +805,8 @@
     </div>
     <div class="action-row">
       <button type="button" id="openDonePageBtn" class="action-small-btn btn-save" onclick="openDoneItemsPage()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        สินค้าที่ถูกจัดแล้ว <span id="doneItemsBadge" class="badge-count" style="margin-left:5px;background:var(--lotus-navy);">0</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-right:3px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        สินค้าที่ถูกจัดแล้ว <span id="doneItemsBadge" class="badge-count" style="margin-left:4px;background:var(--lotus-navy);">0</span>
       </button>
     </div>
   </header>
@@ -813,18 +852,18 @@
       <div class="card-header">
         <div class="action-row">
           <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             รายการออร์เดอร์
           </button>
           <span id="detailOrderTitle">รายละเอียดออร์เดอร์</span>
         </div>
         <div class="action-row">
           <button type="button" id="scanBarcodeBtn" class="action-small-btn btn-save" onclick="openCameraScanner()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="8" y1="8" x2="8" y2="16"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="16" y1="8" x2="16" y2="16"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="8" y1="8" x2="8" y2="16"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="16" y1="8" x2="16" y2="16"/></svg>
             สแกนบาร์โค้ด
           </button>
           <button type="button" id="markReceivedBtn" class="action-small-btn btn-save" onclick="markSelectedReceived()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
             รับออร์เดอร์
           </button>
         </div>
@@ -839,7 +878,7 @@
       <div class="card-header">
         <div class="action-row">
           <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             รายการออร์เดอร์
           </button>
           <span>สินค้าที่ถูกจัดแล้ว</span>
@@ -873,7 +912,7 @@
   <div id="completePopupOverlay" class="complete-popup-overlay" role="dialog" aria-modal="true" aria-live="assertive">
     <div class="complete-popup-box">
       <div class="complete-popup-check">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <div id="completePopupTitle" class="complete-popup-title">จัดสินค้าครบแล้ว!</div>
       <div id="completePopupSub" class="complete-popup-sub">กำลังกลับไปหน้าจัดสินค้า...</div>
@@ -1336,7 +1375,7 @@
         ].filter(Boolean).join(' ');
         const doneCheckHtml = isAllScanned
           ? `<span class="done-check-icon" title="จัดสินค้าครบแล้ว" aria-label="จัดสินค้าครบแล้ว">
-               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
              </span>`
           : '';
         return `
@@ -1443,7 +1482,7 @@
           <div>
             <div class="done-item-title">
               <span class="done-check-icon">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
               <span>${escapeHtml(it.name)} (${it.qty} ${escapeHtml(it.unit)})</span>
             </div>
@@ -1508,7 +1547,7 @@
       const markBtn = document.getElementById('markReceivedBtn');
       if (markBtn) {
         markBtn.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           ${isReceived ? 'รับออร์เดอร์แล้ว' : 'รับออร์เดอร์'}
         `;
         markBtn.disabled = isReceived;
@@ -1678,7 +1717,7 @@
         }
       }
       setTimeout(() => {
-        document.getElementById('manualBarcodeInput')?.focus();
+        document.getElementById('manualBarcodeInput')?.focus({ preventScroll: true });
       }, 150);
     }
 
@@ -1758,9 +1797,22 @@
       const manualInput = document.getElementById('manualBarcodeInput');
       if (manualInput) {
         manualInput.value = '';
-        manualInput.focus();
+        manualInput.focus({ preventScroll: true });
       }
     }
+
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function (e) {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
 
     window.addEventListener('DOMContentLoaded', () => {
       fetchOrdersFromSheet(false, { autoPopNew: false });
