@@ -408,11 +408,46 @@
       color: var(--item-scanned);
     }
 
-    .history-inline-group {
+    .history-top-row {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .history-id-status-group {
+      display: inline-flex;
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .history-datetime-line {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-bottom-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-count-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .history-record-row.is-all-scanned .history-count-text {
+      color: var(--item-scanned);
     }
 
     .order-id-chip {
@@ -469,10 +504,18 @@
       background: #f8fafc;
       border: 1px solid var(--border-soft);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 9px 11px;
       margin-bottom: 10px;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .order-meta-row {
+      display: block;
+      word-break: break-word;
     }
 
     .scan-summary-bar {
@@ -789,9 +832,250 @@
       color: var(--text-muted);
       line-height: 1.45;
     }
+
+    /* Login Gate Overlay */
+    .login-gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--lotus-navy) 0%, #173652 55%, #1e4b6e 100%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-gate-overlay.hidden {
+      display: none !important;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 2px solid var(--lotus-yellow);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .login-logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--lotus-yellow);
+      border: 2px solid var(--lotus-yellow-dark);
+      border-radius: 12px;
+      padding: 8px 16px;
+      margin-bottom: 12px;
+      line-height: 0.95;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+    }
+
+    .login-logo-wrap .orders-word {
+      color: #ffffff;
+      font-size: 18px;
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.45);
+    }
+
+    .login-logo-wrap .web-word {
+      color: var(--lotus-green);
+      font-size: 18px;
+    }
+
+    .login-title {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--lotus-navy);
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .login-input-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-input-label {
+      display: block;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--lotus-navy);
+      margin-bottom: 5px;
+    }
+
+    .login-input {
+      width: 100%;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 17px !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 12px;
+      min-height: 46px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--lotus-navy);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .login-input:focus {
+      border-color: var(--lotus-green);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(30, 132, 104, 0.16);
+    }
+
+    .login-error-msg {
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--lotus-red);
+      margin-bottom: 10px;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 132, 104, 0.28);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .login-submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .user-session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .user-session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      color: var(--lotus-navy);
+    }
+
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--lotus-green);
+      display: inline-block;
+    }
+
+    .logout-mini-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 11.5px !important;
+      font-weight: 700;
+      padding: 3px 9px;
+      min-height: 26px;
+      border-radius: 6px;
+      border: 1px solid #f5c2c7;
+      background: #fff5f5;
+      color: var(--lotus-red);
+      cursor: pointer;
+    }
+
+    .done-empty-watermark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 16px 52px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .done-empty-logo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2.5px solid var(--lotus-yellow-dark);
+      border-radius: 14px;
+      padding: 12px 26px;
+      line-height: 0.92;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(16, 37, 56, 0.08);
+    }
+
+    .done-empty-logo .orders-word {
+      color: var(--lotus-yellow);
+      font-size: 26px;
+      letter-spacing: -0.4px;
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
+    }
+
+    .done-empty-logo .web-word {
+      color: var(--lotus-green);
+      font-size: 26px;
+      letter-spacing: -0.4px;
+    }
+
   </style>
 </head>
 <body>
+  <div id="loginGateOverlay" class="login-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle">
+    <div class="login-card">
+      <div class="login-logo-wrap" aria-hidden="true">
+        <span class="orders-word">Orders</span>
+        <span class="web-word">Web</span>
+      </div>
+      <div id="loginGateTitle" class="login-title">เข้าสู่ระบบรับออร์เดอร์สินค้า</div>
+      <div class="login-subtitle">กรุณากรอกรหัสผู้ใช้งาน (User ID) เพื่อเข้าใช้งาน</div>
+      <form onsubmit="event.preventDefault(); handleUserLogin();">
+        <div class="login-input-group">
+          <label for="loginUserIdInput" class="login-input-label">รหัสผู้ใช้งาน (User)</label>
+          <input
+            type="text"
+            id="loginUserIdInput"
+            class="login-input"
+            placeholder=""
+            autocomplete="username"
+            autocapitalize="characters"
+            spellcheck="false"
+            oninput="clearLoginError()"
+          />
+        </div>
+        <div id="loginErrorMsg" class="login-error-msg" role="alert"></div>
+        <button type="submit" class="login-submit-btn">เข้าสู่ระบบ (Log In)</button>
+      </form>
+    </div>
+  </div>
+
   <header class="top-bar">
     <div class="brand-lockup">
       <div class="orders-badge-logo" aria-label="Orders Web">
@@ -812,6 +1096,14 @@
   </header>
 
   <main class="container">
+    <div id="userSessionBar" class="user-session-bar" style="display:none;">
+      <span class="user-session-badge">
+        <span class="user-dot"></span>
+        <span>ผู้ใช้งาน: <strong id="currentUserDisplay">-</strong></span>
+      </span>
+      <button type="button" class="logout-mini-btn" onclick="handleUserLogout()">ออกจากระบบ</button>
+    </div>
+
     <section id="orderListView" class="card">
       <div class="card-header">
         <span>รายการออร์เดอร์ที่รอรับ</span>
@@ -855,7 +1147,6 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             รายการออร์เดอร์
           </button>
-          <span id="detailOrderTitle">รายละเอียดออร์เดอร์</span>
         </div>
         <div class="action-row">
           <button type="button" id="scanBarcodeBtn" class="action-small-btn btn-save" onclick="openCameraScanner()">
@@ -870,6 +1161,7 @@
       </div>
 
       <div id="orderMetaBox" class="order-meta-box"></div>
+
       <div id="scanSummaryBar" class="scan-summary-bar"></div>
       <div id="productStackEl" class="product-stack"></div>
     </section>
@@ -881,10 +1173,6 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             รายการออร์เดอร์
           </button>
-          <span>สินค้าที่ถูกจัดแล้ว</span>
-        </div>
-        <div class="action-row">
-          <button type="button" class="action-small-btn btn-clear" onclick="clearReceivedOrders()">Clear รายการที่รับแล้ว</button>
         </div>
       </div>
       <div id="doneItemsSummary" class="scan-summary-bar"></div>
@@ -925,7 +1213,89 @@
     const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
     const STORAGE_KEYS = ['order_app_saved_orders_v1', 'savedOrdersHistory', 'orderHistory', 'ordersData', 'webOrdersQueue'];
     const INTAKE_KEY = 'intakeReceivedOrders_v2';
+    const AUTH_USER_KEY = 'orders_web_auth_user_v1';
+    const ALLOWED_USERS = ['DM508401', 'DM508402'];
     const AUTO_POLL_INTERVAL_MS = 8000;
+
+    let currentLoggedInUser = '';
+    let handheldInputTimer = null;
+    let hwKeyBuffer = '';
+    let hwLastKeyTime = 0;
+
+    function getAuthenticatedUser() {
+      try {
+        const saved = String(localStorage.getItem(AUTH_USER_KEY) || '').trim().toUpperCase();
+        if (ALLOWED_USERS.includes(saved)) return saved;
+      } catch (e) {}
+      return '';
+    }
+
+    function updateAuthUI() {
+      const user = getAuthenticatedUser();
+      currentLoggedInUser = user;
+      const overlay = document.getElementById('loginGateOverlay');
+      const sessionBar = document.getElementById('userSessionBar');
+      const userDisplay = document.getElementById('currentUserDisplay');
+
+      if (user) {
+        if (overlay) overlay.classList.add('hidden');
+        if (sessionBar) sessionBar.style.display = 'flex';
+        if (userDisplay) userDisplay.textContent = user;
+      } else {
+        if (overlay) overlay.classList.remove('hidden');
+        if (sessionBar) sessionBar.style.display = 'none';
+        setTimeout(() => {
+          document.getElementById('loginUserIdInput')?.focus({ preventScroll: true });
+        }, 120);
+      }
+    }
+
+    function clearLoginError() {
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) errEl.textContent = '';
+    }
+
+    function handleUserLogin() {
+      const inputEl = document.getElementById('loginUserIdInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      const rawUser = String(inputEl?.value || '').trim().toUpperCase();
+
+      if (!rawUser) {
+        if (errEl) errEl.textContent = 'กรุณากรอกรหัสผู้ใช้งานก่อนเข้าสู่ระบบ';
+        inputEl?.focus();
+        return;
+      }
+
+      if (!ALLOWED_USERS.includes(rawUser)) {
+        if (errEl) errEl.textContent = `รหัสผู้ใช้งาน "${rawUser}" ไม่ถูกต้อง`;
+        if (inputEl) {
+          inputEl.select();
+          inputEl.focus();
+        }
+        return;
+      }
+
+      try {
+        localStorage.setItem(AUTH_USER_KEY, rawUser);
+      } catch (e) {}
+      if (inputEl) inputEl.value = '';
+      clearLoginError();
+      updateAuthUI();
+      showToast(`เข้าสู่ระบบสำเร็จ (${rawUser})`);
+      fetchOrdersFromSheet(false, { autoPopNew: false });
+      startAutoOrderPolling();
+    }
+
+    function handleUserLogout() {
+      stopAutoOrderPolling();
+      closeCameraScanner();
+      try {
+        localStorage.removeItem(AUTH_USER_KEY);
+      } catch (e) {}
+      currentLoggedInUser = '';
+      updateAuthUI();
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+    }
 
     let orders = [];
     let activeOrderId = '';
@@ -1321,11 +1691,31 @@
       } catch (e) {}
     }
 
-    function formatItemNamesSummary(items) {
-      if (!Array.isArray(items) || !items.length) return 'ไม่มีรายการสินค้า';
-      return items
-        .map(it => `${escapeHtml(it.name)} (${it.qty} ${escapeHtml(it.unit)})`)
-        .join(', ');
+    function formatShortOrderDate(dateStr) {
+      const s = String(dateStr || '').trim();
+      if (!s) return '-';
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (dmy) {
+        const dd = dmy[1].padStart(2, '0');
+        const mm = dmy[2].padStart(2, '0');
+        const yyyy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      const ymd = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (ymd) {
+        return `${ymd[3].padStart(2, '0')}/${ymd[2].padStart(2, '0')}/${ymd[1]}`;
+      }
+      return s;
+    }
+
+    function formatShortOrderTime(timeStr) {
+      const s = String(timeStr || '').trim();
+      if (!s) return '-';
+      const hm = s.match(/(\d{1,2}):(\d{2})/);
+      if (hm) {
+        return `${hm[1].padStart(2, '0')}:${hm[2]}`;
+      }
+      return s;
     }
 
     function renderOrderList() {
@@ -1378,21 +1768,25 @@
                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
              </span>`
           : '';
+        const totalPieces = rec.items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+        const shortDate = formatShortOrderDate(rec.orderDate);
+        const shortTime = formatShortOrderTime(rec.orderTime);
         return `
           <div class="${rowClasses}">
-            <div class="history-inline-group">
-              ${doneCheckHtml}
-              <span class="order-id-chip">${escapeHtml(rec.id)}</span>
-              <span class="stamp-badge">วันสั่ง ${escapeHtml(rec.orderDate)}</span>
-              <span class="stamp-badge">เวลาสั่ง ${escapeHtml(rec.orderTime)}</span>
-              <strong class="order-amount-text">Amount : ฿${formatMoney2(rec.totalAmount)}</strong>
+            <div class="history-top-row">
+              <div class="history-id-status-group">
+                ${doneCheckHtml}
+                <span class="order-id-chip">${escapeHtml(rec.id)}</span>
+                <span class="status-pill ${isReceived ? 'received' : ''}">${isAllScanned ? '✓ ' : ''}${escapeHtml(rec.status)}</span>
+              </div>
               <button type="button" class="action-small-btn history-view-btn" onclick="openOrderDetailById('${escapeHtml(rec.id)}')">
                 View
               </button>
             </div>
-            <div class="order-sub">
-              <span>${escapeHtml(rec.customer)} • ${formatItemNamesSummary(rec.items)} (สแกนแล้ว ${scannedCount}/${totalCount})</span>
-              <span class="status-pill ${isReceived ? 'received' : ''}">${isAllScanned ? '✓ ' : ''}${escapeHtml(rec.status)}</span>
+            <div class="history-datetime-line">${escapeHtml(shortDate)} | ${escapeHtml(shortTime)}</div>
+            <div class="history-bottom-row">
+              <span class="history-count-text">${totalPieces} รายชิ้น | ${totalCount} รายการ</span>
+              <strong class="order-amount-text">Amount : ฿${formatMoney2(rec.totalAmount)}</strong>
             </div>
           </div>
         `;
@@ -1443,10 +1837,18 @@
       return list;
     }
 
+    function getCompletedOrdersList() {
+      return orders.filter(order => {
+        const totalInOrder = Array.isArray(order.items) ? order.items.length : 0;
+        const scannedInOrder = Array.isArray(order.items) ? order.items.filter(i => i.scanned).length : 0;
+        return totalInOrder > 0 && scannedInOrder === totalInOrder;
+      });
+    }
+
     function updateDoneItemsBadge() {
       const badge = document.getElementById('doneItemsBadge');
       if (!badge) return;
-      badge.textContent = String(getAllCompletedItems().length);
+      badge.textContent = String(getCompletedOrdersList().length);
     }
 
     function openDoneItemsPage() {
@@ -1460,6 +1862,7 @@
 
     function renderDoneItemsPage() {
       const completed = getAllCompletedItems();
+      const completedOrders = getCompletedOrdersList();
       updateDoneItemsBadge();
 
       const summaryEl = document.getElementById('doneItemsSummary');
@@ -1468,12 +1871,19 @@
 
       const totalQty = completed.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
       summaryEl.innerHTML = `
-        <span>✓ สินค้าที่จัดแล้วทั้งหมด: ${completed.length} รายการ</span>
+        <span>✓ ออร์เดอร์ที่จัดแล้วทั้งหมด: ${completedOrders.length} ออร์เดอร์</span>
         <span>รวม ${totalQty} หน่วย</span>
       `;
 
       if (!completed.length) {
-        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13.5px;margin:0;">ยังไม่มีสินค้าที่ถูกจัดครบหรือสแกนยืนยัน</p>';
+        listEl.innerHTML = `
+          <div class="done-empty-watermark" aria-label="Orders Web">
+            <div class="done-empty-logo">
+              <span class="orders-word">Orders</span>
+              <span class="web-word">Web</span>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -1542,8 +1952,6 @@
       const scannedCount = record.items.filter(i => i.scanned).length;
       const totalItems = record.items.length;
 
-      document.getElementById('detailOrderTitle').textContent = `ออร์เดอร์ : ${record.customer} (${record.id})`;
-
       const markBtn = document.getElementById('markReceivedBtn');
       if (markBtn) {
         markBtn.innerHTML = `
@@ -1561,9 +1969,15 @@
       }
 
       document.getElementById('orderMetaBox').innerHTML = `
-        <div><strong>รหัสออร์เดอร์:</strong> ${escapeHtml(record.id)} | <strong>วันสั่ง:</strong> ${escapeHtml(record.orderDate)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(record.orderTime)}</div>
-        <div><strong>รับ/จัดส่ง:</strong> ${escapeHtml(record.delivery)} | <strong>ที่อยู่:</strong> ${escapeHtml(record.address)}</div>
-        <div><strong>สถานะ:</strong> <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(record.status)}</span> | <strong>ยอดรวม:</strong> ฿${formatMoney2(record.totalAmount)} | <strong>หมายเหตุ:</strong> ${escapeHtml(record.note)}</div>
+        <div class="order-meta-row"><strong>รหัสออร์เดอร์:</strong> ${escapeHtml(record.id)}</div>
+        <div class="order-meta-row"><strong>ลูกค้า:</strong> ${escapeHtml(record.customer)}</div>
+        <div class="order-meta-row"><strong>วันสั่ง:</strong> ${escapeHtml(record.orderDate)}</div>
+        <div class="order-meta-row"><strong>เวลาสั่ง:</strong> ${escapeHtml(record.orderTime)}</div>
+        <div class="order-meta-row"><strong>รับ/จัดส่ง:</strong> ${escapeHtml(record.delivery)}</div>
+        <div class="order-meta-row"><strong>ที่อยู่:</strong> ${escapeHtml(record.address)}</div>
+        <div class="order-meta-row"><strong>สถานะ:</strong> <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(record.status)}</span></div>
+        <div class="order-meta-row"><strong>ยอดรวม:</strong> ฿${formatMoney2(record.totalAmount)}</div>
+        <div class="order-meta-row"><strong>หมายเหตุ:</strong> ${escapeHtml(record.note)}</div>
       `;
 
       const gateHtml = !isReceived
@@ -1583,12 +1997,20 @@
         return;
       }
 
-      stackEl.innerHTML = gateHtml + record.items.map((item, idx) => `
-        <div id="productCard-${idx}" class="product-scan-card ${item.scanned ? 'scanned' : ''}">
+      const orderedItems = record.items
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .sort((a, b) => Number(Boolean(a.item.scanned)) - Number(Boolean(b.item.scanned)));
+
+      stackEl.innerHTML = gateHtml + orderedItems.map(({ item, originalIdx }) => {
+        const lineSubtotal = Number(item.subtotal) || (item.qty * item.price);
+        const unitPrice = Number(item.price) > 0 ? Number(item.price) : (item.qty > 0 ? lineSubtotal / item.qty : 0);
+        return `
+        <div id="productCard-${originalIdx}" class="product-scan-card ${item.scanned ? 'scanned' : ''}">
           <div class="product-info-main">
             <div class="product-name">${escapeHtml(item.name)}</div>
             <div class="product-code-barcode">รหัส: ${escapeHtml(item.code)} | บาร์โค้ด: ${escapeHtml(item.barcode)}</div>
-            <div class="product-qty">จำนวน ${item.qty} ${escapeHtml(item.unit)} (รวม ฿${formatMoney2(item.subtotal || item.qty * item.price)})</div>
+            <div class="product-qty">จำนวน ${item.qty} ${escapeHtml(item.unit)}</div>
+            <div class="product-qty">ราคา ฿${formatMoney2(unitPrice)} / ${escapeHtml(item.unit)} | ราคารวม : ฿${formatMoney2(lineSubtotal)}</div>
           </div>
           <div class="product-right-actions">
             <span class="scan-status-tag">${item.scanned ? '✓ จัดแล้ว' : 'รอสแกน'}</span>
@@ -1596,13 +2018,14 @@
               type="button"
               class="toggle-scan-btn ${!isReceived ? 'is-locked-before-receive' : ''}"
               ${!isReceived ? 'disabled title="กรุณากดรับออร์เดอร์ก่อน"' : ''}
-              onclick="toggleItemScanned(${idx})"
+              onclick="toggleItemScanned(${originalIdx})"
             >
               ${item.scanned ? 'ยกเลิกสแกน' : 'ทำเครื่องหมายตรง'}
             </button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function isOrderReceived(record) {
@@ -1764,36 +2187,169 @@
       document.getElementById('scannerModal').classList.remove('open');
     }
 
-    function handleScannedCode(rawCode) {
+
+    function processScannedBarcodeValue(rawCode, source = 'camera') {
       const code = String(rawCode || '').trim();
-      const feedbackEl = document.getElementById('scanFeedback');
-      if (!code) return;
+      if (!code) return false;
 
       const record = getActiveOrder();
-      if (!record) return;
+      if (!record) return false;
       if (!isOrderReceived(record)) {
         showToast('กรุณากด "รับออร์เดอร์" ก่อนจึงจะสแกนสินค้าได้');
-        return;
+        return false;
       }
 
-      const matchedIndex = record.items.findIndex(item =>
-        String(item.barcode).trim() === code || String(item.code).trim() === code
+      // Find exact match (prefer an un-scanned matching item first in case of duplicate SKUs)
+      let matchedIndex = record.items.findIndex(item =>
+        !item.scanned && (String(item.barcode).trim() === code || String(item.code).trim() === code)
       );
+      if (matchedIndex === -1) {
+        matchedIndex = record.items.findIndex(item =>
+          String(item.barcode).trim() === code || String(item.code).trim() === code
+        );
+      }
+
+      const camFeedback = document.getElementById('scanFeedback');
+      const hhStatus = document.getElementById('handheldScanStatus');
 
       if (matchedIndex !== -1) {
-        record.items[matchedIndex].scanned = true;
+        const matchedItem = record.items[matchedIndex];
+        const alreadyScanned = Boolean(matchedItem.scanned);
+        matchedItem.scanned = true;
         saveOrders();
         renderOrderDetail();
         updateDoneItemsBadge();
         playCoinSound();
-        feedbackEl.style.color = '#1e8468';
-        feedbackEl.textContent = `✓ ตรงกับรายการ: ${record.items[matchedIndex].name} (${code}) -> ติ๊กถูกและเปลี่ยนเป็นสีเขียวแล้ว`;
-        checkOrderCompletionAndRedirect(record, record.items[matchedIndex].name);
+
+        const successMsg = alreadyScanned
+          ? `✓ รายการนี้สแกนแล้ว: ${matchedItem.name} (${code})`
+          : `✓ ถูกต้อง! ติ๊กถูกอัตโนมัติ: ${matchedItem.name} (${code})`;
+
+        if (source === 'camera' && camFeedback) {
+          camFeedback.style.color = '#1e8468';
+          camFeedback.textContent = successMsg;
+        }
+        if (hhStatus) {
+          hhStatus.style.color = '#1e8468';
+          hhStatus.textContent = successMsg;
+        }
+        if (source === 'handheld') {
+          showToast(successMsg);
+        }
+
+        checkOrderCompletionAndRedirect(record, matchedItem.name);
+        return true;
       } else {
-        feedbackEl.style.color = '#c92a2a';
-        feedbackEl.textContent = `ไม่พบบาร์โค้ด "${code}" ในออร์เดอร์นี้`;
+        const errMsg = `✗ บาร์โค้ด "${code}" ไม่ตรงกับรายการในออร์เดอร์นี้`;
+        if (source === 'camera' && camFeedback) {
+          camFeedback.style.color = '#c92a2a';
+          camFeedback.textContent = errMsg;
+        }
+        if (hhStatus) {
+          hhStatus.style.color = '#c92a2a';
+          hhStatus.textContent = errMsg;
+        }
+        if (source === 'handheld') {
+          showToast(errMsg);
+        }
+        return false;
+      }
+    }
+
+    function handleHandheldLiveInput(inputEl) {
+      clearTimeout(handheldInputTimer);
+      const val = String(inputEl?.value || '').trim();
+      if (!val) return;
+
+      const record = getActiveOrder();
+      if (!record || !isOrderReceived(record)) return;
+
+      // Auto-trigger immediately if typed/scanned code matches an exact item barcode/code
+      const exactMatch = record.items.some(item =>
+        String(item.barcode).trim() === val || String(item.code).trim() === val
+      );
+      if (exactMatch) {
+        handheldInputTimer = setTimeout(() => {
+          submitHandheldCode(val);
+        }, 60);
+      }
+    }
+
+    function submitHandheldCode(rawCode) {
+      clearTimeout(handheldInputTimer);
+      const code = String(rawCode || '').trim();
+      const hhInput = document.getElementById('handheldBarcodeInput');
+      if (hhInput) {
+        hhInput.value = '';
+      }
+      if (!code) return;
+
+      processScannedBarcodeValue(code, 'handheld');
+
+      setTimeout(() => {
+        const el = document.getElementById('handheldBarcodeInput');
+        const isModalOpen = document.getElementById('scannerModal')?.classList.contains('open');
+        const isDetailOpen = document.getElementById('orderDetailView')?.style.display !== 'none';
+        if (el && isDetailOpen && !isModalOpen) {
+          el.focus({ preventScroll: true });
+        }
+      }, 60);
+    }
+
+    // Silent background listener for Handheld barcode scanners (no visible box needed)
+    let hwAutoMatchTimer = null;
+    document.addEventListener('keydown', function (e) {
+      if (!getAuthenticatedUser()) return;
+      const isDetailOpen = document.getElementById('orderDetailView')?.style.display !== 'none';
+      const isModalOpen = document.getElementById('scannerModal')?.classList.contains('open');
+      if (!isDetailOpen || isModalOpen) return;
+
+      const record = getActiveOrder();
+      if (!record || !isOrderReceived(record)) return;
+
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+        return;
       }
 
+      const now = Date.now();
+      if (now - hwLastKeyTime > 300) {
+        hwKeyBuffer = '';
+      }
+      hwLastKeyTime = now;
+
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        clearTimeout(hwAutoMatchTimer);
+        if (hwKeyBuffer.length >= 2) {
+          e.preventDefault();
+          const scanned = hwKeyBuffer;
+          hwKeyBuffer = '';
+          processScannedBarcodeValue(scanned, 'handheld');
+        } else {
+          hwKeyBuffer = '';
+        }
+        return;
+      }
+
+      if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        hwKeyBuffer += e.key;
+        clearTimeout(hwAutoMatchTimer);
+        const currentBuf = hwKeyBuffer;
+        // If scanner doesn't send Enter, auto-trigger shortly after rapid scan finishes
+        hwAutoMatchTimer = setTimeout(() => {
+          if (hwKeyBuffer === currentBuf && hwKeyBuffer.length >= 3) {
+            const scanned = hwKeyBuffer;
+            hwKeyBuffer = '';
+            processScannedBarcodeValue(scanned, 'handheld');
+          }
+        }, 120);
+      }
+    });
+
+    function handleScannedCode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      processScannedBarcodeValue(code, 'camera');
       const manualInput = document.getElementById('manualBarcodeInput');
       if (manualInput) {
         manualInput.value = '';
@@ -1815,11 +2371,18 @@
     }, { passive: false });
 
     window.addEventListener('DOMContentLoaded', () => {
-      fetchOrdersFromSheet(false, { autoPopNew: false });
-      startAutoOrderPolling();
+      updateAuthUI();
+      if (getAuthenticatedUser()) {
+        fetchOrdersFromSheet(false, { autoPopNew: false });
+        startAutoOrderPolling();
+      }
     });
 
     window.addEventListener('storage', (e) => {
+      if (e.key === AUTH_USER_KEY) {
+        updateAuthUI();
+      }
+      if (!getAuthenticatedUser()) return;
       if (e.key && STORAGE_KEYS.includes(e.key) && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
@@ -1834,7 +2397,7 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
+      if (!document.hidden && getAuthenticatedUser()) {
         fetchOrdersFromSheet(false, { autoPopNew: true, isBackgroundPoll: true });
       }
     });
