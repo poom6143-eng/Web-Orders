@@ -1550,10 +1550,6 @@
       if (autoPopNew && newlyArrived.length > 0) {
         const latestOrder = newlyArrived[0];
         showToast(`มีออร์เดอร์ใหม่เข้ามา: ${latestOrder.id} (${latestOrder.customer})`);
-        if (!isScannerOpen) {
-          openOrderDetailById(latestOrder.id);
-          return;
-        }
       }
 
       renderOrderList();
@@ -2381,18 +2377,6 @@
     window.addEventListener('storage', (e) => {
       if (e.key === AUTH_USER_KEY) {
         updateAuthUI();
-      }
-      if (!getAuthenticatedUser()) return;
-      if (e.key && STORAGE_KEYS.includes(e.key) && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (Array.isArray(parsed)) {
-            applyIncomingOrders(parsed.map((r, i) => normalizeOrder(r, i)), {
-              autoPopNew: true,
-              sourceLabel: `อัปเดตออร์เดอร์อัตโนมัติ (${parsed.length} ออร์เดอร์)`
-            });
-          }
-        } catch (_) {}
       }
     });
 
