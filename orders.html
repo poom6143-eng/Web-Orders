@@ -1,8 +1,10 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>รับออร์เดอร์สินค้า | Order Intake</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,8 +165,29 @@
     }
 
     .action-small-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .action-small-btn.is-locked-before-receive {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .intake-gate-note {
+      background: #fff4e5;
+      border: 1px solid #ffd8a8;
+      color: #8a4b08;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-nav {
@@ -196,16 +219,62 @@
       margin-bottom: 10px;
     }
 
-    .filter-input {
+    .search-input-wrap {
+      position: relative;
       flex: 1;
       min-width: 210px;
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-input {
+      width: 100%;
+      min-width: 0;
       font-family: 'Sarabun', 'Prompt', sans-serif;
       font-size: 14px;
-      padding: 7px 10px;
+      padding: 7px 86px 7px 10px;
       border: 1px solid var(--border-soft);
       border-radius: 6px;
       background: #ffffff;
       color: var(--text-main);
+    }
+
+    .refresh-rect-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 28px;
+      min-width: 72px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--lotus-yellow-dark);
+      background-color: var(--lotus-yellow);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 1px rgba(16, 37, 56, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .refresh-rect-btn:hover:not(:disabled) {
+      background-color: var(--lotus-yellow-dark);
+    }
+
+    .refresh-rect-btn:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.97);
+    }
+
+    .refresh-rect-btn:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
     }
 
     .filter-select {
@@ -231,11 +300,37 @@
       border: 1px solid #f3e2a3;
       border-radius: 6px;
       padding: 10px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .history-record-row.is-received {
       background: #f4fbf7;
       border-color: #b7e4c7;
+    }
+
+    .history-record-row.is-all-scanned {
+      background-color: var(--lotus-green-soft);
+      border-color: var(--item-scanned);
+    }
+
+    .history-record-row.is-all-scanned .order-id-chip,
+    .history-record-row.is-all-scanned .order-amount-text {
+      color: #111111;
+    }
+
+    .history-record-row.is-all-scanned .stamp-badge {
+      background-color: var(--lotus-green);
+      color: #ffffff;
+    }
+
+    .history-record-row.is-all-scanned .order-sub {
+      color: var(--item-scanned);
+      font-weight: 600;
+    }
+
+    .history-record-row.is-all-scanned .status-pill:not(.received) {
+      background-color: #d3f9d8;
+      color: var(--item-scanned);
     }
 
     .history-inline-group {
@@ -248,12 +343,16 @@
     .order-id-chip {
       background: #ffffff;
       border: 1px solid #e5d494;
-      color: var(--lotus-navy);
+      color: #111111;
       font-family: 'Prompt', sans-serif;
       font-size: 12px;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
+    }
+
+    .order-amount-text {
+      color: #111111;
     }
 
     .stamp-badge {
@@ -488,6 +587,281 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+
+    @media (max-width: 640px) {
+      body {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .top-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .orders-badge-logo {
+        padding: 4px 7px;
+      }
+
+      .orders-badge-logo .orders-word,
+      .orders-badge-logo .web-word {
+        font-size: 11px;
+      }
+
+      .top-title {
+        font-size: 15px;
+        padding: 5px 10px;
+        gap: 6px;
+      }
+
+      .container {
+        margin: 10px auto;
+        padding: 0 8px 28px;
+      }
+
+      .card {
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+
+      .card-header {
+        font-size: 14px;
+        gap: 6px;
+      }
+
+      .action-row {
+        gap: 6px;
+      }
+
+      .action-small-btn {
+        font-size: 12.5px !important;
+        padding: 8px 11px !important;
+        min-height: 36px !important;
+      }
+
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .search-input-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .filter-input {
+        font-size: 16px;
+        padding: 9px 84px 9px 11px;
+        min-height: 42px;
+      }
+
+      .refresh-rect-btn {
+        height: 32px;
+        min-width: 70px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .filter-select {
+        width: 100%;
+        min-height: 40px;
+        font-size: 14px;
+        padding: 8px 10px;
+      }
+
+      .history-record-row {
+        padding: 9px 10px;
+      }
+
+      .history-inline-group {
+        gap: 6px;
+      }
+
+      .history-inline-group .action-small-btn.history-view-btn {
+        min-height: 34px !important;
+        padding: 6px 12px !important;
+      }
+
+      .order-sub {
+        font-size: 12.5px;
+        gap: 6px;
+      }
+
+      .order-meta-box {
+        font-size: 13px;
+        padding: 9px 10px;
+        line-height: 1.55;
+      }
+
+      .scan-summary-bar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+      }
+
+      .product-scan-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .product-name {
+        font-size: 14.5px;
+      }
+
+      .product-code-barcode,
+      .product-qty {
+        font-size: 12.5px;
+      }
+
+      .product-right-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(16, 37, 56, 0.12);
+      }
+
+      .toggle-scan-btn {
+        min-height: 34px;
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+
+      .scanner-modal {
+        padding: 10px;
+      }
+
+      .scanner-box {
+        padding: 12px;
+      }
+
+      .manual-barcode-row {
+        flex-direction: column;
+      }
+
+      .manual-barcode-row input {
+        font-size: 16px;
+        min-height: 42px;
+      }
+
+      .manual-barcode-row .action-small-btn {
+        width: 100% !important;
+        min-height: 40px !important;
+      }
+    }
+    .done-check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .done-item-row {
+      border: 1px solid #b7e4c7;
+      background: #f4fbf7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .done-item-title {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--lotus-green);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .done-item-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    @media (max-width: 640px) {
+      .done-item-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+    .complete-popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 37, 56, 0.55);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .complete-popup-overlay.show {
+      display: flex;
+    }
+
+    .complete-popup-box {
+      background: #ffffff;
+      border: 2px solid var(--lotus-green);
+      border-radius: 14px;
+      padding: 22px 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(16, 37, 56, 0.28);
+      animation: popupPopIn 0.22s ease-out;
+    }
+
+    @keyframes popupPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .complete-popup-check {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(30, 132, 104, 0.35);
+    }
+
+    .complete-popup-title {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--lotus-navy);
+      margin-bottom: 6px;
+    }
+
+    .complete-popup-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -503,8 +877,10 @@
       </span>
     </div>
     <div class="action-row">
-      <button type="button" id="refreshOrdersBtn" class="action-small-btn btn-nav" onclick="fetchOrdersFromSheet(true)">ดึงออร์เดอร์</button>
-      <button type="button" class="action-small-btn btn-clear" onclick="clearReceivedOrders()">Clear รายการที่รับแล้ว</button>
+      <button type="button" id="openDonePageBtn" class="action-small-btn btn-save" onclick="openDoneItemsPage()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        สินค้าที่ถูกจัดแล้ว <span id="doneItemsBadge" class="badge-count" style="margin-left:6px;background:var(--lotus-navy);">0</span>
+      </button>
     </div>
   </header>
 
@@ -516,13 +892,23 @@
       </div>
 
       <div class="filter-bar">
-        <input
-          type="text"
-          id="orderSearchInput"
-          class="filter-input"
-          placeholder="ค้นหารหัสออร์เดอร์ / ลูกค้า / วันที่..."
-          oninput="renderOrderList()"
-        />
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="orderSearchInput"
+            class="filter-input"
+            placeholder="ค้นหารหัสออร์เดอร์ / ลูกค้า / วันที่..."
+            oninput="renderOrderList()"
+          />
+          <button
+            type="button"
+            id="refreshOrdersBtn"
+            class="refresh-rect-btn"
+            title="Refesh ข้อมูลออร์เดอร์"
+            aria-label="Refesh ข้อมูลออร์เดอร์"
+            onclick="fetchOrdersFromSheet(true)"
+          >Refesh</button>
+        </div>
         <select id="orderStatusFilter" class="filter-select" onchange="renderOrderList()">
           <option value="ALL">ทุกสถานะ</option>
           <option value="PENDING">รอรับออร์เดอร์</option>
@@ -536,18 +922,44 @@
     <section id="orderDetailView" class="card" style="display:none;">
       <div class="card-header">
         <div class="action-row">
-          <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">รายการออร์เดอร์</button>
+          <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            รายการออร์เดอร์
+          </button>
           <span id="detailOrderTitle">รายละเอียดออร์เดอร์</span>
         </div>
         <div class="action-row">
-          <button type="button" class="action-small-btn btn-save" onclick="openCameraScanner()">สแกนบาร์โค้ด</button>
-          <button type="button" id="markReceivedBtn" class="action-small-btn btn-save" onclick="markSelectedReceived()">รับออร์เดอร์</button>
+          <button type="button" id="scanBarcodeBtn" class="action-small-btn btn-save" onclick="openCameraScanner()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="8" y1="8" x2="8" y2="16"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="16" y1="8" x2="16" y2="16"/></svg>
+            สแกนบาร์โค้ด
+          </button>
+          <button type="button" id="markReceivedBtn" class="action-small-btn btn-save" onclick="markSelectedReceived()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            รับออร์เดอร์
+          </button>
         </div>
       </div>
 
       <div id="orderMetaBox" class="order-meta-box"></div>
       <div id="scanSummaryBar" class="scan-summary-bar"></div>
       <div id="productStackEl" class="product-stack"></div>
+    </section>
+
+    <section id="doneItemsView" class="card" style="display:none;">
+      <div class="card-header">
+        <div class="action-row">
+          <button type="button" class="action-small-btn btn-nav" onclick="backToOrderList()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            รายการออร์เดอร์
+          </button>
+          <span>สินค้าที่ถูกจัดแล้ว</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="action-small-btn btn-clear" onclick="clearReceivedOrders()">Clear รายการที่รับแล้ว</button>
+        </div>
+      </div>
+      <div id="doneItemsSummary" class="scan-summary-bar"></div>
+      <div id="doneItemsListEl" class="order-list"></div>
     </section>
   </main>
 
@@ -568,22 +980,75 @@
     </div>
   </div>
 
+  <div id="completePopupOverlay" class="complete-popup-overlay" role="dialog" aria-modal="true" aria-live="assertive">
+    <div class="complete-popup-box">
+      <div class="complete-popup-check">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div id="completePopupTitle" class="complete-popup-title">จัดสินค้าครบแล้ว!</div>
+      <div id="completePopupSub" class="complete-popup-sub">กำลังกลับไปหน้าจัดสินค้า...</div>
+    </div>
+  </div>
+
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
   <script>
     const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
     const STORAGE_KEYS = ['order_app_saved_orders_v1', 'savedOrdersHistory', 'orderHistory', 'ordersData', 'webOrdersQueue'];
     const INTAKE_KEY = 'intakeReceivedOrders_v2';
+    const AUTO_POLL_INTERVAL_MS = 8000;
 
     let orders = [];
     let activeOrderId = '';
     let toastTimer = null;
+    let autoPollTimer = null;
+    let isFetchingOrders = false;
+    let knownOrderIds = new Set();
+    let hasInitializedOrders = false;
 
     let cameraStream = null;
     let scanLoopId = null;
     let barcodeDetector = null;
     let lastScannedCode = '';
     let lastScannedAt = 0;
+    let audioCtx = null;
+
+    function playCoinSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        // เสียงเหรียญ 2 โน้ตใสๆ แบบเครื่องคิดเงิน/เหรียญร้านค้า (B5 -> E6)
+        const notes = [
+          { freq: 987.77, start: 0, duration: 0.08, peak: 0.16 },
+          { freq: 1318.51, start: 0.075, duration: 0.24, peak: 0.18 }
+        ];
+
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          gain.gain.setValueAtTime(0.0001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.duration + 0.02);
+        });
+      } catch (e) {}
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
@@ -758,108 +1223,168 @@
       });
     }
 
-    async function fetchOrdersFromSheet(showFeedbackToast = false) {
+    function syncKnownOrderIds(list) {
+      knownOrderIds = new Set(list.map(o => String(o.id)));
+    }
+
+    function applyIncomingOrders(normalizedList, options = {}) {
+      const { autoPopNew = false, showFeedbackToast = false, sourceLabel = '' } = options;
+      const merged = mergeLocalScanState(normalizedList);
+
+      const newlyArrived = hasInitializedOrders
+        ? merged.filter(o => !knownOrderIds.has(String(o.id)))
+        : [];
+
+      orders = merged;
+      syncKnownOrderIds(orders);
+      hasInitializedOrders = true;
+
+      if (orders.length > 0 && !getActiveOrder()) {
+        activeOrderId = String(orders[0].id);
+      }
+
+      saveOrders();
+      if (sourceLabel) setSourceStatus(sourceLabel);
+
+      const isDetailVisible = document.getElementById('orderDetailView')?.style.display !== 'none';
+      const isScannerOpen = document.getElementById('scannerModal')?.classList.contains('open');
+
+      if (autoPopNew && newlyArrived.length > 0) {
+        const latestOrder = newlyArrived[0];
+        showToast(`มีออร์เดอร์ใหม่เข้ามา: ${latestOrder.id} (${latestOrder.customer})`);
+        if (!isScannerOpen) {
+          openOrderDetailById(latestOrder.id);
+          return;
+        }
+      }
+
+      renderOrderList();
+      if (isDetailVisible) {
+        renderOrderDetail();
+      }
+      if (showFeedbackToast) {
+        showToast(`รีเฟรชข้อมูลออร์เดอร์แล้ว (${orders.length} รายการ)`);
+      }
+    }
+
+    async function fetchOrdersFromSheet(showFeedbackToast = false, options = {}) {
+      if (isFetchingOrders) return;
+      isFetchingOrders = true;
+
+      const { autoPopNew = false, isBackgroundPoll = false } = options;
       const btn = document.getElementById('refreshOrdersBtn');
-      if (btn) btn.disabled = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+      }
 
       const params = new URLSearchParams(window.location.search);
       const targetOrderId = (params.get('orderId') || params.get('order') || '').trim();
 
       let loadedFromSheet = false;
 
-      if (SHEET_WEB_APP_URL) {
-        const baseUrl = SHEET_WEB_APP_URL.includes('?')
-          ? `${SHEET_WEB_APP_URL}&action=getOrders&t=${Date.now()}`
-          : `${SHEET_WEB_APP_URL}?action=getOrders&t=${Date.now()}`;
-        const url = targetOrderId
-          ? `${baseUrl}&orderId=${encodeURIComponent(targetOrderId)}`
-          : baseUrl;
+      try {
+        if (SHEET_WEB_APP_URL) {
+          const baseUrl = SHEET_WEB_APP_URL.includes('?')
+            ? `${SHEET_WEB_APP_URL}&action=getOrders&t=${Date.now()}`
+            : `${SHEET_WEB_APP_URL}?action=getOrders&t=${Date.now()}`;
+          const url = targetOrderId
+            ? `${baseUrl}&orderId=${encodeURIComponent(targetOrderId)}`
+            : baseUrl;
 
-        try {
-          let data;
           try {
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            data = await res.json();
-          } catch (fetchErr) {
-            data = await fetchOrdersViaJsonp(url);
-          }
+            let data;
+            try {
+              const res = await fetch(url);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              data = await res.json();
+            } catch (fetchErr) {
+              data = await fetchOrdersViaJsonp(url);
+            }
 
-          if (data && data.ok === false) {
-            throw new Error(data.error || 'Apps Script returned error');
-          }
+            if (data && data.ok === false) {
+              throw new Error(data.error || 'Apps Script returned error');
+            }
 
-          const list = Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []);
-          const normalized = list.map((r, i) => normalizeOrder(r, i));
-          orders = mergeLocalScanState(normalized);
-          loadedFromSheet = true;
+            const list = Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []);
+            const normalized = list.map((r, i) => normalizeOrder(r, i));
+            loadedFromSheet = true;
 
-          if (targetOrderId && orders.length > 0) {
-            activeOrderId = String(orders[0].id);
-          } else if (orders.length > 0 && !getActiveOrder()) {
-            activeOrderId = String(orders[0].id);
-          }
+            applyIncomingOrders(normalized, {
+              autoPopNew,
+              showFeedbackToast,
+              sourceLabel: `เชื่อมชีต DATA Orders อัตโนมัติ (${normalized.length} ออร์เดอร์)`
+            });
 
-          saveOrders();
-          setSourceStatus(`เชื่อมชีต DATA Orders แล้ว (${orders.length} ออร์เดอร์)`);
-          renderOrderList();
-          if (document.getElementById('orderDetailView').style.display !== 'none') {
-            renderOrderDetail();
-          }
-          if (targetOrderId && orders.length > 0) {
-            openOrderDetailById(orders[0].id);
-          }
-          if (showFeedbackToast) {
-            showToast(`ดึงข้อมูลออร์เดอร์แล้ว (${orders.length} รายการ)`);
-          }
-        } catch (err) {
-          console.warn('ดึงข้อมูลจากชีทไม่สำเร็จ:', err);
-          setSourceStatus('ดึงจากชีตไม่ได้ชั่วคราว ใช้ข้อมูลในเครื่องแทน');
-          if (showFeedbackToast) {
-            showToast('ดึงข้อมูลจากชีตไม่สำเร็จ ตรวจสอบการ Deploy Web App');
-          }
-        }
-      }
-
-      if (!loadedFromSheet) {
-        let found = [];
-        try {
-          const intakeRaw = localStorage.getItem(INTAKE_KEY);
-          if (intakeRaw) {
-            const parsedIntake = JSON.parse(intakeRaw);
-            if (Array.isArray(parsedIntake) && parsedIntake.length > 0) {
-              found = parsedIntake.map((r, i) => normalizeOrder(r, i));
+            if (targetOrderId && orders.length > 0) {
+              openOrderDetailById(orders[0].id);
+            }
+          } catch (err) {
+            if (!isBackgroundPoll) {
+              console.warn('ดึงข้อมูลจากชีทไม่สำเร็จ:', err);
+              setSourceStatus('ดึงจากชีตไม่ได้ชั่วคราว ใช้ข้อมูลในเครื่องแทน');
+              if (showFeedbackToast) {
+                showToast('ดึงข้อมูลจากชีตไม่สำเร็จ ตรวจสอบการ Deploy Web App');
+              }
             }
           }
-        } catch (e) {}
+        }
 
-        if (!found.length) {
-          for (const key of STORAGE_KEYS) {
-            try {
-              const val = localStorage.getItem(key);
-              if (val) {
-                const parsed = JSON.parse(val);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                  found = parsed.map((r, i) => normalizeOrder(r, i));
-                  break;
-                }
+        if (!loadedFromSheet) {
+          let found = [];
+          try {
+            const intakeRaw = localStorage.getItem(INTAKE_KEY);
+            if (intakeRaw) {
+              const parsedIntake = JSON.parse(intakeRaw);
+              if (Array.isArray(parsedIntake) && parsedIntake.length > 0) {
+                found = parsedIntake.map((r, i) => normalizeOrder(r, i));
               }
-            } catch (e) {}
+            }
+          } catch (e) {}
+
+          if (!found.length) {
+            for (const key of STORAGE_KEYS) {
+              try {
+                const val = localStorage.getItem(key);
+                if (val) {
+                  const parsed = JSON.parse(val);
+                  if (Array.isArray(parsed) && parsed.length > 0) {
+                    found = parsed.map((r, i) => normalizeOrder(r, i));
+                    break;
+                  }
+                }
+              } catch (e) {}
+            }
           }
-        }
 
-        orders = found;
-        if (orders.length > 0 && !getActiveOrder()) {
-          activeOrderId = String(orders[0].id);
+          applyIncomingOrders(found, {
+            autoPopNew,
+            showFeedbackToast,
+            sourceLabel: found.length > 0 ? `โหลดออร์เดอร์จากเครื่อง (${found.length} ออร์เดอร์)` : 'รอรับออร์เดอร์ใหม่...'
+          });
         }
-        saveOrders();
-        if (orders.length > 0) {
-          setSourceStatus(`โหลดออร์เดอร์จากเครื่อง (${orders.length} ออร์เดอร์)`);
+      } finally {
+        isFetchingOrders = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Refesh';
         }
-        renderOrderList();
       }
+    }
 
-      if (btn) btn.disabled = false;
+    function startAutoOrderPolling() {
+      stopAutoOrderPolling();
+      autoPollTimer = setInterval(() => {
+        if (document.hidden) return;
+        fetchOrdersFromSheet(false, { autoPopNew: true, isBackgroundPoll: true });
+      }, AUTO_POLL_INTERVAL_MS);
+    }
+
+    function stopAutoOrderPolling() {
+      if (autoPollTimer) {
+        clearInterval(autoPollTimer);
+        autoPollTimer = null;
+      }
     }
 
     function saveOrders() {
@@ -868,46 +1393,79 @@
       } catch (e) {}
     }
 
+    function formatItemNamesSummary(items) {
+      if (!Array.isArray(items) || !items.length) return 'ไม่มีรายการสินค้า';
+      return items
+        .map(it => `${escapeHtml(it.name)} (${it.qty} ${escapeHtml(it.unit)})`)
+        .join(', ');
+    }
+
     function renderOrderList() {
       const listEl = document.getElementById('orderListEl');
       const badgeEl = document.getElementById('orderCountBadge');
       const keyword = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('orderStatusFilter')?.value || 'ALL';
 
-      badgeEl.textContent = String(orders.length);
+      const remainingOrdersCount = orders.filter(rec => {
+        const t = rec.items.length;
+        const s = rec.items.filter(i => i.scanned).length;
+        return !(t > 0 && s === t);
+      }).length;
+      badgeEl.textContent = String(remainingOrdersCount);
+      updateDoneItemsBadge();
 
       const filtered = orders.filter(rec => {
+        const totalCount = rec.items.length;
+        const scannedCount = rec.items.filter(i => i.scanned).length;
+        const isAllScanned = totalCount > 0 && scannedCount === totalCount;
+        // สินค้า/ออร์เดอร์ที่จัดครบแล้วให้ไปอยู่ในปุ่มสีเขียว "สินค้าที่ถูกจัดแล้ว"
+        if (isAllScanned) return false;
+
         const isReceived = rec.status === 'รับออร์เดอร์แล้ว';
         if (statusFilter === 'PENDING' && isReceived) return false;
         if (statusFilter === 'RECEIVED' && !isReceived) return false;
 
         if (!keyword) return true;
-        const hay = `${rec.id} ${rec.customer} ${rec.orderDate} ${rec.orderTime} ${rec.delivery} ${rec.address}`.toLowerCase();
+        const itemNames = rec.items.map(i => i.name).join(' ');
+        const hay = `${rec.id} ${rec.customer} ${rec.orderDate} ${rec.orderTime} ${rec.delivery} ${rec.address} ${itemNames}`.toLowerCase();
         return hay.includes(keyword);
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin:0;">ไม่พบรายการออร์เดอร์ตามเงื่อนไข กด "ดึงออร์เดอร์" เพื่อรีเฟรชข้อมูล</p>';
+        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin:0;">ไม่พบรายการออร์เดอร์ตามเงื่อนไข กด "Refesh" เพื่ออัปเดตข้อมูลทันที</p>';
         return;
       }
 
       listEl.innerHTML = filtered.map(rec => {
+        const totalCount = rec.items.length;
         const scannedCount = rec.items.filter(i => i.scanned).length;
+        const isAllScanned = totalCount > 0 && scannedCount === totalCount;
         const isReceived = rec.status === 'รับออร์เดอร์แล้ว';
+        const rowClasses = [
+          'history-record-row',
+          isReceived ? 'is-received' : '',
+          isAllScanned ? 'is-all-scanned' : ''
+        ].filter(Boolean).join(' ');
+        const doneCheckHtml = isAllScanned
+          ? `<span class="done-check-icon" title="จัดสินค้าครบแล้ว" aria-label="จัดสินค้าครบแล้ว">
+               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+             </span>`
+          : '';
         return `
-          <div class="history-record-row ${isReceived ? 'is-received' : ''}">
+          <div class="${rowClasses}">
             <div class="history-inline-group">
+              ${doneCheckHtml}
               <span class="order-id-chip">${escapeHtml(rec.id)}</span>
               <span class="stamp-badge">วันสั่ง ${escapeHtml(rec.orderDate)}</span>
               <span class="stamp-badge">เวลาสั่ง ${escapeHtml(rec.orderTime)}</span>
-              <strong>Amount : ฿${formatMoney2(rec.totalAmount)}</strong>
+              <strong class="order-amount-text">Amount : ฿${formatMoney2(rec.totalAmount)}</strong>
               <button type="button" class="action-small-btn history-view-btn" onclick="openOrderDetailById('${escapeHtml(rec.id)}')">
                 View
               </button>
             </div>
             <div class="order-sub">
-              <span>${escapeHtml(rec.customer)} (${rec.items.length} รายการ | สแกนแล้ว ${scannedCount}/${rec.items.length})</span>
-              <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(rec.status)}</span>
+              <span>${escapeHtml(rec.customer)} • ${formatItemNamesSummary(rec.items)} (สแกนแล้ว ${scannedCount}/${totalCount})</span>
+              <span class="status-pill ${isReceived ? 'received' : ''}">${isAllScanned ? '✓ ' : ''}${escapeHtml(rec.status)}</span>
             </div>
           </div>
         `;
@@ -925,8 +1483,128 @@
     function backToOrderList() {
       closeCameraScanner();
       document.getElementById('orderDetailView').style.display = 'none';
+      document.getElementById('doneItemsView').style.display = 'none';
       document.getElementById('orderListView').style.display = 'block';
       renderOrderList();
+    }
+
+    function getAllCompletedItems() {
+      const list = [];
+      orders.forEach(order => {
+        const totalInOrder = Array.isArray(order.items) ? order.items.length : 0;
+        const scannedInOrder = Array.isArray(order.items) ? order.items.filter(i => i.scanned).length : 0;
+        const isOrderAllCompleted = totalInOrder > 0 && scannedInOrder === totalInOrder;
+        (order.items || []).forEach((item, idx) => {
+          if (item.scanned) {
+            list.push({
+              orderId: order.id,
+              customer: order.customer,
+              orderDate: order.orderDate,
+              orderTime: order.orderTime,
+              itemIndex: idx,
+              name: item.name,
+              code: item.code,
+              barcode: item.barcode,
+              qty: item.qty,
+              unit: item.unit,
+              subtotal: item.subtotal || (item.qty * item.price),
+              isOrderAllCompleted
+            });
+          }
+        });
+      });
+      return list;
+    }
+
+    function updateDoneItemsBadge() {
+      const badge = document.getElementById('doneItemsBadge');
+      if (!badge) return;
+      badge.textContent = String(getAllCompletedItems().length);
+    }
+
+    function openDoneItemsPage() {
+      closeCameraScanner();
+      document.getElementById('orderListView').style.display = 'none';
+      document.getElementById('orderDetailView').style.display = 'none';
+      document.getElementById('doneItemsView').style.display = 'block';
+      renderDoneItemsPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDoneItemsPage() {
+      const completed = getAllCompletedItems();
+      updateDoneItemsBadge();
+
+      const summaryEl = document.getElementById('doneItemsSummary');
+      const listEl = document.getElementById('doneItemsListEl');
+      if (!summaryEl || !listEl) return;
+
+      const totalQty = completed.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+      summaryEl.innerHTML = `
+        <span>✓ สินค้าที่จัดแล้วทั้งหมด: ${completed.length} รายการ</span>
+        <span>รวม ${totalQty} หน่วย</span>
+      `;
+
+      if (!completed.length) {
+        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13.5px;margin:0;">ยังไม่มีสินค้าที่ถูกจัดครบหรือสแกนยืนยัน</p>';
+        return;
+      }
+
+      listEl.innerHTML = completed.map(it => `
+        <div class="done-item-row">
+          <div>
+            <div class="done-item-title">
+              <span class="done-check-icon">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>${escapeHtml(it.name)} (${it.qty} ${escapeHtml(it.unit)})</span>
+            </div>
+            <div class="done-item-sub">
+              ออร์เดอร์ ${escapeHtml(it.orderId)} • ${escapeHtml(it.customer)} • รหัส ${escapeHtml(it.code)}
+            </div>
+          </div>
+          <button type="button" class="action-small-btn btn-nav" onclick="openOrderDetailById('${escapeHtml(it.orderId)}')">
+            ดูออร์เดอร์
+          </button>
+        </div>
+      `).join('');
+    }
+
+    let completePopupTimer = null;
+
+    function showCompleteCenterPopup(titleText, subText) {
+      const overlay = document.getElementById('completePopupOverlay');
+      const titleEl = document.getElementById('completePopupTitle');
+      const subEl = document.getElementById('completePopupSub');
+      if (!overlay) return;
+      if (titleEl) titleEl.textContent = titleText || 'จัดสินค้าครบแล้ว!';
+      if (subEl) subEl.textContent = subText || 'กำลังกลับไปหน้าจัดสินค้า...';
+      overlay.classList.add('show');
+      clearTimeout(completePopupTimer);
+      completePopupTimer = setTimeout(() => {
+        overlay.classList.remove('show');
+      }, 950);
+    }
+
+    function checkOrderCompletionAndRedirect(record, newlyMarkedItemName) {
+      if (!record || !Array.isArray(record.items) || !record.items.length) return false;
+      const allDone = record.items.every(i => Boolean(i.scanned));
+      if (!allDone) return false;
+
+      playCoinSound();
+      updateDoneItemsBadge();
+      closeCameraScanner();
+
+      const labelName = newlyMarkedItemName ? `${newlyMarkedItemName} — ` : '';
+      showCompleteCenterPopup(
+        `จัดครบ ${record.id} แล้ว!`,
+        `${labelName}ย้ายไปหน้า "สินค้าที่ถูกจัดแล้ว" แล้ว และกำลังกลับไปหน้าหลัก`
+      );
+
+      setTimeout(() => {
+        backToOrderList();
+      }, 900);
+      return true;
     }
 
     function renderOrderDetail() {
@@ -941,7 +1619,18 @@
 
       const markBtn = document.getElementById('markReceivedBtn');
       if (markBtn) {
-        markBtn.textContent = isReceived ? 'รับออร์เดอร์แล้ว' : 'รับออร์เดอร์';
+        markBtn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          ${isReceived ? 'รับออร์เดอร์แล้ว' : 'รับออร์เดอร์'}
+        `;
+        markBtn.disabled = isReceived;
+      }
+
+      const scanBtn = document.getElementById('scanBarcodeBtn');
+      if (scanBtn) {
+        scanBtn.disabled = !isReceived;
+        scanBtn.classList.toggle('is-locked-before-receive', !isReceived);
+        scanBtn.title = isReceived ? 'สแกนบาร์โค้ดสินค้า' : 'กรุณากด "รับออร์เดอร์" ก่อนจึงจะสแกนได้';
       }
 
       document.getElementById('orderMetaBox').innerHTML = `
@@ -950,6 +1639,12 @@
         <div><strong>สถานะ:</strong> <span class="status-pill ${isReceived ? 'received' : ''}">${escapeHtml(record.status)}</span> | <strong>ยอดรวม:</strong> ฿${formatMoney2(record.totalAmount)} | <strong>หมายเหตุ:</strong> ${escapeHtml(record.note)}</div>
       `;
 
+      const gateHtml = !isReceived
+        ? `<div class="intake-gate-note">
+             <span>ต้องกดปุ่ม "รับออร์เดอร์" ก่อนจึงจะเริ่มสแกนบาร์โค้ดหรือทำเครื่องหมายสินค้าได้</span>
+           </div>`
+        : '';
+
       document.getElementById('scanSummaryBar').innerHTML = `
         <span>ความคืบหน้าการตรวจนับสินค้า: ${scannedCount} / ${totalItems} รายการ</span>
         <span>${scannedCount === totalItems && totalItems > 0 ? 'ครบทุกรายการแล้ว' : 'ยังไม่ครบทุกรายการ'}</span>
@@ -957,11 +1652,11 @@
 
       const stackEl = document.getElementById('productStackEl');
       if (!record.items.length) {
-        stackEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">ไม่พบรายการสินค้าในออร์เดอร์นี้</p>';
+        stackEl.innerHTML = gateHtml + '<p style="color:var(--text-muted);font-size:13px;">ไม่พบรายการสินค้าในออร์เดอร์นี้</p>';
         return;
       }
 
-      stackEl.innerHTML = record.items.map((item, idx) => `
+      stackEl.innerHTML = gateHtml + record.items.map((item, idx) => `
         <div id="productCard-${idx}" class="product-scan-card ${item.scanned ? 'scanned' : ''}">
           <div class="product-info-main">
             <div class="product-name">${escapeHtml(item.name)}</div>
@@ -969,8 +1664,13 @@
             <div class="product-qty">จำนวน ${item.qty} ${escapeHtml(item.unit)} (รวม ฿${formatMoney2(item.subtotal || item.qty * item.price)})</div>
           </div>
           <div class="product-right-actions">
-            <span class="scan-status-tag">${item.scanned ? 'สแกนตรงแล้ว' : 'รอสแกน'}</span>
-            <button type="button" class="toggle-scan-btn" onclick="toggleItemScanned(${idx})">
+            <span class="scan-status-tag">${item.scanned ? '✓ จัดแล้ว' : 'รอสแกน'}</span>
+            <button
+              type="button"
+              class="toggle-scan-btn ${!isReceived ? 'is-locked-before-receive' : ''}"
+              ${!isReceived ? 'disabled title="กรุณากดรับออร์เดอร์ก่อน"' : ''}
+              onclick="toggleItemScanned(${idx})"
+            >
               ${item.scanned ? 'ยกเลิกสแกน' : 'ทำเครื่องหมายตรง'}
             </button>
           </div>
@@ -978,23 +1678,32 @@
       `).join('');
     }
 
+    function isOrderReceived(record) {
+      return Boolean(record && record.status === 'รับออร์เดอร์แล้ว');
+    }
+
     function toggleItemScanned(itemIndex) {
       const record = getActiveOrder();
       if (!record || !record.items[itemIndex]) return;
-      record.items[itemIndex].scanned = !record.items[itemIndex].scanned;
+      if (!isOrderReceived(record)) {
+        showToast('กรุณากด "รับออร์เดอร์" ก่อนจึงจะทำเครื่องหมายสินค้าได้');
+        return;
+      }
+      const nextState = !record.items[itemIndex].scanned;
+      record.items[itemIndex].scanned = nextState;
       saveOrders();
       renderOrderDetail();
+      updateDoneItemsBadge();
+      if (nextState) {
+        playCoinSound();
+        checkOrderCompletionAndRedirect(record, record.items[itemIndex].name);
+      }
     }
 
     async function markSelectedReceived() {
       const rec = getActiveOrder();
       if (!rec) return;
-
-      const unscannedCount = rec.items.filter(i => !i.scanned).length;
-      if (unscannedCount > 0) {
-        const ok = confirm(`ยังมีสินค้าที่ยังไม่ได้สแกนอีก ${unscannedCount} รายการ ยืนยันรับออร์เดอร์นี้หรือไม่?`);
-        if (!ok) return;
-      }
+      if (rec.status === 'รับออร์เดอร์แล้ว') return;
 
       rec.status = 'รับออร์เดอร์แล้ว';
       saveOrders();
@@ -1030,6 +1739,7 @@
         return;
       }
       orders = orders.filter(o => o.status !== 'รับออร์เดอร์แล้ว');
+      syncKnownOrderIds(orders);
       activeOrderId = orders.length ? String(orders[0].id) : '';
       saveOrders();
       backToOrderList();
@@ -1037,6 +1747,11 @@
     }
 
     async function openCameraScanner() {
+      const currentRecord = getActiveOrder();
+      if (!isOrderReceived(currentRecord)) {
+        showToast('กรุณากด "รับออร์เดอร์" ก่อนจึงจะสแกนบาร์โค้ดได้');
+        return;
+      }
       const modal = document.getElementById('scannerModal');
       const feedbackEl = document.getElementById('scanFeedback');
       const videoEl = document.getElementById('cameraVideo');
@@ -1129,6 +1844,10 @@
 
       const record = getActiveOrder();
       if (!record) return;
+      if (!isOrderReceived(record)) {
+        showToast('กรุณากด "รับออร์เดอร์" ก่อนจึงจะสแกนสินค้าได้');
+        return;
+      }
 
       const matchedIndex = record.items.findIndex(item =>
         String(item.barcode).trim() === code || String(item.code).trim() === code
@@ -1138,8 +1857,11 @@
         record.items[matchedIndex].scanned = true;
         saveOrders();
         renderOrderDetail();
+        updateDoneItemsBadge();
+        playCoinSound();
         feedbackEl.style.color = '#1e8468';
-        feedbackEl.textContent = `ตรงกับรายการ: ${record.items[matchedIndex].name} (${code}) -> เปลี่ยนเป็นสีเขียวแล้ว`;
+        feedbackEl.textContent = `✓ ตรงกับรายการ: ${record.items[matchedIndex].name} (${code}) -> ติ๊กถูกและเปลี่ยนเป็นสีเขียวแล้ว`;
+        checkOrderCompletionAndRedirect(record, record.items[matchedIndex].name);
       } else {
         feedbackEl.style.color = '#c92a2a';
         feedbackEl.textContent = `ไม่พบบาร์โค้ด "${code}" ในออร์เดอร์นี้`;
@@ -1153,7 +1875,28 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      fetchOrdersFromSheet(false);
+      fetchOrdersFromSheet(false, { autoPopNew: false });
+      startAutoOrderPolling();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key && STORAGE_KEYS.includes(e.key) && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed)) {
+            applyIncomingOrders(parsed.map((r, i) => normalizeOrder(r, i)), {
+              autoPopNew: true,
+              sourceLabel: `อัปเดตออร์เดอร์อัตโนมัติ (${parsed.length} ออร์เดอร์)`
+            });
+          }
+        } catch (_) {}
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        fetchOrdersFromSheet(false, { autoPopNew: true, isBackgroundPoll: true });
+      }
     });
   </script>
 </body>
