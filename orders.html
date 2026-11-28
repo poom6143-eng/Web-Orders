@@ -41,22 +41,22 @@
 
     .top-bar {
       background-color: var(--lotus-yellow);
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 2px solid var(--lotus-yellow-dark);
       position: sticky;
       top: 0;
       z-index: 20;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .brand-lockup {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: nowrap;
       min-width: 0;
     }
@@ -71,7 +71,7 @@
       font-weight: 800;
       background: #ffffff;
       border: 1px solid var(--lotus-yellow-dark);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 6px;
       user-select: none;
       flex-shrink: 0;
@@ -79,51 +79,51 @@
 
     .orders-badge-logo .orders-word {
       color: var(--lotus-yellow);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: -0.2px;
       text-shadow: 0 1px 1px rgba(16, 37, 56, 0.35);
     }
 
     .orders-badge-logo .web-word {
       color: var(--lotus-green);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: -0.2px;
     }
 
     .top-title {
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
-      font-size: 15.5px;
+      font-size: 13.5px;
       background: #ffffff;
       color: var(--lotus-navy);
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
 
     .badge-count {
       background: var(--lotus-red);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
     }
 
     .container {
       max-width: 680px;
-      margin: 12px auto;
-      padding: 0 10px calc(28px + env(safe-area-inset-bottom, 0px));
+      margin: 10px auto;
+      padding: 0 8px calc(28px + env(safe-area-inset-bottom, 0px));
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: 10px;
-      padding: 11px;
+      padding: 10px;
       box-shadow: 0 2px 6px rgba(16, 37, 56, 0.05);
       margin-bottom: 12px;
     }
@@ -147,6 +147,13 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    #openDonePageBtn {
+      font-size: 12px !important;
+      padding: 5px 8px !important;
+      min-height: 32px !important;
+      white-space: nowrap;
     }
 
     .action-small-btn {
@@ -225,7 +232,6 @@
       padding: 6px 13px !important;
     }
 
-    /* แถบค้นหา + เลือกสถานะหน้าปุ่ม Refresh (ออกแบบให้พอดีนิ้วมือถือ) */
     .filter-bar {
       display: flex;
       flex-direction: column;
@@ -760,8 +766,8 @@
     </div>
     <div class="action-row">
       <button type="button" id="openDonePageBtn" class="action-small-btn btn-save" onclick="openDoneItemsPage()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        สินค้าที่ถูกจัดแล้ว <span id="doneItemsBadge" class="badge-count" style="margin-left:6px;background:var(--lotus-navy);">0</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        สินค้าที่ถูกจัดแล้ว <span id="doneItemsBadge" class="badge-count" style="margin-left:5px;background:var(--lotus-navy);">0</span>
       </button>
     </div>
   </header>
