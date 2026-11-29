@@ -1,3 +1,8 @@
+
+
+
+ไอคอน HTML
+index
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2146,6 +2151,10 @@
       <div class="history-toolbar">
         <span class="history-summary-label" id="historySummaryLabel">รายการประวัติทั้งหมด: 0 รายการ</span>
         <div style="display:flex; gap:6px;">
+          <button type="button" class="action-small-btn" onclick="refreshOrderHistoryStatuses(this)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Sync</span>
+          </button>
           <button type="button" class="action-small-btn save-green" onclick="downloadCurrentReceiptImage()">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Save</span>
@@ -2909,16 +2918,18 @@
   function getOrderStageFlags(statusOrRecord) {
     const rawStatus = typeof statusOrRecord === 'string'
       ? statusOrRecord
-      : (statusOrRecord && (statusOrRecord.remoteStatus || statusOrRecord.status || statusOrRecord.orderStatus)) || '';
+      : (statusOrRecord && (
+          statusOrRecord.remoteStatus ||
+          statusOrRecord.status ||
+          statusOrRecord.orderStatus ||
+          statusOrRecord.stage ||
+          statusOrRecord.สถานะ
+        )) || '';
     const s = String(rawStatus || '').trim();
 
-    // อิงตามสถานะเพจรับออร์เดอร์ (orders.html):
-    // - รับออร์เดอร์แล้ว / จัดเตรียมแล้ว / เปิดบิลแล้ว / จัดส่งแล้ว => ผ่านขั้น "รับออร์เดอร์"
-    // - เปิดบิลแล้ว / จัดส่งแล้ว => ผ่านขั้น "เปิดบิล"
-    // - จัดส่งแล้ว => ผ่านขั้น "จัดส่ง"
-    const isDelivered = /จัดส่งแล้ว|ส่งแล้ว|delivered/i.test(s);
-    const isInvoiced = isDelivered || /เปิดบิลแล้ว|เปิดบิล|invoiced/i.test(s);
-    const isReceived = isInvoiced || /รับออร์เดอร์|จัดเตรียมแล้ว|รับแล้ว|picked|confirmed/i.test(s);
+    const isDelivered = /จัดส่งแล้ว|ส่งแล้ว|จัดส่ง|delivered|shipped/i.test(s) && !/รอจัดส่ง|ยังไม่จัดส่ง/.test(s);
+    const isInvoiced = isDelivered || (/เปิดบิลแล้ว|เปิดบิล|invoiced|billed/i.test(s) && !/ยังไม่เปิดบิล|รอเปิดบิล/.test(s));
+    const isReceived = isInvoiced || Boolean(statusOrRecord && statusOrRecord.foundOnServer) || /รับออร์เดอร์|จัดเตรียมแล้ว|รับแล้ว|กำลังเตรียม|picked|confirmed|received/i.test(s);
 
     return {
       received: isReceived,
@@ -2956,38 +2967,115 @@
     `;
   }
 
+  function fetchOrdersViaJsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'jsonp_orders_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const sep = url.includes('?') ? '&' : '?';
+
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('JSONP Orders Timeout'));
+      }, 10000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[cbName];
+      }
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('JSONP Orders Error'));
+      };
+
+      script.src = `${url}${sep}action=getOrders&callback=${cbName}&t=${Date.now()}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  function extractOrderStatusFromRow(r) {
+    if (!r || typeof r !== 'object') return '';
+    return String(
+      r.status ?? r.orderStatus ?? r.stage ?? r.สถานะ ?? r['สถานะ'] ?? r.step ?? ''
+    ).trim();
+  }
+
+  function extractOrderIdFromRow(r) {
+    if (!r || typeof r !== 'object') return '';
+    return String(
+      r.orderId ?? r.id ?? r.order_id ?? r.รหัสคำสั่งซื้อ ?? r['รหัสคำสั่งซื้อ'] ?? ''
+    ).trim();
+  }
+
+  async function refreshOrderHistoryStatuses(btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    try {
+      await syncOrderStatusesFromServer();
+      renderSavedHistoryList(expandedHistoryIndex);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
   async function syncOrderStatusesFromServer() {
     if (!APPS_SCRIPT_URL) return;
+    let data = null;
     try {
       const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrders&t=${Date.now()}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const rows = Array.isArray(data) ? data : (data.orders || data.data || []);
-      if (!Array.isArray(rows) || rows.length === 0) return;
-
-      const statusMap = new Map();
-      rows.forEach(r => {
-        const oid = String(r.orderId || r.id || '').trim();
-        if (oid) {
-          statusMap.set(oid, String(r.status || '').trim());
-        }
-      });
-
-      const allSaved = getAllSavedOrders();
-      let changed = false;
-      const updated = allSaved.map(rec => {
-        const matchedStatus = statusMap.get(String(rec.id || '').trim());
-        if (matchedStatus && matchedStatus !== rec.status) {
-          changed = true;
-          return { ...rec, status: matchedStatus, remoteStatus: matchedStatus };
-        }
-        return rec;
-      });
-
-      if (changed) {
-        setAllSavedOrders(updated);
+      if (res.ok) {
+        data = await res.json();
       }
     } catch (_) {}
+
+    if (!data) {
+      try {
+        data = await fetchOrdersViaJsonp(APPS_SCRIPT_URL);
+      } catch (_) {}
+    }
+
+    if (!data) return;
+
+    const rawList = Array.isArray(data)
+      ? data
+      : (data.orders || data.data?.orders || data.data || []);
+    if (!Array.isArray(rawList)) return;
+
+    const statusMap = new Map();
+    rawList.forEach(r => {
+      const oid = extractOrderIdFromRow(r);
+      if (oid) {
+        statusMap.set(oid, extractOrderStatusFromRow(r) || 'รับออร์เดอร์แล้ว');
+      }
+    });
+
+    const allSaved = getAllSavedOrders();
+    let changed = false;
+    const updated = allSaved.map(rec => {
+      const oid = String(rec.id || '').trim();
+      const matchedStatus = statusMap.get(oid);
+      if (matchedStatus !== undefined) {
+        if (matchedStatus !== rec.status || !rec.foundOnServer) {
+          changed = true;
+          return {
+            ...rec,
+            status: matchedStatus || 'รับออร์เดอร์แล้ว',
+            remoteStatus: matchedStatus || 'รับออร์เดอร์แล้ว',
+            foundOnServer: true
+          };
+        }
+      }
+      return rec;
+    });
+
+    if (changed) {
+      setAllSavedOrders(updated);
+    }
   }
 
   function buildOrderMetaHtml(record, extraClass = '') {
