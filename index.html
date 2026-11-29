@@ -2327,6 +2327,39 @@
     }
   }
 
+  function fetchJsonpAction(url, extraParams = {}) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'jsonp_act_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const query = new URLSearchParams({ ...extraParams, callback: cbName, t: String(Date.now()) }).toString();
+      const sep = url.includes('?') ? '&' : '?';
+
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('JSONP Action Timeout'));
+      }, 9000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[cbName];
+      }
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('JSONP Action Error'));
+      };
+
+      script.src = `${url}${sep}${query}`;
+      document.body.appendChild(script);
+    });
+  }
+
   function scheduleServerCartSync() {
     const custId = getActiveCustomerId();
     if (!custId) return;
@@ -2334,7 +2367,7 @@
     if (cartSyncDebounceTimer) clearTimeout(cartSyncDebounceTimer);
     cartSyncDebounceTimer = setTimeout(() => {
       pushCartDraftToServer(custId, cartQuantities);
-    }, 500);
+    }, 350);
   }
 
   async function pushCartDraftToServer(custId, cartObj) {
@@ -2345,41 +2378,53 @@
         const q = Math.floor(Number(v) || 0);
         if (q > 0) cleanCart[k] = q;
       });
-      await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'saveCartDraft',
-          custId: String(custId).trim(),
-          sessionToken: activeSessionToken || '',
-          cart: cleanCart,
-          draftMeta: {
-            pickupDate: document.getElementById('pickupDate')?.value || '',
-            pickupTime: document.getElementById('pickupTime')?.value || '',
-            deliveryType: document.getElementById('deliveryType')?.value || '',
-            address: document.getElementById('address')?.value || '',
-            remark: document.getElementById('remark')?.value || ''
-          }
-        })
+      const draftMeta = {
+        pickupDate: document.getElementById('pickupDate')?.value || '',
+        pickupTime: document.getElementById('pickupTime')?.value || '',
+        deliveryType: document.getElementById('deliveryType')?.value || '',
+        address: document.getElementById('address')?.value || '',
+        remark: document.getElementById('remark')?.value || ''
+      };
+      const payloadStr = JSON.stringify({
+        action: 'saveCartDraft',
+        custId: String(custId).trim(),
+        sessionToken: activeSessionToken || '',
+        cart: cleanCart,
+        draftMeta
       });
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payloadStr], { type: 'text/plain;charset=UTF-8' });
+        navigator.sendBeacon(APPS_SCRIPT_URL, blob);
+      } else {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payloadStr
+        });
+      }
     } catch (_) {}
   }
 
   async function fetchServerCartDraft(custId) {
     if (!APPS_SCRIPT_URL || !custId) return null;
     try {
-      const url = `${APPS_SCRIPT_URL}?action=getCartDraft&custId=${encodeURIComponent(custId)}&t=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data && data.cart && typeof data.cart === 'object') {
-        return data;
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=getCartDraft&custId=${encodeURIComponent(custId)}&t=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.cart || data.draftMeta || data.hasDraft)) return data;
       }
-      return null;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) {}
+
+    try {
+      const data = await fetchJsonpAction(APPS_SCRIPT_URL, {
+        action: 'getCartDraft',
+        custId: String(custId).trim()
+      });
+      if (data && (data.cart || data.draftMeta || data.hasDraft)) return data;
+    } catch (_) {}
+
+    return null;
   }
 
   function applyDraftStateToUI(custId, draftObj) {
@@ -2440,15 +2485,26 @@
     try {
       const url = `${APPS_SCRIPT_URL}?action=checkSession&custId=${encodeURIComponent(custId)}&sessionToken=${encodeURIComponent(token)}&t=${Date.now()}`;
       const res = await fetch(url);
-      if (!res.ok) return true;
-      const data = await res.json();
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.sessionEnforced === true && data.valid === false) {
+          return false;
+        }
+        return true;
+      }
+    } catch (_) {}
+
+    try {
+      const data = await fetchJsonpAction(APPS_SCRIPT_URL, {
+        action: 'checkSession',
+        custId: String(custId).trim(),
+        sessionToken: String(token).trim()
+      });
       if (data && data.sessionEnforced === true && data.valid === false) {
         return false;
       }
-      return true;
-    } catch (_) {
-      return true;
-    }
+    } catch (_) {}
+    return true;
   }
 
   function startSessionWatcher(custId, token) {
@@ -2698,9 +2754,9 @@
     const totalQty = items.reduce((sum, i) => sum + Number(i.qty || 0), 0);
     const resolvedCustId = (payload.custId || getActiveCustomerId() || '-').trim();
     const record = {
-      id: 'ORD-' + Date.now(),
-      orderDate: stamp.orderDate,
-      orderTime: stamp.orderTime,
+      id: String(payload.orderId || ('ORD-' + Date.now())).trim(),
+      orderDate: payload.orderDate || stamp.orderDate,
+      orderTime: payload.orderTime || stamp.orderTime,
       custId: resolvedCustId,
       custName: payload.custName || '-',
       pickupDate: payload.pickupDate || '-',
@@ -2922,9 +2978,13 @@
         )) || '';
     const s = String(rawStatus || '').trim();
 
-    const isDelivered = /จัดส่งแล้ว|ส่งแล้ว|จัดส่ง|delivered|shipped/i.test(s) && !/รอจัดส่ง|ยังไม่จัดส่ง/.test(s);
-    const isInvoiced = isDelivered || (/เปิดบิลแล้ว|เปิดบิล|invoiced|billed/i.test(s) && !/ยังไม่เปิดบิล|รอเปิดบิล/.test(s));
-    const isReceived = isInvoiced || Boolean(statusOrRecord && statusOrRecord.foundOnServer) || /รับออร์เดอร์|จัดเตรียมแล้ว|รับแล้ว|กำลังเตรียม|picked|confirmed|received/i.test(s);
+    const isPendingReceive = /^รอรับออร์เดอร์$|^รอรับ$|^pending$/i.test(s);
+    const isDelivered = !isPendingReceive && /จัดส่งแล้ว|ส่งแล้ว|delivered|shipped/i.test(s) && !/รอจัดส่ง|ยังไม่จัดส่ง/.test(s);
+    const isInvoiced = !isPendingReceive && (isDelivered || (/เปิดบิลแล้ว|เปิดบิล|invoiced|billed/i.test(s) && !/ยังไม่เปิดบิล|รอเปิดบิล/.test(s)));
+    const isReceived = !isPendingReceive && (
+      isInvoiced ||
+      /รับออร์เดอร์แล้ว|จัดเตรียมแล้ว|รับแล้ว|กำลังจัด|กำลังเตรียม|picked|confirmed|received/i.test(s)
+    );
 
     return {
       received: isReceived,
@@ -3041,11 +3101,19 @@
       : (data.orders || data.data?.orders || data.data || []);
     if (!Array.isArray(rawList)) return;
 
-    const statusMap = new Map();
+    const statusById = new Map();
+    const statusBySig = new Map();
     rawList.forEach(r => {
       const oid = extractOrderIdFromRow(r);
+      const st = extractOrderStatusFromRow(r) || 'รอรับออร์เดอร์';
       if (oid) {
-        statusMap.set(oid, extractOrderStatusFromRow(r) || 'รับออร์เดอร์แล้ว');
+        statusById.set(oid, st);
+      }
+      const custField = String(r.customer || r.custId || '').split('|')[0].trim().toLowerCase();
+      const dField = String(r.orderDate || '').trim();
+      const tField = String(r.orderTime || '').trim();
+      if (custField && dField && tField) {
+        statusBySig.set(`${custField}__${dField}__${tField}`, { orderId: oid, status: st });
       }
     });
 
@@ -3053,17 +3121,37 @@
     let changed = false;
     const updated = allSaved.map(rec => {
       const oid = String(rec.id || '').trim();
-      const matchedStatus = statusMap.get(oid);
+      let matchedStatus = statusById.get(oid);
+      let serverOrderId = oid;
+
+      if (matchedStatus === undefined) {
+        const sigKey = `${String(rec.custId || '').trim().toLowerCase()}__${String(rec.orderDate || '').trim()}__${String(rec.orderTime || '').trim()}`;
+        const bySig = statusBySig.get(sigKey);
+        if (bySig) {
+          matchedStatus = bySig.status;
+          if (bySig.orderId) serverOrderId = bySig.orderId;
+        }
+      }
+
       if (matchedStatus !== undefined) {
-        if (matchedStatus !== rec.status || !rec.foundOnServer) {
+        if (matchedStatus !== rec.status || !rec.foundOnServer || serverOrderId !== rec.id) {
           changed = true;
           return {
             ...rec,
-            status: matchedStatus || 'รับออร์เดอร์แล้ว',
-            remoteStatus: matchedStatus || 'รับออร์เดอร์แล้ว',
+            id: serverOrderId,
+            status: matchedStatus,
+            remoteStatus: matchedStatus,
             foundOnServer: true
           };
         }
+      } else if (rec.foundOnServer && !/เปิดบิลแล้ว|จัดส่งแล้ว/.test(String(rec.status || ''))) {
+        // กรณีเพจ orders.html กด "เปิดบิล" แล้วแถวถูกลบออกจากชีต DATA Orders
+        changed = true;
+        return {
+          ...rec,
+          status: 'เปิดบิลแล้ว',
+          remoteStatus: 'เปิดบิลแล้ว'
+        };
       }
       return rec;
     });
@@ -3974,9 +4062,11 @@
     const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
     const totalFormatted = formatMoney2(totalMoney);
     const stamp = formatStampDateTime(new Date());
+    const generatedOrderId = 'ORD-' + Date.now();
 
     const payload = {
       action: 'saveOrder',
+      orderId: generatedOrderId,
       orderDate: stamp.orderDate,
       orderTime: stamp.orderTime,
       custId: resolvedCustId,
@@ -4002,6 +4092,16 @@
         body: JSON.stringify(payload)
       });
       saveOrderRecord(payload, items);
+      if (resolvedCustId) {
+        saveLocalCartDraft(resolvedCustId, {}, {
+          pickupDate: '',
+          pickupTime: '',
+          deliveryType: '',
+          address: '',
+          remark: ''
+        });
+        pushCartDraftToServer(resolvedCustId, {});
+      }
       playCoinSound();
       document.getElementById('successModal').classList.add('active');
     } catch (err) {
@@ -4053,6 +4153,19 @@
     renderProducts();
     updateSavedCountBadge();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && activeLoggedInCustId) {
+      saveLocalCartDraft(activeLoggedInCustId, cartQuantities);
+      pushCartDraftToServer(activeLoggedInCustId, cartQuantities);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (activeLoggedInCustId) {
+      saveLocalCartDraft(activeLoggedInCustId, cartQuantities);
+      pushCartDraftToServer(activeLoggedInCustId, cartQuantities);
+    }
+  });
 </script>
 
 </body>
