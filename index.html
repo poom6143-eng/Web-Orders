@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2192,7 +2193,7 @@
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CART_DRAFT_PREFIX = 'order_app_cart_draft_v1_';
   const CACHE_TTL_MS = 30 * 60 * 1000;
-  const SESSION_CHECK_INTERVAL_MS = 12000;
+  const SESSION_CHECK_INTERVAL_MS = 3000;
   const SELF_PICKUP_ADDRESS_TEXT = 'มารับสินค้าเองที่สาขา';
   const STORE_DELIVERY_ADDRESS_TEXT = 'จัดส่งที่ร้าน';
 
@@ -2465,17 +2466,36 @@
 
   async function registerSessionOnServer(custId, token) {
     if (!APPS_SCRIPT_URL || !custId || !token) return;
+    const cleanId = String(custId).trim();
+    const cleanToken = String(token).trim();
+    const bodyStr = JSON.stringify({
+      action: 'setSessionToken',
+      custId: cleanId,
+      sessionToken: cleanToken,
+      deviceInfo: navigator.userAgent || ''
+    });
+
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' });
+        navigator.sendBeacon(APPS_SCRIPT_URL, blob);
+      }
+    } catch (_) {}
+
     try {
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'setSessionToken',
-          custId: String(custId).trim(),
-          sessionToken: String(token).trim(),
-          deviceInfo: navigator.userAgent || ''
-        })
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: bodyStr
+      });
+    } catch (_) {}
+
+    try {
+      await fetchJsonpAction(APPS_SCRIPT_URL, {
+        action: 'setSessionToken',
+        custId: cleanId,
+        sessionToken: cleanToken
       });
     } catch (_) {}
   }
@@ -4154,11 +4174,24 @@
     updateSavedCountBadge();
   }
 
+  async function checkSessionImmediatelyIfLoggedIn() {
+    if (!activeLoggedInCustId || !activeSessionToken) return;
+    const valid = await verifySessionStillActive(activeLoggedInCustId, activeSessionToken);
+    if (!valid) {
+      forceLogoutConcurrentSession('บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่น ระบบจึงออกจากระบบในเครื่องนี้ (รายการที่เลือกไว้ติดไปยังเครื่องใหม่แล้ว)');
+    }
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && activeLoggedInCustId) {
       saveLocalCartDraft(activeLoggedInCustId, cartQuantities);
       pushCartDraftToServer(activeLoggedInCustId, cartQuantities);
+    } else if (document.visibilityState === 'visible') {
+      checkSessionImmediatelyIfLoggedIn();
     }
+  });
+  window.addEventListener('focus', () => {
+    checkSessionImmediatelyIfLoggedIn();
   });
   window.addEventListener('pagehide', () => {
     if (activeLoggedInCustId) {
@@ -4170,4 +4203,4 @@
 
 </body>
 </html>
-กำลังวิเคราะห์
+Investigating why the interface is unresponsive
