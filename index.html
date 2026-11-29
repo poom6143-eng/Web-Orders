@@ -1851,7 +1851,7 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec'
     
-  const CACHE_KEY = 'order_app_cache_v2';
+  const CACHE_KEY = 'order_app_cache_v3';
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -2414,9 +2414,19 @@
   function findCustomerByCode(rawCode) {
     const normalized = String(rawCode || '').trim().toLowerCase();
     if (!normalized) return null;
+
     return customersData.find(c => {
-      const candidate = c.id ?? c.custId ?? c.code ?? c.customerId ?? '';
-      return String(candidate).trim().toLowerCase() === normalized;
+      if (!c) return false;
+      if (typeof c === 'string' || typeof c === 'number') {
+        return String(c).trim().toLowerCase() === normalized;
+      }
+      const candidates = [
+        c.id, c.custId, c.code, c.customerId,
+        c.cust_id, c.customer_code, c.รหัสลูกค้า, c.รหัส
+      ];
+      return candidates.some(
+        v => v !== undefined && v !== null && String(v).trim().toLowerCase() === normalized
+      );
     }) || null;
   }
 
@@ -2622,6 +2632,8 @@
     const grid = document.getElementById('productGrid');
     let hasValidCache = false;
 
+    localStorage.removeItem('order_app_cache_v2');
+
     if (!skipCacheDisplay) {
       try {
         const cachedRaw = localStorage.getItem(CACHE_KEY);
@@ -2642,7 +2654,9 @@
     }
 
     try {
-      const result = await fetchSheetData();
+      const raw = await fetchSheetData();
+      const result = (raw && raw.data && typeof raw.data === 'object') ? raw.data : raw;
+
       if (result && Array.isArray(result.products)) {
         productsData = result.products;
         customersData = Array.isArray(result.customers) ? result.customers : [];
