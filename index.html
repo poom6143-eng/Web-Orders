@@ -1,8 +1,3 @@
-
-
-
-ไอคอน HTML
-index_14_3
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2377,17 +2372,12 @@ index_14_3
         cart: cleanCart,
         draftMeta
       });
-      if (navigator.sendBeacon) {
-        const blob = new Blob([payloadStr], { type: 'text/plain;charset=UTF-8' });
-        navigator.sendBeacon(APPS_SCRIPT_URL, blob);
-      } else {
-        await fetchWithTimeout(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: payloadStr
-        }, 5000);
-      }
+      await fetchWithTimeout(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payloadStr
+      }, 5000);
     } catch (_) {}
   }
 
@@ -2460,19 +2450,20 @@ index_14_3
     });
 
     try {
-      if (navigator.sendBeacon) {
-        const blob = new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' });
-        navigator.sendBeacon(APPS_SCRIPT_URL, blob);
-        return;
-      }
-    } catch (_) {}
-
-    try {
       await fetchWithTimeout(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: bodyStr
+      }, 4500);
+    } catch (_) {}
+
+    try {
+      await fetchJsonpAction(APPS_SCRIPT_URL, {
+        action: 'setSessionToken',
+        custId: cleanId,
+        sessionToken: cleanToken,
+        deviceInfo: (navigator.userAgent || '').slice(0, 120)
       }, 4500);
     } catch (_) {}
   }
@@ -3169,6 +3160,31 @@ index_14_3
           ? formatMoney2(totalAmtNum)
           : formatMoney2(normalizedItems.reduce((s, x) => s + Number(x.subtotal || 0), 0));
 
+        let parsedDelivType = String(r.deliveryType || r.การจัดส่ง || '').trim();
+        let parsedPickupTime = String(r.pickupTime || r.เวลารับ || '').trim();
+        let parsedPickupDate = String(r.pickupDate || r.วันรับสินค้า || '').trim();
+        const rawDelivStr = String(r.delivery || '').trim();
+        if (rawDelivStr && (!parsedDelivType || !parsedPickupTime || !parsedPickupDate)) {
+          const delivMatch = rawDelivStr.match(/^([^(]+?)(?:\s*\(([^)]+)\))?$/);
+          if (delivMatch) {
+            if (!parsedDelivType) parsedDelivType = delivMatch[1].trim();
+            if (delivMatch[2]) {
+              const innerParts = delivMatch[2].split('|').map(s => s.trim()).filter(Boolean);
+              if (innerParts.length >= 2) {
+                if (!parsedPickupTime) parsedPickupTime = innerParts[0];
+                if (!parsedPickupDate) parsedPickupDate = innerParts[1];
+              } else if (innerParts.length === 1) {
+                if (/\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4}/.test(innerParts[0])) {
+                  if (!parsedPickupDate) parsedPickupDate = innerParts[0];
+                } else {
+                  if (!parsedPickupTime) parsedPickupTime = innerParts[0];
+                }
+              }
+            }
+          }
+        }
+        const parsedRemark = String(r.remark ?? r.note ?? r.หมายเหตุ ?? '').trim();
+
         const keyId = oid || `${custKey}__${dField}__${tField}`;
         serverRecordsById.set(keyId, {
           id: oid || keyId,
@@ -3176,11 +3192,11 @@ index_14_3
           orderTime: tField || '-',
           custId: custIdVal || '-',
           custName: custNameVal || '-',
-          pickupDate: String(r.pickupDate || r.วันรับสินค้า || '-').trim() || '-',
-          pickupTime: String(r.pickupTime || r.เวลารับ || '-').trim() || '-',
-          deliveryType: String(r.deliveryType || r.การจัดส่ง || '-').trim() || '-',
+          pickupDate: parsedPickupDate || '-',
+          pickupTime: parsedPickupTime || '-',
+          deliveryType: parsedDelivType || '-',
           address: String(r.address || r.ที่อยู่จัดส่ง || '-').trim() || '-',
-          remark: String(r.remark || r.หมายเหตุ || '-').trim() || '-',
+          remark: parsedRemark || '-',
           totalAmount: totalAmtStr,
           totalQty: Number(r.totalQty || totalQty) || totalQty,
           itemCount: Number(r.itemCount || normalizedItems.length) || normalizedItems.length,
@@ -3273,6 +3289,14 @@ index_14_3
     });
 
     if (changed) {
+      updated.sort((a, b) => {
+        const idA = String(a.id || '');
+        const idB = String(b.id || '');
+        const tsA = Number((idA.match(/ORD-(\d+)/) || [])[1] || 0);
+        const tsB = Number((idB.match(/ORD-(\d+)/) || [])[1] || 0);
+        if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+        return idB.localeCompare(idA);
+      });
       setAllSavedOrders(updated.slice(0, 150));
     }
   }
@@ -3782,7 +3806,19 @@ index_14_3
           const cached = JSON.parse(cachedRaw);
           const isExpired = (Date.now() - (cached.timestamp || 0)) > CACHE_TTL_MS;
           if (Array.isArray(cached.products) && cached.products.length > 0) {
-            productsData = cached.products;
+            productsData = cached.products.map((p, idx) => {
+              const resolvedCode = String(
+                p.code ?? p.sku ?? p.itemCode ?? p.item_code ?? p.productCode ?? p.id ?? ''
+              ).trim();
+              const resolvedBarcode = String(p.barcode ?? p.barCode ?? p.ean ?? '').trim();
+              return {
+                ...p,
+                code: resolvedCode || resolvedBarcode || `ITEM-${idx + 1}`,
+                sku: resolvedCode,
+                displayCode: resolvedCode,
+                barcode: resolvedBarcode
+              };
+            });
             customersData = Array.isArray(cached.customers) ? cached.customers : [];
             populateCategories();
             renderProducts();
@@ -3799,7 +3835,19 @@ index_14_3
       const result = (raw && raw.data && typeof raw.data === 'object') ? raw.data : raw;
 
       if (result && Array.isArray(result.products)) {
-        productsData = result.products;
+        productsData = result.products.map((p, idx) => {
+          const resolvedCode = String(
+            p.code ?? p.sku ?? p.itemCode ?? p.item_code ?? p.productCode ?? p.id ?? ''
+          ).trim();
+          const resolvedBarcode = String(p.barcode ?? p.barCode ?? p.ean ?? '').trim();
+          return {
+            ...p,
+            code: resolvedCode || resolvedBarcode || `ITEM-${idx + 1}`,
+            sku: resolvedCode,
+            displayCode: resolvedCode,
+            barcode: resolvedBarcode
+          };
+        });
         customersData = Array.isArray(result.customers) ? result.customers : [];
 
         try {
@@ -3879,8 +3927,8 @@ index_14_3
           >
         </div>
         <div class="card-meta-row">
-          <div class="code-barcode-text" title="${item.code || ''} | ${item.barcode || '-'}">
-            ${item.code || ''}<span class="code-sep">|</span>${item.barcode || '-'}
+          <div class="code-barcode-text" title="${item.displayCode || item.code || '-'} | ${item.barcode || '-'}">
+            ${(item.displayCode || item.code || '-')}<span class="code-sep">|</span>${item.barcode || '-'}
           </div>
           <div class="unit-badge">${unit}</div>
         </div>
@@ -4293,4 +4341,3 @@ index_14_3
 
 </body>
 </html>
-กำลังวิเคราะห์
