@@ -361,7 +361,6 @@
       font-weight: 700;
     }
 
-    /* Mobile-first responsive adjustments for all phone screens */
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -464,7 +463,7 @@
       .scan-input-bar input {
         width: 100%;
         min-width: 0;
-        font-size: 16px; /* Prevents iOS auto-zoom on input focus */
+        font-size: 16px;
       }
       .product-pick-card {
         flex-direction: column;
@@ -661,7 +660,27 @@
 
       const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
       const deletedSet = getDeletedOrderIds();
-      const activeRawList = rawList.filter(o => !deletedSet.has(String(o.orderId)));
+
+      const dedupMap = new Map();
+      rawList.forEach(o => {
+        const oid = String(o?.orderId || '').trim();
+        if (!oid || deletedSet.has(oid)) return;
+        const existing = dedupMap.get(oid);
+        if (!existing) {
+          dedupMap.set(oid, o);
+        } else {
+          const score = (item) =>
+            (item?.customer ? 2 : 0) +
+            (item?.orderDate ? 1 : 0) +
+            (item?.orderTime ? 1 : 0) +
+            (item?.itemsJson ? 2 : 0) +
+            (isOrderCompleted(item) ? 1 : 0);
+          if (score(o) >= score(existing)) {
+            dedupMap.set(oid, o);
+          }
+        }
+      });
+      const activeRawList = Array.from(dedupMap.values());
 
       activeRawList.forEach(o => {
         if (isOrderCompleted(o)) {
