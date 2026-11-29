@@ -2,7 +2,7 @@
 
 
 ไอคอน HTML
-index_14
+index_14_3
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -3128,7 +3128,27 @@ index_14
       }
 
       if (oid || (custKey && dField)) {
-        const itemsRaw = Array.isArray(r.items) ? r.items : (Array.isArray(r.products) ? r.products : []);
+        let itemsRaw = Array.isArray(r.items) ? r.items : (Array.isArray(r.products) ? r.products : []);
+        if (!Array.isArray(itemsRaw) || itemsRaw.length === 0) {
+          const rawItemsField = r.items ?? r.products ?? r.รายการสินค้า ?? r['รายการสินค้า'] ?? r.itemsJson ?? '';
+          if (typeof rawItemsField === 'string' && rawItemsField.trim()) {
+            try {
+              const parsedJson = JSON.parse(rawItemsField);
+              if (Array.isArray(parsedJson)) itemsRaw = parsedJson;
+            } catch (_) {
+              itemsRaw = rawItemsField.split(/\n|;/).map(line => line.trim()).filter(Boolean).map(line => {
+                const m = line.match(/^(?:(\S+)\s*-\s*)?(.+?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(?:([^\s(]+))?(?:\s*\(?([0-9,.]+)\)?)?$/i);
+                if (m) {
+                  const q = Number(m[3]) || 1;
+                  const sub = Number(String(m[5] || '').replace(/,/g, '')) || 0;
+                  const pr = q > 0 && sub > 0 ? sub / q : 0;
+                  return { code: m[1] || '', name: m[2].trim(), qty: q, unit: m[4] || 'ชิ้น', price: pr, subtotal: sub };
+                }
+                return { code: '', name: line, qty: 1, unit: 'ชิ้น', price: 0, subtotal: 0 };
+              });
+            }
+          }
+        }
         const normalizedItems = itemsRaw.map(it => {
           const q = Number(it.qty ?? it.quantity ?? it.จำนวน ?? 0) || 0;
           const p = Number(it.price ?? it.unitPrice ?? it.ราคา ?? 0) || 0;
