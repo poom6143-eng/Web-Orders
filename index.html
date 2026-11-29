@@ -1,3 +1,8 @@
+
+
+
+ไอคอน HTML
+index_14
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2794,6 +2799,7 @@
       if (document.getElementById('historyScreen')?.classList.contains('active')) {
         renderSavedHistoryList(expandedHistoryIndex);
       }
+      updateSavedCountBadge();
     });
   }
 
@@ -3102,22 +3108,74 @@
 
     const statusById = new Map();
     const statusBySig = new Map();
+    const serverRecordsById = new Map();
+
     rawList.forEach(r => {
       const oid = extractOrderIdFromRow(r);
       const st = extractOrderStatusFromRow(r) || 'รอรับออร์เดอร์';
       if (oid) {
         statusById.set(oid, st);
       }
-      const custField = String(r.customer || r.custId || '').split('|')[0].trim().toLowerCase();
+      const custRaw = String(r.customer || r.custId || '').trim();
+      const custParts = custRaw.split('|');
+      const custIdVal = String(r.custId || custParts[0] || '').trim();
+      const custNameVal = String(r.custName || custParts[1] || '').trim();
+      const custKey = custIdVal.toLowerCase();
       const dField = String(r.orderDate || '').trim();
       const tField = String(r.orderTime || '').trim();
-      if (custField && dField && tField) {
-        statusBySig.set(`${custField}__${dField}__${tField}`, { orderId: oid, status: st });
+      if (custKey && dField && tField) {
+        statusBySig.set(`${custKey}__${dField}__${tField}`, { orderId: oid, status: st });
+      }
+
+      if (oid || (custKey && dField)) {
+        const itemsRaw = Array.isArray(r.items) ? r.items : (Array.isArray(r.products) ? r.products : []);
+        const normalizedItems = itemsRaw.map(it => {
+          const q = Number(it.qty ?? it.quantity ?? it.จำนวน ?? 0) || 0;
+          const p = Number(it.price ?? it.unitPrice ?? it.ราคา ?? 0) || 0;
+          const sub = Number(it.subtotal ?? it.total ?? it.ราคารวม ?? (q * p)) || (q * p);
+          return {
+            code: String(it.code ?? it.productCode ?? it.รหัส ?? '').trim(),
+            barcode: String(it.barcode ?? it.บาร์โค้ด ?? '-').trim() || '-',
+            name: String(it.name ?? it.productName ?? it.ชื่อสินค้า ?? '').trim(),
+            price: p,
+            qty: q,
+            unit: String(it.unit ?? it.หน่วย ?? 'ชิ้น').trim() || 'ชิ้น',
+            subtotal: sub
+          };
+        });
+        const totalQty = normalizedItems.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const totalAmtNum = Number(String(r.totalAmount ?? r.total ?? r.ยอดรวม ?? '').replace(/[^0-9.-]+/g, ''));
+        const totalAmtStr = Number.isFinite(totalAmtNum) && totalAmtNum > 0
+          ? formatMoney2(totalAmtNum)
+          : formatMoney2(normalizedItems.reduce((s, x) => s + Number(x.subtotal || 0), 0));
+
+        const keyId = oid || `${custKey}__${dField}__${tField}`;
+        serverRecordsById.set(keyId, {
+          id: oid || keyId,
+          orderDate: dField || '-',
+          orderTime: tField || '-',
+          custId: custIdVal || '-',
+          custName: custNameVal || '-',
+          pickupDate: String(r.pickupDate || r.วันรับสินค้า || '-').trim() || '-',
+          pickupTime: String(r.pickupTime || r.เวลารับ || '-').trim() || '-',
+          deliveryType: String(r.deliveryType || r.การจัดส่ง || '-').trim() || '-',
+          address: String(r.address || r.ที่อยู่จัดส่ง || '-').trim() || '-',
+          remark: String(r.remark || r.หมายเหตุ || '-').trim() || '-',
+          totalAmount: totalAmtStr,
+          totalQty: Number(r.totalQty || totalQty) || totalQty,
+          itemCount: Number(r.itemCount || normalizedItems.length) || normalizedItems.length,
+          items: normalizedItems,
+          status: st,
+          remoteStatus: st,
+          foundOnServer: true
+        });
       }
     });
 
     const allSaved = getAllSavedOrders();
     let changed = false;
+    const matchedServerKeys = new Set();
+
     const updated = allSaved.map(rec => {
       const oid = String(rec.id || '').trim();
       let matchedStatus = statusById.get(oid);
@@ -3133,11 +3191,32 @@
       }
 
       if (matchedStatus !== undefined) {
-        if (matchedStatus !== rec.status || !rec.foundOnServer || serverOrderId !== rec.id) {
+        matchedServerKeys.add(serverOrderId);
+        const srvRec = serverRecordsById.get(serverOrderId);
+        const mergedItems = (Array.isArray(rec.items) && rec.items.length > 0)
+          ? rec.items
+          : (srvRec && Array.isArray(srvRec.items) ? srvRec.items : []);
+        const mergedTotalQty = mergedItems.reduce((s, x) => s + Number(x.qty || 0), 0) || rec.totalQty || 0;
+        const mergedItemCount = mergedItems.length || rec.itemCount || 0;
+        const mergedTotalAmount = (rec.totalAmount && rec.totalAmount !== '฿0.00')
+          ? rec.totalAmount
+          : (srvRec ? srvRec.totalAmount : formatMoney2(0));
+
+        if (
+          matchedStatus !== rec.status ||
+          !rec.foundOnServer ||
+          serverOrderId !== rec.id ||
+          (!rec.items || rec.items.length === 0) && mergedItems.length > 0
+        ) {
           changed = true;
           return {
             ...rec,
+            ...(srvRec || {}),
             id: serverOrderId,
+            items: mergedItems,
+            totalQty: mergedTotalQty,
+            itemCount: mergedItemCount,
+            totalAmount: mergedTotalAmount,
             status: matchedStatus,
             remoteStatus: matchedStatus,
             foundOnServer: true
@@ -3154,8 +3233,27 @@
       return rec;
     });
 
+    const activeCust = String(getActiveCustomerId() || '').trim().toLowerCase();
+    serverRecordsById.forEach((srvRec, kId) => {
+      if (matchedServerKeys.has(kId)) return;
+      const recCust = String(srvRec.custId || '').trim().toLowerCase();
+      if (activeCust && recCust && recCust !== activeCust) return;
+      const alreadyExists = updated.some(u =>
+        String(u.id || '').trim() === String(srvRec.id || '').trim() ||
+        (
+          String(u.custId || '').trim().toLowerCase() === recCust &&
+          String(u.orderDate || '').trim() === srvRec.orderDate &&
+          String(u.orderTime || '').trim() === srvRec.orderTime
+        )
+      );
+      if (!alreadyExists) {
+        updated.push(srvRec);
+        changed = true;
+      }
+    });
+
     if (changed) {
-      setAllSavedOrders(updated);
+      setAllSavedOrders(updated.slice(0, 150));
     }
   }
 
@@ -4175,4 +4273,4 @@
 
 </body>
 </html>
-ประมวลผลและวิเคราะห์ในโค้ดแล้ว
+กำลังวิเคราะห์
