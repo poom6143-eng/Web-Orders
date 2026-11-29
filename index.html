@@ -2165,7 +2165,7 @@
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CART_DRAFT_PREFIX = 'order_app_cart_draft_v1_';
   const CACHE_TTL_MS = 30 * 60 * 1000;
-  const SESSION_CHECK_INTERVAL_MS = 6000;
+  const SESSION_CHECK_INTERVAL_MS = 3500;
   const SELF_PICKUP_ADDRESS_TEXT = 'มารับสินค้าเองที่สาขา';
   const STORE_DELIVERY_ADDRESS_TEXT = 'จัดส่งที่ร้าน';
 
@@ -3677,13 +3677,21 @@
     updateRedFieldColors();
     updateSavedCountBadge();
 
-    registerSessionOnServer(canonicalId, newToken).catch(() => {});
+    await registerSessionOnServer(canonicalId, newToken).catch(() => {});
     fetchServerCartDraft(canonicalId).then(serverDraft => {
       if (!serverDraft || activeLoggedInCustId !== canonicalId) return;
       const serverHasItems = serverDraft.cart && Object.keys(serverDraft.cart).length > 0;
       const localHasItems = localDraft && localDraft.cart && Object.keys(localDraft.cart).length > 0;
       if (serverHasItems || (!localHasItems && serverDraft.hasDraft)) {
         applyDraftStateToUI(canonicalId, serverDraft);
+      }
+    }).catch(() => {});
+    syncOrderStatusesFromServer().then(() => {
+      if (activeLoggedInCustId === canonicalId) {
+        updateSavedCountBadge();
+        if (document.getElementById('historyScreen')?.classList.contains('active')) {
+          renderSavedHistoryList(expandedHistoryIndex);
+        }
       }
     }).catch(() => {});
     startSessionWatcher(canonicalId, newToken);
