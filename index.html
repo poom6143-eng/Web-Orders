@@ -2161,6 +2161,7 @@
 
   const CACHE_KEY = 'order_app_cache_v3';
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
+  const CLEARED_ORDERS_KEY = 'order_app_cleared_orders_v1';
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CART_DRAFT_PREFIX = 'order_app_cart_draft_v1_';
@@ -2698,6 +2699,49 @@
     return fieldVal || activeLoggedInCustId || '';
   }
 
+  function getClearedOrderIdsSet(custId = getActiveCustomerId()) {
+    const cleanCust = String(custId || '').trim().toLowerCase();
+    try {
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+      const mapObj = raw ? JSON.parse(raw) : {};
+      const list = cleanCust && Array.isArray(mapObj[cleanCust]) ? mapObj[cleanCust] : [];
+      return new Set(list.map(id => String(id || '').trim()).filter(Boolean));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addClearedOrderIds(custId, orderIds = []) {
+    const cleanCust = String(custId || '').trim().toLowerCase();
+    if (!cleanCust) return;
+    const ids = (Array.isArray(orderIds) ? orderIds : [])
+      .map(id => String(id || '').trim())
+      .filter(Boolean);
+    if (ids.length === 0) return;
+
+    try {
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+      const mapObj = raw ? JSON.parse(raw) : {};
+      const existing = Array.isArray(mapObj[cleanCust]) ? mapObj[cleanCust] : [];
+      mapObj[cleanCust] = [...new Set([...existing, ...ids])];
+      localStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(mapObj));
+    } catch (_) {}
+  }
+
+  function removeClearedOrderId(custId, orderId) {
+    const cleanCust = String(custId || '').trim().toLowerCase();
+    const targetId = String(orderId || '').trim();
+    if (!cleanCust || !targetId) return;
+    try {
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+      const mapObj = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(mapObj[cleanCust])) {
+        mapObj[cleanCust] = mapObj[cleanCust].filter(id => String(id).trim() !== targetId);
+        localStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(mapObj));
+      }
+    } catch (_) {}
+  }
+
   function getAllSavedOrders() {
     try {
       const raw = localStorage.getItem(SAVED_ORDERS_KEY);
@@ -2718,7 +2762,12 @@
   function getCustomerSavedOrders(custId = getActiveCustomerId()) {
     const target = String(custId || '').trim().toLowerCase();
     if (!target) return [];
-    return getAllSavedOrders().filter(rec => String(rec.custId || '').trim().toLowerCase() === target);
+    const clearedSet = getClearedOrderIdsSet(target);
+    return getAllSavedOrders().filter(rec => {
+      const matchCust = String(rec.custId || '').trim().toLowerCase() === target;
+      const oid = String(rec.id || '').trim();
+      return matchCust && (!oid || !clearedSet.has(oid));
+    });
   }
 
   function updateSavedCountBadge() {
@@ -2748,8 +2797,11 @@
     const stamp = formatStampDateTime(new Date());
     const totalQty = items.reduce((sum, i) => sum + Number(i.qty || 0), 0);
     const resolvedCustId = (payload.custId || getActiveCustomerId() || '-').trim();
+    const recordId = String(payload.orderId || ('ORD-' + Date.now())).trim();
+    removeClearedOrderId(resolvedCustId, recordId);
+
     const record = {
-      id: String(payload.orderId || ('ORD-' + Date.now())).trim(),
+      id: recordId,
       orderDate: payload.orderDate || stamp.orderDate,
       orderTime: payload.orderTime || stamp.orderTime,
       custId: resolvedCustId,
@@ -3076,6 +3128,9 @@
 
   async function syncOrderStatusesFromServer() {
     if (!APPS_SCRIPT_URL) return;
+    const activeCust = String(getActiveCustomerId() || '').trim().toLowerCase();
+    const clearedSet = getClearedOrderIdsSet(activeCust);
+
     let data = null;
     try {
       const res = await fetchWithTimeout(`${APPS_SCRIPT_URL}?action=getOrders&t=${Date.now()}`, {}, 5000);
@@ -3269,9 +3324,10 @@
       return rec;
     });
 
-    const activeCust = String(getActiveCustomerId() || '').trim().toLowerCase();
     serverRecordsById.forEach((srvRec, kId) => {
       if (matchedServerKeys.has(kId)) return;
+      const srvOrderId = String(srvRec.id || '').trim();
+      if (srvOrderId && clearedSet.has(srvOrderId)) return;
       const recCust = String(srvRec.custId || '').trim().toLowerCase();
       if (activeCust && recCust && recCust !== activeCust) return;
       const alreadyExists = updated.some(u =>
@@ -3288,8 +3344,18 @@
       }
     });
 
+    const filteredUpdated = updated.filter(u => {
+      const uCust = String(u.custId || '').trim().toLowerCase();
+      const uId = String(u.id || '').trim();
+      if (activeCust && uCust === activeCust && uId && clearedSet.has(uId)) {
+        changed = true;
+        return false;
+      }
+      return true;
+    });
+
     if (changed) {
-      updated.sort((a, b) => {
+      filteredUpdated.sort((a, b) => {
         const idA = String(a.id || '');
         const idB = String(b.id || '');
         const tsA = Number((idA.match(/ORD-(\d+)/) || [])[1] || 0);
@@ -3297,7 +3363,7 @@
         if (tsA && tsB && tsA !== tsB) return tsB - tsA;
         return idB.localeCompare(idA);
       });
-      setAllSavedOrders(updated.slice(0, 150));
+      setAllSavedOrders(filteredUpdated.slice(0, 150));
     }
   }
 
@@ -3529,18 +3595,31 @@
     link.click();
   }
 
-  function clearSavedOrdersForActiveCustomer() {
+  async function clearSavedOrdersForActiveCustomer() {
     const custId = getActiveCustomerId();
     if (!custId) return;
     const custRecords = getCustomerSavedOrders(custId);
     if (custRecords.length === 0) return;
+
+    const idsToClear = custRecords.map(r => String(r.id || '').trim()).filter(Boolean);
+    addClearedOrderIds(custId, idsToClear);
 
     const target = custId.toLowerCase();
     const remaining = getAllSavedOrders().filter(
       rec => String(rec.custId || '').trim().toLowerCase() !== target
     );
     setAllSavedOrders(remaining);
-    renderSavedHistoryList(0);
+    renderSavedHistoryList(-1);
+
+    if (APPS_SCRIPT_URL) {
+      try {
+        await fetchJsonpAction(APPS_SCRIPT_URL, {
+          action: 'clearOrderHistory',
+          custId: String(custId).trim(),
+          orderIds: idsToClear.join(',')
+        }, 4500);
+      } catch (_) {}
+    }
   }
 
   function setLoginMessage(text, type = 'error') {
