@@ -22,13 +22,42 @@
       --danger: #d92d20;
     }
 
-    * { box-sizing: border-box; font-family: 'Sarabun', 'Prompt', sans-serif; }
-    body { margin: 0; background: var(--bg-page); color: var(--ink-dark); }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Sarabun', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--ink-dark);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    button, input {
+      touch-action: manipulation;
+    }
 
     .top-header {
       background: var(--lotus-yellow);
       border-bottom: 2px solid var(--lotus-yellow-dark);
-      padding: 8px 12px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -36,9 +65,17 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      width: 100%;
     }
 
-    .brand-group { display: flex; align-items: center; gap: 8px; }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
     .logo-pill {
       background: #fff;
       border: 1.5px solid var(--lotus-yellow-dark);
@@ -48,6 +85,7 @@
       font-family: 'Prompt', sans-serif;
       font-weight: 800;
       text-align: center;
+      flex-shrink: 0;
     }
     .logo-pill .o { color: var(--lotus-yellow); font-size: 11px; text-shadow: 0 1px 1px rgba(16,37,56,.35); display: block; }
     .logo-pill .w { color: var(--lotus-green); font-size: 11px; display: block; }
@@ -65,9 +103,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 36px;
     }
     .tab-btn.active { border-color: var(--ink-dark); box-shadow: 0 2px 6px rgba(16,37,56,.12); }
-    .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; }
+    .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; flex-shrink: 0; }
     .tab-btn.completed-tab.active { border-color: #fff; }
 
     .badge-count {
@@ -77,10 +116,16 @@
       padding: 1px 7px;
       font-size: 11.5px;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .completed-tab .badge-count { background: var(--ink-dark); }
 
-    .container { max-width: 920px; margin: 14px auto; padding: 0 12px 32px; }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 14px auto;
+      padding: 0 12px calc(32px + env(safe-area-inset-bottom, 0px));
+    }
 
     .user-bar {
       background: #fff;
@@ -90,20 +135,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(16,37,56,.04);
     }
-    .user-status { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
-    .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; }
+    .user-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .user-status span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
     .refresh-btn {
       border: 1px solid var(--border-soft);
       background: #f8fafc;
       color: var(--ink-dark);
       font-weight: 700;
       font-size: 12.5px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 7px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 36px;
     }
 
     .panel-card {
@@ -112,6 +173,7 @@
       border-radius: 12px;
       padding: 14px;
       box-shadow: 0 4px 12px rgba(16,37,56,.05);
+      width: 100%;
     }
 
     .summary-strip {
@@ -121,9 +183,51 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-weight: 700;
       font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .order-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 12px;
+      width: 100%;
+    }
+    .order-search-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 16px;
+      color: var(--ink-dark);
+      background: #f8fafc;
+      outline: none;
+      min-height: 40px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .order-search-input:focus {
+      border-color: var(--lotus-green);
+      background: #ffffff;
+    }
+    .order-search-clear-btn {
+      border: 1px solid var(--border-soft);
+      background: #f1f5f9;
+      color: var(--ink-dark);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 40px;
     }
 
     .order-card {
@@ -135,6 +239,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      width: 100%;
     }
     .order-card.done-card {
       background: #f3fbf8;
@@ -143,28 +248,51 @@
 
     .order-title-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
+      width: 100%;
+    }
+    .order-main-title {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--ink-dark);
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      padding-top: 3px;
+    }
+    .done-card .order-main-title { color: var(--lotus-green-dark); }
+
+    .card-top-right-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
       flex-wrap: wrap;
     }
+
     .done-right-group {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-left: auto;
+      flex-wrap: wrap;
     }
     .open-bill-red-btn {
       background: var(--danger);
       color: #ffffff;
       border: none;
       border-radius: 7px;
-      padding: 5px 11px;
+      padding: 6px 11px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 32px;
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
     .open-bill-red-btn:hover:not(:disabled) {
@@ -177,33 +305,47 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
-    .order-main-title { font-family: 'Prompt', sans-serif; font-weight: 700; font-size: 15px; color: var(--ink-dark); }
-    .done-card .order-main-title { color: var(--lotus-green-dark); }
 
-    .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .order-meta-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--ink-dark);
+      font-weight: 600;
+      line-height: 1.45;
+      width: 100%;
+    }
+    .order-meta-line {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
     .dark-btn {
       background: var(--ink-dark);
       color: #fff;
       border: none;
       border-radius: 7px;
-      padding: 7px 14px;
+      padding: 6px 12px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
+      white-space: nowrap;
+      min-height: 34px;
     }
     .green-btn {
       background: var(--lotus-green);
       color: #fff;
       border: none;
       border-radius: 7px;
-      padding: 7px 14px;
+      padding: 9px 14px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       cursor: pointer;
+      min-height: 40px;
+      width: 100%;
     }
     .green-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .yellow-btn {
@@ -211,12 +353,13 @@
       color: var(--ink-dark);
       border: 1px solid var(--lotus-yellow-dark);
       border-radius: 7px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 40px;
     }
     .red-btn {
       background: var(--danger);
@@ -228,6 +371,7 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      min-height: 34px;
     }
 
     .detail-box {
@@ -239,6 +383,7 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      width: 100%;
     }
 
     .meta-box {
@@ -249,22 +394,28 @@
       font-size: 13px;
       line-height: 1.55;
       color: var(--ink-dark);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .scan-input-bar {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      width: 100%;
     }
     .scan-input-bar input {
-      flex: 1;
-      min-width: 170px;
+      flex: 1 1 180px;
+      min-width: 0;
       border: 1.5px solid var(--lotus-green);
       border-radius: 8px;
       padding: 8px 10px;
-      font-size: 14px;
+      font-size: 16px;
       outline: none;
       background: #fff;
+      min-height: 40px;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .camera-box {
@@ -273,11 +424,13 @@
       background: #000;
       overflow: hidden;
       padding: 8px;
+      width: 100%;
     }
     .camera-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       color: #fff;
       font-size: 12.5px;
       font-weight: 700;
@@ -288,6 +441,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
     }
 
     .product-pick-card {
@@ -299,6 +453,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -320,6 +475,7 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--ink-dark);
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
 
@@ -331,6 +487,8 @@
       font-size: 12.5px;
       font-weight: 600;
       color: #475569;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .pick-card-qty {
@@ -352,6 +510,7 @@
       border-radius: 7px;
       white-space: nowrap;
       flex-shrink: 0;
+      min-height: 32px;
     }
 
     .empty-box {
@@ -361,29 +520,20 @@
       font-weight: 700;
     }
 
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .top-header {
-        padding: 7px 8px;
-        gap: 6px;
+        padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 7px;
+        gap: 5px;
         flex-wrap: nowrap;
       }
       .brand-group {
-        gap: 6px;
-        min-width: 0;
-        flex: 1 1 auto;
+        gap: 5px;
       }
       .logo-pill {
-        padding: 2px 6px;
-        flex-shrink: 0;
+        padding: 2px 5px;
       }
       .logo-pill .o, .logo-pill .w {
-        font-size: 10px;
+        font-size: 9.5px;
       }
       .tab-btn {
         font-size: 11.5px;
@@ -391,6 +541,7 @@
         gap: 4px;
         border-radius: 7px;
         white-space: nowrap;
+        min-height: 34px;
       }
       #tabPending {
         min-width: 0;
@@ -400,32 +551,25 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .tab-btn.completed-tab {
-        flex-shrink: 0;
-      }
       .badge-count {
         font-size: 10.5px;
         padding: 1px 6px;
-        flex-shrink: 0;
       }
       .container {
         margin: 10px auto;
-        padding: 0 8px 28px;
+        padding: 0 8px calc(28px + env(safe-area-inset-bottom, 0px));
       }
       .user-bar {
-        padding: 9px 10px;
-        gap: 8px;
+        padding: 8px 10px;
         margin-bottom: 10px;
       }
       .user-status {
-        font-size: 13px;
-        min-width: 0;
+        font-size: 12.5px;
       }
       .refresh-btn {
         font-size: 11.5px;
         padding: 5px 9px;
-        white-space: nowrap;
-        flex-shrink: 0;
+        min-height: 34px;
       }
       .panel-card {
         padding: 10px;
@@ -434,36 +578,41 @@
       .summary-strip {
         font-size: 12px;
         padding: 8px 10px;
-        gap: 8px;
         margin-bottom: 10px;
       }
       .order-card {
         padding: 10px;
         border-radius: 9px;
       }
+      .order-title-row {
+        gap: 6px;
+      }
       .order-main-title {
-        font-size: 14px;
-        word-break: break-word;
+        font-size: 13.5px;
       }
-      .order-meta {
+      .order-meta-lines {
         font-size: 12px;
-        word-break: break-word;
       }
-      .done-right-group {
-        gap: 5px;
+      .dark-btn {
+        font-size: 11.5px;
+        padding: 5px 9px;
+        min-height: 32px;
       }
       .status-pill-done, .open-bill-red-btn {
         font-size: 11px;
         padding: 4px 8px;
+        min-height: 30px;
       }
-      .dark-btn, .green-btn, .yellow-btn, .red-btn {
-        font-size: 12px;
-        padding: 7px 11px;
+      .detail-box {
+        padding: 9px;
       }
       .scan-input-bar input {
-        width: 100%;
-        min-width: 0;
-        font-size: 16px;
+        flex: 1 1 100%;
+      }
+      .scan-input-bar .dark-btn,
+      .scan-input-bar .yellow-btn {
+        flex: 1 1 auto;
+        min-height: 40px;
       }
       .product-pick-card {
         flex-direction: column;
@@ -473,6 +622,23 @@
       .product-pick-card .status-pill-done,
       .product-pick-card .dark-btn {
         align-self: flex-end;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .logo-pill {
+        display: none;
+      }
+      .tab-btn {
+        font-size: 11px;
+        padding: 5px 7px;
+      }
+      .order-title-row {
+        flex-wrap: wrap;
+      }
+      .card-top-right-actions {
+        width: 100%;
+        justify-content: flex-end;
       }
     }
   </style>
@@ -519,6 +685,7 @@
   let activeCameraOrderId = null;
   let html5QrScanner = null;
   let audioCtx = null;
+  let orderSearchQuery = '';
 
   function playBeep(success = true) {
     try {
@@ -617,6 +784,84 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatShortDate(rawVal) {
+    const str = String(rawVal ?? '').trim();
+    if (!str || str === '-') return '00/00/00';
+
+    const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1].slice(-2)}`;
+    }
+
+    const dmyMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (dmyMatch) {
+      const dd = dmyMatch[1].padStart(2, '0');
+      const mm = dmyMatch[2].padStart(2, '0');
+      const yy = dmyMatch[3].length === 4 ? dmyMatch[3].slice(-2) : dmyMatch[3];
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    const parsed = new Date(str);
+    if (!Number.isNaN(parsed.getTime()) && parsed.getFullYear() !== 1899) {
+      const dd = String(parsed.getDate()).padStart(2, '0');
+      const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+      const yy = String(parsed.getFullYear()).slice(-2);
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    return str;
+  }
+
+  function formatOrderTimeText(rawVal) {
+    const str = String(rawVal ?? '').trim();
+    if (!str || str === '-') return '-';
+
+    const timeMatch = str.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
+    if (/\(เวลาอินโดจีน\)|GMT[+-]\d+/i.test(str)) {
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime()) && parsed.getFullYear() === 1899) {
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const mm = String(parsed.getMinutes()).padStart(2, '0');
+        const ss = String(parsed.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+      if (timeMatch) return timeMatch[1];
+    }
+
+    return str;
+  }
+
+  function extractPickupTimeAndRemark(order) {
+    const rawNote = String(order.note || '').trim();
+    const directPickupTime = String(order.pickupTime || '').trim();
+
+    let pickupTime = (directPickupTime && directPickupTime !== '-') ? directPickupTime : '';
+    let remarkText = '';
+
+    if (rawNote && rawNote !== '-') {
+      const parts = rawNote.split('|').map(p => p.trim()).filter(Boolean);
+      const otherParts = [];
+
+      parts.forEach(part => {
+        const timeValMatch = part.match(/^เวลา:\s*(.+)$/i);
+        if (timeValMatch) {
+          if (!pickupTime) pickupTime = timeValMatch[1].trim();
+        } else if (/^ประเภท:/i.test(part)) {
+          // ไม่ใส่ประเภทซ้ำในหมายเหตุ
+        } else {
+          otherParts.push(part);
+        }
+      });
+
+      remarkText = otherParts.join(' | ');
+    }
+
+    return {
+      pickupTime: pickupTime || '-',
+      remark: remarkText
+    };
+  }
+
   function fetchOrdersJsonp() {
     return new Promise((resolve, reject) => {
       const cb = 'orders_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -698,6 +943,16 @@
     }
   }
 
+  function handleOrderSearchInput(val) {
+    orderSearchQuery = String(val || '');
+    renderScreen({ keepSearchFocus: true });
+  }
+
+  function clearOrderSearch() {
+    orderSearchQuery = '';
+    renderScreen({ keepSearchFocus: true });
+  }
+
   async function stopCameraScanner() {
     if (html5QrScanner) {
       try {
@@ -731,9 +986,14 @@
 
       try {
         html5QrScanner = new Html5Qrcode(`qrReader_${orderId}`);
+        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
+          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
+          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
+          return { width: w, height: h };
+        };
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 140 } },
+          { fps: 10, qrbox: qrboxFunction },
           (decodedText) => {
             processScanCode(orderId, decodedText);
           },
@@ -902,14 +1162,39 @@
     renderScreen();
   }
 
-  function renderScreen() {
+  function renderScreen(options = {}) {
+    const { keepSearchFocus = false } = options;
+    const searchElBefore = document.getElementById('orderSearchInput');
+    const cursorPos = searchElBefore && typeof searchElBefore.selectionStart === 'number'
+      ? searchElBefore.selectionStart
+      : null;
+
     const pendingOrders = allOrders.filter(o => !isOrderCompleted(o));
     const completedOrders = allOrders.filter(o => isOrderCompleted(o));
 
     document.getElementById('pendingCountBadge').textContent = String(pendingOrders.length);
     document.getElementById('completedCountBadge').textContent = String(completedOrders.length);
 
-    const list = activeTab === 'pending' ? pendingOrders : completedOrders;
+    const baseList = activeTab === 'pending' ? pendingOrders : completedOrders;
+    const kw = orderSearchQuery.trim().toLowerCase();
+
+    const list = kw
+      ? baseList.filter(o => {
+          const { pickupTime, remark } = extractPickupTimeAndRemark(o);
+          const haystack = [
+            o.orderId,
+            o.customer,
+            o.orderDate,
+            o.orderTime,
+            o.delivery,
+            pickupTime,
+            remark,
+            o.address
+          ].map(v => String(v || '').toLowerCase()).join(' ');
+          return haystack.includes(kw);
+        })
+      : baseList;
+
     const panel = document.getElementById('mainPanel');
 
     const totalUnits = list.reduce((sum, o) => {
@@ -921,8 +1206,39 @@
       ? `<div class="summary-strip"><span>ออร์เดอร์ที่รอจัดเตรียม: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`
       : `<div class="summary-strip"><span>✓ ออร์เดอร์ที่จัดแล้วทั้งหมด: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`;
 
+    const searchBarHtml = `
+      <div class="order-search-bar">
+        <input
+          type="text"
+          id="orderSearchInput"
+          class="order-search-input"
+          placeholder="ค้นหาเลขที่ออร์เดอร์ รหัสลูกค้า หรือชื่อ..."
+          value="${escapeHtml(orderSearchQuery)}"
+          oninput="handleOrderSearchInput(this.value)"
+        >
+        ${orderSearchQuery ? `<button type="button" class="order-search-clear-btn" onclick="clearOrderSearch()">ล้าง</button>` : ''}
+      </div>
+    `;
+
+    const restoreFocus = () => {
+      if (!keepSearchFocus) return;
+      const inputNow = document.getElementById('orderSearchInput');
+      if (inputNow) {
+        inputNow.focus();
+        if (cursorPos !== null) {
+          try {
+            inputNow.setSelectionRange(cursorPos, cursorPos);
+          } catch (_) {}
+        }
+      }
+    };
+
     if (list.length === 0) {
-      panel.innerHTML = headerStrip + `<div class="empty-box">${activeTab === 'pending' ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว'}</div>`;
+      const emptyMsg = kw
+        ? `ไม่พบออร์เดอร์ที่ตรงกับ "${escapeHtml(orderSearchQuery.trim())}"`
+        : (activeTab === 'pending' ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว');
+      panel.innerHTML = headerStrip + searchBarHtml + `<div class="empty-box">${emptyMsg}</div>`;
+      restoreFocus();
       return;
     }
 
@@ -932,9 +1248,29 @@
       const isExpanded = expandedOrderId === order.orderId;
       const scannedMap = localScanState[order.orderId] || {};
 
-      const headline = `ออร์เดอร์ ${escapeHtml(order.orderId)}`;
+      const orderCodeTitle = escapeHtml(order.orderId || 'ORD-0000000');
       const customerDisplay = escapeHtml(order.customer || '-');
-      const orderStampText = `${escapeHtml(order.orderDate || '-')} | ${escapeHtml(order.orderTime || '-')}`;
+      const orderDateShort = formatShortDate(order.orderDate);
+      const orderTimeText = formatOrderTimeText(order.orderTime);
+      const deliveryDateShort = formatShortDate(order.delivery);
+      const { pickupTime, remark } = extractPickupTimeAndRemark(order);
+
+      const actionBtnLabel = isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูออร์เดอร์' : 'เตรียมสินค้า');
+      const topRightButtonsHtml = completed
+        ? `
+          <div class="card-top-right-actions">
+            <div class="done-right-group">
+              <span class="status-pill-done">จัดสินค้าเรียบร้อย</span>
+              <button type="button" class="open-bill-red-btn" onclick="deleteCompletedOrder('${escapeHtml(order.orderId)}', this)">เปิดบิล</button>
+            </div>
+            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
+          </div>
+        `
+        : `
+          <div class="card-top-right-actions">
+            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
+          </div>
+        `;
 
       let detailHtml = '';
       if (isExpanded) {
@@ -942,9 +1278,10 @@
           detailHtml = `
             <div class="detail-box">
               <div class="meta-box">
-                <div><strong>วัน-เวลาสั่ง:</strong> ${escapeHtml(order.orderDate || '-')} ${escapeHtml(order.orderTime || '')}</div>
+                <div><strong>วันที่สั่ง:</strong> ${escapeHtml(orderDateShort)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(orderTimeText)}</div>
+                <div><strong>วันที่ส่ง:</strong> ${escapeHtml(deliveryDateShort)} | <strong>เวลารับ:</strong> ${escapeHtml(pickupTime)}</div>
                 <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
-                <div><strong>หมายเหตุ:</strong> ${escapeHtml(order.note || '-')}</div>
+                <div><strong>หมายเหตุ :</strong> ${escapeHtml(remark)}</div>
               </div>
               <div class="product-cards-stack">
                 ${items.map(it => `
@@ -975,9 +1312,10 @@
           detailHtml = `
             <div class="detail-box">
               <div class="meta-box">
-                <div><strong>วัน-เวลาสั่ง:</strong> ${escapeHtml(order.orderDate || '-')} ${escapeHtml(order.orderTime || '')}</div>
+                <div><strong>วันที่สั่ง:</strong> ${escapeHtml(orderDateShort)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(orderTimeText)}</div>
+                <div><strong>วันที่ส่ง:</strong> ${escapeHtml(deliveryDateShort)} | <strong>เวลารับ:</strong> ${escapeHtml(pickupTime)}</div>
                 <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
-                <div><strong>หมายเหตุ:</strong> ${escapeHtml(order.note || '-')}</div>
+                <div><strong>หมายเหตุ :</strong> ${escapeHtml(remark)}</div>
               </div>
 
               <button type="button" class="green-btn" id="completeBtn_${order.orderId}" ${allScanned ? '' : 'disabled'} onclick="completeOrderPreparation('${order.orderId}')">
@@ -1025,29 +1363,22 @@
       return `
         <div class="order-card ${completed ? 'done-card' : ''}">
           <div class="order-title-row">
-            <div class="order-main-title">${completed ? '✓ ' : ''}${headline}</div>
-            ${completed ? `
-              <div class="done-right-group">
-                <span class="status-pill-done">จัดสินค้าเรียบร้อย</span>
-                <button type="button" class="open-bill-red-btn" onclick="deleteCompletedOrder('${escapeHtml(order.orderId)}', this)">เปิดบิล</button>
-              </div>
-            ` : ''}
+            <div class="order-main-title">${completed ? '✓ ' : ''}${orderCodeTitle}</div>
+            ${topRightButtonsHtml}
           </div>
-          <div class="order-meta">
-            <div>${customerDisplay}</div>
-            <div>วันที่ ${orderStampText}</div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${order.orderId}')">
-              ${isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูออร์เดอร์' : 'เตรียมสินค้า / สแกน')}
-            </button>
+          <div class="order-meta-lines">
+            <div class="order-meta-line">${customerDisplay}</div>
+            <div class="order-meta-line">วันที่สั่ง ${escapeHtml(orderDateShort)} | ${escapeHtml(orderTimeText)}</div>
+            <div class="order-meta-line">วันที่ส่ง ${escapeHtml(deliveryDateShort)} | ${escapeHtml(pickupTime)}</div>
+            <div class="order-meta-line">หมายเหตุ : ${escapeHtml(remark)}</div>
           </div>
           ${detailHtml}
         </div>
       `;
     }).join('');
 
-    panel.innerHTML = headerStrip + cardsHtml;
+    panel.innerHTML = headerStrip + searchBarHtml + cardsHtml;
+    restoreFocus();
   }
 
   window.addEventListener('DOMContentLoaded', () => {
