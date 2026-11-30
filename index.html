@@ -500,6 +500,14 @@
       cursor: default;
     }
 
+    .address-locked-input {
+      color: #667085 !important;
+      cursor: not-allowed !important;
+      background-color: #f2f4f7 !important;
+      border-radius: 6px;
+      padding: 4px 8px !important;
+    }
+
     .red-filled-text {
       color: #d92d20 !important;
       font-weight: normal !important;
@@ -1952,6 +1960,351 @@
         align-items: flex-start;
       }
     }
+  
+    /* ================= Mobile-First Optimization All Devices (iOS & Android) ================= */
+    :root {
+      --tap-min: 38px;
+      --mobile-font-sm: clamp(11px, 2.9vw, 12.5px);
+      --mobile-font-md: clamp(12.5px, 3.4vw, 14px);
+      --mobile-font-lg: clamp(14.5px, 4.1vw, 17px);
+    }
+
+    html, body {
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+      overflow: hidden;
+    }
+
+    button,
+    [role="button"],
+    .confirm-box-green,
+    .qty-btn,
+    .cat-refresh-icon-btn,
+    .cat-brush-icon-btn,
+    .action-small-btn,
+    .back-btn,
+    .saved-history-btn,
+    .logout-btn,
+    .modal-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    input[type="date"],
+    select,
+    textarea {
+      font-size: 16px;
+      max-width: 100%;
+    }
+
+    .product-wrapper,
+    .summary-panel,
+    .history-body,
+    .invoice-body,
+    .login-screen,
+    .category-horizontal-row {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    @media (max-width: 768px) {
+      .history-top-bar {
+        padding: calc(5px + env(safe-area-inset-top, 0px)) 8px 5px;
+        margin-bottom: 6px;
+        gap: 5px;
+        border-radius: 8px;
+      }
+
+      .brand-lockup {
+        gap: 5px;
+      }
+
+      .orders-badge-logo {
+        padding: 2px 6px;
+      }
+
+      .orders-badge-logo .orders-word,
+      .orders-badge-logo .web-word {
+        font-size: 10px;
+      }
+
+      .top-bar-title-pill {
+        font-size: 11px;
+        padding: 3px 7px;
+      }
+
+      .saved-history-btn,
+      .logout-btn {
+        font-size: 11px !important;
+        padding: 5px 8px !important;
+        min-height: 32px;
+        border-radius: 7px;
+      }
+
+      .top-bar {
+        grid-template-columns: 1fr 1.25fr;
+        gap: 5px;
+        margin-bottom: 6px;
+        padding: 4px 6px;
+      }
+
+      .field-box {
+        min-height: 34px;
+        padding: 3px 6px;
+      }
+
+      .field-box label {
+        font-size: 11.5px;
+        margin-right: 4px;
+      }
+
+      .field-box input,
+      .field-box select {
+        font-size: 13px;
+      }
+
+      .search-bar {
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .search-field-box {
+        grid-column: 1 / -1;
+        min-height: 38px;
+        padding: 2px 5px 2px 8px;
+        gap: 4px;
+      }
+
+      .category-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .category-select {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+        height: 34px;
+        font-size: 12px;
+      }
+
+      .cat-refresh-icon-btn,
+      .cat-brush-icon-btn {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+      }
+
+      .confirm-box-green {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 12px;
+      }
+
+      .confirm-box-green span,
+      .confirm-box-green button {
+        font-size: 12px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .category-horizontal-row {
+        gap: 8px;
+        padding-bottom: 6px;
+        scroll-snap-type: x proximity;
+      }
+
+      .category-horizontal-row .product-card {
+        flex: 0 0 clamp(136px, 40vw, 168px);
+        width: clamp(136px, 40vw, 168px);
+        scroll-snap-align: start;
+      }
+
+      .product-card {
+        min-height: auto;
+        padding: 6px;
+        gap: 5px;
+      }
+
+      .card-img-box {
+        height: clamp(104px, 28vw, 140px);
+      }
+
+      .price-tag {
+        font-size: 11px;
+        padding: 2px 6px;
+      }
+
+      .code-barcode-text,
+      .unit-badge {
+        font-size: 9.5px;
+      }
+
+      .card-name-box {
+        font-size: 11.5px;
+        min-height: 34px;
+        padding: 3px 4px;
+      }
+
+      .card-action-row {
+        grid-template-columns: 32px 1fr 32px;
+        grid-template-rows: 32px 26px;
+        gap: 4px;
+        min-height: auto;
+      }
+
+      .qty-btn {
+        min-height: 32px;
+        font-size: 16px;
+        border-radius: 6px;
+      }
+
+      .qty-input {
+        min-height: 32px;
+        font-size: 16px;
+        border-radius: 6px;
+      }
+
+      .confirmed-status-box {
+        grid-column: 1 / 4;
+        grid-row: 2 / 3;
+        min-height: 24px;
+        font-size: 10.5px;
+      }
+
+      .summary-header-bar {
+        gap: 6px;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+      }
+
+      .back-btn {
+        padding: 6px 9px;
+        font-size: 11.5px;
+        min-height: 34px;
+      }
+
+      .summary-title-box {
+        padding: 6px 10px;
+        font-size: 13px;
+        min-height: 34px;
+      }
+
+      .summary-date-time-row,
+      .delivery-row-1 {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .summary-action-bar {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .summary-action-bar .confirm-box-green {
+        width: 100%;
+        min-height: 38px;
+        font-size: 13.5px;
+      }
+
+      .history-toolbar {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .history-summary-label {
+        font-size: 12px;
+      }
+
+      .action-small-btn {
+        min-height: 32px !important;
+        padding: 5px 10px !important;
+        font-size: 12px !important;
+      }
+
+      .order-meta-box.compact-meta {
+        padding: 8px 9px;
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .order-meta-box.compact-meta .order-meta-row {
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .order-meta-box.compact-meta .action-small-btn.history-view-btn {
+        min-height: 30px !important;
+        padding: 4px 10px !important;
+        font-size: 11.5px !important;
+      }
+
+      .invoice-body {
+        padding: 6px 2px 14px;
+      }
+
+      .invoice-sheet {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .inv-top-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .inv-items-table th,
+      .inv-items-table td {
+        padding: 5px 4px;
+        font-size: 10.5px;
+      }
+
+      .login-card {
+        max-width: 100%;
+        border-radius: 14px;
+        padding: 20px 16px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .history-top-bar {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .top-bar-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .top-bar {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2203,10 +2556,12 @@
 
   const CACHE_KEY = 'order_app_cache_v3';
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
+  const CLEARED_ORDERS_KEY = 'order_app_cleared_orders_v1';
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CACHE_TTL_MS = 30 * 60 * 1000;
   const SELF_PICKUP_ADDRESS_TEXT = 'มารับสินค้าเองที่สาขา';
+  const STORE_DELIVERY_ADDRESS_TEXT = 'จัดส่งที่ร้าน';
 
   const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -2224,12 +2579,18 @@
   let previousActiveScreen = 'orderScreen';
   let currentReceiptDataUrl = '';
   let currentReceiptFilename = 'order-form.png';
-  let lastIsMobileLayout = window.innerWidth <= 650;
+  let lastIsMobileLayout = window.innerWidth <= 768;
   let audioCtx = null;
 
   function clearValue() {
     const searchEl = document.getElementById('searchProduct');
     const catEl = document.getElementById('categorySelect');
+    const hadFilter = Boolean((searchEl && searchEl.value) || (catEl && catEl.value));
+
+    if (document.activeElement && (document.activeElement === searchEl || document.activeElement === catEl)) {
+      document.activeElement.blur();
+    }
+
     if (searchEl) {
       searchEl.value = '';
     }
@@ -2237,10 +2598,54 @@
       catEl.value = '';
       catEl.classList.remove('has-filter');
     }
+
+    const prevCodes = Object.keys(cartQuantities);
     cartQuantities = {};
     setValidationNote('', 'orderValidationNote');
     calculateTotal();
+
+    const wrapperEl = document.querySelector('.product-wrapper');
+    const prevScrollTop = wrapperEl ? wrapperEl.scrollTop : 0;
+    const prevRowMap = new Map();
+    document.querySelectorAll('.category-section-block').forEach(sec => {
+      const titleEl = sec.querySelector('.category-section-header span');
+      const rowEl = sec.querySelector('.category-horizontal-row');
+      if (titleEl && rowEl) {
+        prevRowMap.set(titleEl.textContent.trim(), rowEl.scrollLeft);
+      }
+    });
+
+    if (!hadFilter && document.querySelectorAll('.product-card').length > 0) {
+      prevCodes.forEach(code => {
+        const input = document.getElementById(`qty_${code}`);
+        if (input) input.value = '';
+        const statusBox = document.getElementById(`status_${code}`);
+        if (statusBox) {
+          statusBox.textContent = '';
+          statusBox.classList.remove('has-qty');
+        }
+      });
+      return;
+    }
+
     renderProducts();
+
+    const restorePositions = () => {
+      if (wrapperEl) wrapperEl.scrollTop = prevScrollTop;
+      document.querySelectorAll('.category-section-block').forEach(sec => {
+        const titleEl = sec.querySelector('.category-section-header span');
+        const rowEl = sec.querySelector('.category-horizontal-row');
+        if (titleEl && rowEl && prevRowMap.has(titleEl.textContent.trim())) {
+          rowEl.scrollLeft = prevRowMap.get(titleEl.textContent.trim());
+        }
+      });
+    };
+
+    restorePositions();
+    requestAnimationFrame(() => {
+      restorePositions();
+      setTimeout(restorePositions, 40);
+    });
   }
 
   function playCoinSound() {
@@ -2319,6 +2724,7 @@
     try {
       restoreRememberedCustomer();
       setDefaultNextDay();
+      syncAddressFieldState();
       updateRedFieldColors();
       updateSavedCountBadge();
       dataLoadedPromise = loadInitialDataWithCache().then(() => {
@@ -2331,13 +2737,25 @@
       setLoginMessage('เกิดข้อผิดพลาดในการเริ่มต้นระบบ: ' + err.message, 'error');
     }
     window.addEventListener('resize', () => {
-      const isMobileNow = window.innerWidth <= 650;
+      const isMobileNow = window.innerWidth <= 768;
       if (isMobileNow !== lastIsMobileLayout) {
         lastIsMobileLayout = isMobileNow;
         if (productsData.length > 0) renderProducts();
       }
     });
   });
+
+  function syncAddressFieldState() {
+    const deliveryTypeVal = (document.getElementById('deliveryType')?.value || '').trim();
+    const addrEl = document.getElementById('address');
+    if (!addrEl) return;
+
+    const isSelected = deliveryTypeVal === 'จัดส่ง' || deliveryTypeVal === 'รับเอง';
+    addrEl.readOnly = !isSelected;
+    addrEl.disabled = !isSelected;
+    addrEl.classList.toggle('address-locked-input', !isSelected);
+    addrEl.placeholder = isSelected ? 'พิมพ์ที่อยู่จัดส่ง' : 'เลือกประเภทการจัดส่งก่อน';
+  }
 
   function handleDeliveryTypeChange() {
     clearMissingHighlight('deliveryType', 'deliveryTypeBox');
@@ -2348,11 +2766,15 @@
       if (deliveryTypeVal === 'รับเอง') {
         addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
         clearMissingHighlight('address', 'addressBox');
-      } else if (deliveryTypeVal === 'จัดส่ง' && addrEl.value.trim() === SELF_PICKUP_ADDRESS_TEXT) {
+      } else if (deliveryTypeVal === 'จัดส่ง') {
+        addrEl.value = STORE_DELIVERY_ADDRESS_TEXT;
+        clearMissingHighlight('address', 'addressBox');
+      } else {
         addrEl.value = '';
       }
     }
 
+    syncAddressFieldState();
     updateRedFieldColors();
   }
 
@@ -2536,6 +2958,8 @@
   }
 
   let selectedHistoryRecord = null;
+  let selectedHistoryIndex = 0;
+  let checkedHistoryOrderIds = new Set();
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -2546,7 +2970,62 @@
       .replace(/'/g, '&#39;');
   }
 
-  function renderSavedHistoryList(selectedIndex = 0) {
+  function cleanDisplayText(rawVal) {
+    const str = String(rawVal ?? '').trim();
+    if (!str) return '-';
+    if (/\(เวลาอินโดจีน\)|GMT[+-]\d+/i.test(str)) {
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) {
+        if (parsed.getFullYear() === 1899) {
+          const hh = String(parsed.getHours()).padStart(2, '0');
+          const mm = String(parsed.getMinutes()).padStart(2, '0');
+          const ss = String(parsed.getSeconds()).padStart(2, '0');
+          return `${hh}:${mm}:${ss}`;
+        }
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mo = String(parsed.getMonth() + 1).padStart(2, '0');
+        const yr = parsed.getFullYear();
+        return `${dd}/${mo}/${yr}`;
+      }
+    }
+    return str;
+  }
+
+  function toggleHistoryCheckbox(orderId, checked) {
+    const key = String(orderId || '').trim();
+    if (!key) return;
+    if (checked) {
+      checkedHistoryOrderIds.add(key);
+    } else {
+      checkedHistoryOrderIds.delete(key);
+    }
+  }
+
+  function getSelectedHistoryRecords(custRecords = []) {
+    if (!Array.isArray(custRecords) || custRecords.length === 0) return [];
+    if (checkedHistoryOrderIds.size === 0) return custRecords;
+    const matched = custRecords.filter(r => checkedHistoryOrderIds.has(String(r.id || r.orderId || '').trim()));
+    return matched.length > 0 ? matched : custRecords;
+  }
+
+  function buildCombinedReceiptImageDataUrl(records) {
+    if (!Array.isArray(records) || records.length === 0) return '';
+    if (records.length === 1) return buildReceiptImageDataUrl(records[0]);
+    const chunks = records.map(r => buildReceiptImageDataUrl(r)).filter(Boolean);
+    if (chunks.length === 0) return '';
+    return chunks[0];
+  }
+
+  function selectHistoryRecord(recordIdx = 0) {
+    const custId = getActiveCustomerId();
+    const records = getCustomerSavedOrders(custId);
+    if (records.length === 0) return;
+    selectedHistoryIndex = Math.min(Math.max(recordIdx, 0), records.length - 1);
+    selectedHistoryRecord = records[selectedHistoryIndex];
+    renderSavedHistoryList(selectedHistoryIndex);
+  }
+
+  function renderSavedHistoryList(selectedIndex = selectedHistoryIndex) {
     const custId = getActiveCustomerId();
     const detailBox = document.getElementById('historyDetailView');
     const screenTitle = document.getElementById('historyScreenTitle');
@@ -2573,41 +3052,106 @@
         </div>
       `;
       selectedHistoryRecord = null;
+      selectedHistoryIndex = 0;
+      checkedHistoryOrderIds.clear();
       currentReceiptDataUrl = '';
       return;
     }
 
     const safeIdx = Math.min(Math.max(selectedIndex, 0), records.length - 1);
+    selectedHistoryIndex = safeIdx;
     selectedHistoryRecord = records[safeIdx];
-    renderHistoryDetailCards(selectedHistoryRecord, safeIdx);
-  }
 
-  function renderHistoryDetailCards(record, recordIdx = 0) {
-    const detailBox = document.getElementById('historyDetailView');
-    if (!detailBox || !record) return;
+    const cardsHtml = records.map((record, idx) => {
+      const recId = String(record.id || record.orderId || '').trim();
+      const isChecked = checkedHistoryOrderIds.has(recId);
+      const isSel = idx === safeIdx;
+      const formattedTotal = formatMoney2(String(record.totalAmount || '0').replace(/[^0-9.-]+/g, ''));
+      const dateStr = cleanDisplayText(record.orderDate);
+      const timeStr = cleanDisplayText(record.orderTime);
+      const orderDateTimeText = [dateStr, timeStr].filter(v => v && v !== '-').join(' ') || '-';
+      const rawRemarkOrSlot = String(record.remark || '').trim();
+      const slotMatch = rawRemarkOrSlot.match(/ประเภท:\s*([^|]+)\s*\|\s*เวลา:\s*(.+)$/i);
+      const parsedDeliveryFromRemark = slotMatch ? String(slotMatch[1] || '').trim() : '';
+      const parsedTimeFromRemark = slotMatch ? String(slotMatch[2] || '').trim() : '';
 
-    const formattedTotal = formatMoney2(String(record.totalAmount || '0').replace(/[^0-9.-]+/g, ''));
+      const pickupDateStr = cleanDisplayText(record.pickupDate);
+      const pickupTimeRawClean = cleanDisplayText(record.pickupTime);
+      let pickupTimeStr = (pickupTimeRawClean && pickupTimeRawClean !== '-' && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(pickupTimeRawClean))
+        ? pickupTimeRawClean
+        : (parsedTimeFromRemark || '');
 
-    detailBox.innerHTML = `
-      <div class="order-meta-box compact-meta">
-        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px;">
-          <div style="display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;">
-            <div class="order-meta-row"><strong>รหัสคำสั่งซื้อ:</strong> ${escapeHtml(record.id || '-')}</div>
-            <div class="order-meta-row"><strong>ลูกค้า:</strong> ${escapeHtml(record.custId || '-')} | ${escapeHtml(record.custName || '-')}</div>
-            <div class="order-meta-row"><strong>วันสั่ง:</strong> ${escapeHtml(record.orderDate || '-')}</div>
-            <div class="order-meta-row"><strong>เวลาสั่ง:</strong> ${escapeHtml(record.orderTime || '-')}</div>
-            <div class="order-meta-row"><strong>รับ/จัดส่ง:</strong> ${escapeHtml(record.deliveryType || '-')} (${escapeHtml(record.pickupTime || '-')} | ${escapeHtml(record.pickupDate || '-')})</div>
-            <div class="order-meta-row"><strong>ที่อยู่:</strong> ${escapeHtml(record.address || '-')}</div>
-            <div class="order-meta-row"><strong>ยอดรวม:</strong> <span style="color:#d92d20;font-weight:800;">${formattedTotal}</span></div>
-            <div class="order-meta-row"><strong>หมายเหตุ:</strong> ${escapeHtml(record.remark || '-')}</div>
+      // แยกหมายเหตุจริงที่บางระบบต่อท้ายเวลารับด้วย ' | ' เช่น "14:00-17:00น. | 11111"
+      let trailingRemarkFromTime = '';
+      if (pickupTimeStr && pickupTimeStr.includes('|')) {
+        const parts = pickupTimeStr.split('|').map(s => s.trim()).filter(Boolean);
+        const timeIdx = parts.findIndex(p => /\d{1,2}:\d{2}|น\./i.test(p));
+        if (timeIdx >= 0) {
+          pickupTimeStr = parts[timeIdx];
+          const rest = parts.filter((_, i) => i !== timeIdx && !/^ประเภท:/i.test(parts[i]));
+          if (rest.length > 0) trailingRemarkFromTime = rest.join(' | ');
+        } else if (parts.length > 1) {
+          pickupTimeStr = parts[0];
+          trailingRemarkFromTime = parts.slice(1).join(' | ');
+        }
+      }
+
+      const hasPickupDate = Boolean(pickupDateStr && pickupDateStr !== '-');
+      const hasPickupTime = Boolean(pickupTimeStr && pickupTimeStr !== '-');
+      const pickupSlotText = hasPickupDate && hasPickupTime
+        ? `${pickupDateStr} | ${pickupTimeStr}`
+        : (hasPickupTime ? pickupTimeStr : (hasPickupDate ? pickupDateStr : '-'));
+      const hasPickupSlot = hasPickupDate || hasPickupTime;
+
+      const deliveryTypeRaw = String(record.deliveryType || '').trim();
+      const addressRaw = String(record.address || '').trim();
+      const deliveryChannelText = (deliveryTypeRaw && deliveryTypeRaw !== '-')
+        ? deliveryTypeRaw
+        : ((addressRaw && addressRaw !== '-') ? addressRaw : (parsedDeliveryFromRemark || '-'));
+      const hasDeliveryChannel = deliveryChannelText !== '-';
+
+      const baseRemark = slotMatch ? '' : rawRemarkOrSlot;
+      const combinedRemark = (baseRemark && baseRemark !== '-')
+        ? baseRemark
+        : (trailingRemarkFromTime && trailingRemarkFromTime !== '-' ? trailingRemarkFromTime : '');
+      const remarkDisplayText = combinedRemark && combinedRemark !== '-' ? combinedRemark : '';
+
+      const itemsArr = Array.isArray(record.items) ? record.items : [];
+      const totalQtyVal = Number(record.totalQty || itemsArr.reduce((s, i) => s + Number(i.qty || 0), 0));
+      const itemCountVal = Number(record.itemCount || itemsArr.length);
+
+      return `
+        <div class="order-meta-box compact-meta ${isSel ? 'selected' : ''}" onclick="selectHistoryRecord(${idx})" style="cursor:pointer; ${isSel ? 'border-color: var(--lotus-green); background-color: #f4fbf9;' : ''}">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+            <label style="display:inline-flex; align-items:center; padding-top:2px; cursor:pointer;" onclick="event.stopPropagation();">
+              <input
+                type="checkbox"
+                ${isChecked ? 'checked' : ''}
+                onchange="toggleHistoryCheckbox('${escapeHtml(recId)}', this.checked)"
+                style="width:16px; height:16px; accent-color: var(--lotus-green); cursor:pointer; margin:0;"
+                title="ติ๊กเลือกรายการนี้"
+              >
+            </label>
+            <div style="display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;">
+              <div class="order-meta-row"><strong>เลขคำสั่งซื้อ :</strong> ${escapeHtml(record.id || '-')}</div>
+              <div class="order-meta-row"><strong>ลูกค้า :</strong> ${escapeHtml(record.custId || '-')} | ${escapeHtml(record.custName || '-')}</div>
+              <div class="order-meta-row"><strong>วัน-เวลาสั่ง :</strong> ${escapeHtml(orderDateTimeText)}</div>
+              ${hasPickupSlot ? `<div class="order-meta-row"><strong>เวลารับ :</strong> ${escapeHtml(pickupSlotText)}</div>` : ''}
+              ${hasDeliveryChannel ? `<div class="order-meta-row"><strong>ประเภทการจัดส่ง :</strong> ${escapeHtml(deliveryChannelText)}</div>` : ''}
+              <div class="order-meta-row"><strong>หมายเหตุ :</strong> ${escapeHtml(remarkDisplayText)}</div>
+              <div class="order-meta-row"><strong>จำนวนสินค้าทั้งหมด :</strong> ${totalQtyVal} ชิ้น | ${itemCountVal} รายการ</div>
+              <div class="order-meta-row"><strong>ยอดรวม :</strong> <span style="color:#d92d20;font-weight:800;">${formattedTotal}</span></div>
+            </div>
+            <button type="button" class="action-small-btn history-view-btn" style="flex-shrink:0;" onclick="event.stopPropagation(); openInvoiceScreen(${idx})" title="เปิดหน้าใบสั่งซื้อ">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>View</span>
+            </button>
           </div>
-          <button type="button" class="action-small-btn history-view-btn" style="flex-shrink:0;" onclick="openInvoiceScreen(${recordIdx})" title="เปิดหน้าใบสั่งซื้อ">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>View</span>
-          </button>
         </div>
-      </div>
-    `;
+      `;
+    }).join('');
+
+    detailBox.innerHTML = `<div class="history-record-list">${cardsHtml}</div>`;
   }
 
   function openInvoiceScreen(recordIdx = 0) {
@@ -2721,111 +3265,218 @@
   function buildReceiptImageDataUrl(record) {
     if (!record) return '';
     const items = Array.isArray(record.items) ? record.items : [];
-    const width = 760;
-    const headerHeight = 230;
-    const rowHeight = 46;
-    const footerHeight = 68;
-    const height = headerHeight + Math.max(items.length, 1) * rowHeight + footerHeight;
+    const width = 1240;
+    const minHeight = 1754;
+    const rowHeight = 64;
+    const contentHeight = 460 + Math.max(items.length, 1) * rowHeight + 210;
+    const height = Math.max(minHeight, contentHeight);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
-    ctx.filter = 'grayscale(100%)';
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
-    ctx.strokeStyle = '#102538';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(12, 12, width - 24, height - 24);
+    const leftX = 64;
+    const rightX = width - 64;
+    const contentW = rightX - leftX;
 
-    ctx.fillStyle = '#f4c534';
-    ctx.fillRect(24, 24, width - 48, 42);
-    ctx.strokeRect(24, 24, width - 48, 42);
+    const orderDateText = cleanDisplayText(record.orderDate);
+    const orderTimeText = cleanDisplayText(record.orderTime);
+    const pickupDateText = cleanDisplayText(record.pickupDate);
+    const pickupTimeText = cleanDisplayText(record.pickupTime);
 
-    ctx.fillStyle = '#102538';
-    ctx.font = 'bold 18px Prompt, Sarabun, Tahoma, sans-serif';
+    const totalQty = items.reduce((sum, i) => sum + Number(i.qty || 0), 0);
+    const computedSubtotal = items.reduce((sum, i) => {
+      const lineSub = Number(i.subtotal) || (Number(i.qty || 0) * Number(i.price || 0));
+      return sum + lineSub;
+    }, 0);
+    const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
+    const grandTotal = Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal;
+
+    ctx.fillStyle = '#111827';
     ctx.textAlign = 'left';
-    ctx.fillText('Order Form', 36, 51);
+    ctx.font = 'bold 24px Sarabun, Prompt, Tahoma, sans-serif';
+    ctx.fillText(`ลูกค้า: ${record.custId || '-'} | ${record.custName || '-'}`, leftX, 88);
+    ctx.fillText(`ที่อยู่จัดส่ง: ${record.address || '-'}`, leftX, 126);
+    ctx.fillText(`หมายเหตุ: ${record.remark || '-'}`, leftX, 164);
 
-    ctx.font = 'bold 14px Sarabun, Tahoma, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`วันสั่ง: ${record.orderDate}   |   เวลาสั่ง: ${record.orderTime}`, width - 36, 50);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 15px Sarabun, Tahoma, sans-serif';
-    ctx.fillText(`ลูกค้า : ${record.custId} | ${record.custName}`, 28, 94);
-
-    ctx.font = '14px Sarabun, Tahoma, sans-serif';
-    ctx.fillText(`วัน-เวลารับ : ${record.pickupTime} (${record.pickupDate})   |   การจัดส่ง : ${record.deliveryType}`, 28, 122);
-    ctx.fillText(`ที่อยู่จัดส่ง : ${record.address}`, 28, 150);
-    ctx.fillText(`หมายเหตุ : ${record.remark}`, 28, 178);
-
-    const tableTop = 196;
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(24, tableTop, width - 48, 30);
-    ctx.strokeRect(24, tableTop, width - 48, 30);
-
-    ctx.fillStyle = '#102538';
-    ctx.font = 'bold 13px Sarabun, Tahoma, sans-serif';
-    ctx.fillText('สินค้า', 34, tableTop + 20);
-    ctx.textAlign = 'right';
-    ctx.fillText('จำนวน', width - 230, tableTop + 20);
-    ctx.fillText('ราคา/หน่วย', width - 125, tableTop + 20);
-    ctx.fillText('รวมเงิน', width - 34, tableTop + 20);
-
-    ctx.font = '13px Sarabun, Tahoma, sans-serif';
-    items.forEach((item, idx) => {
-      const y = tableTop + 30 + idx * rowHeight;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(24, y, width - 48, rowHeight);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(24, y, width - 48, rowHeight);
-
-      ctx.fillStyle = '#000000';
-      ctx.textAlign = 'left';
-      const label = `${item.code ? item.code + ' - ' : ''}${item.name || ''}`;
-      ctx.fillText(label.slice(0, 48), 34, y + 28);
-
-      ctx.textAlign = 'right';
-      ctx.fillText(`${item.qty} ${item.unit || 'ชิ้น'}`, width - 230, y + 28);
-      ctx.fillText(formatMoney2(item.price), width - 125, y + 28);
-      ctx.fillText(formatMoney2(item.subtotal), width - 34, y + 28);
+    const metaRows = [
+      ['หมายเลขคำสั่งซื้อ', String(record.id || '-')],
+      ['วันสั่ง', orderDateText],
+      ['เวลาสั่ง', orderTimeText],
+      ['วัน-เวลารับ', `${pickupDateText} | ${pickupTimeText}`],
+      ['การจัดส่ง', String(record.deliveryType || '-')]
+    ];
+    let metaY = 88;
+    const metaLabelX = 680;
+    const metaValX = 910;
+    metaRows.forEach(([k, v]) => {
+      ctx.font = 'bold 22px Sarabun, Prompt, Tahoma, sans-serif';
+      ctx.fillStyle = '#374151';
+      ctx.fillText(k, metaLabelX, metaY);
+      ctx.font = '22px Sarabun, Prompt, Tahoma, sans-serif';
+      ctx.fillStyle = '#111827';
+      ctx.fillText(String(v).slice(0, 36), metaValX, metaY);
+      metaY += 36;
     });
 
-    const footY = tableTop + 30 + Math.max(items.length, 1) * rowHeight + 10;
-    ctx.fillStyle = '#fdf7e2';
-    ctx.fillRect(24, footY, width - 48, 38);
-    ctx.strokeStyle = '#102538';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(24, footY, width - 48, 38);
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(leftX, 276);
+    ctx.lineTo(rightX, 276);
+    ctx.stroke();
 
-    ctx.fillStyle = '#102538';
-    ctx.font = 'bold 14px Sarabun, Tahoma, sans-serif';
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 28px Prompt, Sarabun, Tahoma, sans-serif';
+    ctx.fillText('สินค้าที่ทำการสั่งซื้อ', leftX, 322);
+
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(leftX, 344);
+    ctx.lineTo(rightX, 344);
+    ctx.stroke();
+
+    const tableHeaderY = 382;
+    ctx.font = 'bold 22px Sarabun, Prompt, Tahoma, sans-serif';
+    ctx.fillStyle = '#111827';
     ctx.textAlign = 'left';
-    ctx.fillText(`รวม ${record.itemCount} รายการ (${record.totalQty} ชิ้น)`, 34, footY + 24);
-
-    const formattedTotal = formatMoney2(String(record.totalAmount || '0').replace(/[^0-9.-]+/g, ''));
-    ctx.fillStyle = '#d92d20';
-    ctx.font = 'bold 16px Sarabun, Tahoma, sans-serif';
+    ctx.fillText('คำอธิบายสินค้า', leftX, tableHeaderY);
     ctx.textAlign = 'right';
-    ctx.fillText(`Total : ${formattedTotal}`, width - 34, footY + 25);
+    ctx.fillText('ราคา/หน่วย', 820, tableHeaderY);
+    ctx.textAlign = 'center';
+    ctx.fillText('จำนวน', 935, tableHeaderY);
+    ctx.textAlign = 'right';
+    ctx.fillText('รวมเงิน', rightX, tableHeaderY);
+
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(leftX, 400);
+    ctx.lineTo(rightX, 400);
+    ctx.stroke();
+
+    let curY = 438;
+    if (items.length === 0) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '22px Sarabun, Tahoma, sans-serif';
+      ctx.fillText('ไม่พบรายการสินค้าในใบสั่งซื้อนี้', width / 2, curY + 20);
+      curY += rowHeight;
+    } else {
+      items.forEach((item, idx) => {
+        const lineSubtotal = Number(item.subtotal) || (Number(item.qty || 0) * Number(item.price || 0));
+        const unitPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.qty) > 0 ? lineSubtotal / Number(item.qty) : 0);
+        const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
+        const barcodeText = item.barcode || productMatch.barcode || '-';
+        const unitText = item.unit || productMatch.unit || 'ชิ้น';
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 22px Sarabun, Prompt, Tahoma, sans-serif';
+        ctx.fillText(String(item.name || '-').slice(0, 52), leftX, curY);
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '18px Sarabun, Tahoma, sans-serif';
+        ctx.fillText(`#${idx + 1} | รหัส: ${item.code || '-'} | บาร์โค้ด: ${barcodeText}`, leftX, curY + 24);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#111827';
+        ctx.font = '22px Sarabun, Tahoma, sans-serif';
+        ctx.fillText(formatMoney2(unitPrice), 820, curY + 6);
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${Number(item.qty || 0)} ${unitText}`, 935, curY + 6);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 22px Sarabun, Tahoma, sans-serif';
+        ctx.fillText(formatMoney2(lineSubtotal), rightX, curY + 6);
+
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(leftX, curY + rowHeight - 24);
+        ctx.lineTo(rightX, curY + rowHeight - 24);
+        ctx.stroke();
+
+        curY += rowHeight;
+      });
+    }
+
+    const sumXLabel = 720;
+    const sumYStart = curY + 28;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#111827';
+    ctx.font = '22px Sarabun, Tahoma, sans-serif';
+    ctx.fillText('จำนวนรายการสินค้า:', sumXLabel, sumYStart);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${items.length} รายการ (${totalQty} ชิ้น)`, rightX, sumYStart);
+
+    ctx.textAlign = 'left';
+    ctx.fillText('ราคามูลค่าสินค้า:', sumXLabel, sumYStart + 38);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatMoney2(computedSubtotal), rightX, sumYStart + 38);
+
+    const grandY = sumYStart + 82;
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(sumXLabel, grandY - 24);
+    ctx.lineTo(rightX, grandY - 24);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 26px Prompt, Sarabun, Tahoma, sans-serif';
+    ctx.fillText('ยอดรวมสุทธิ:', sumXLabel, grandY + 10);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#d92d20';
+    ctx.font = 'bold 28px Prompt, Sarabun, Tahoma, sans-serif';
+    ctx.fillText(formatMoney2(grandTotal), rightX, grandY + 10);
 
     return canvas.toDataURL('image/png');
   }
 
   function downloadCurrentReceiptImage() {
-    if (!selectedHistoryRecord) return;
-    const dataUrl = buildReceiptImageDataUrl(selectedHistoryRecord);
+    const custId = getActiveCustomerId();
+    const custRecords = getCustomerSavedOrders(custId);
+    const targets = getSelectedHistoryRecords(custRecords);
+    const recToSave = targets[0] || selectedHistoryRecord;
+    if (!recToSave) return;
+    const dataUrl = buildReceiptImageDataUrl(recToSave);
     if (!dataUrl) return;
-    const filename = `${selectedHistoryRecord.custId}_${selectedHistoryRecord.id}_${String(selectedHistoryRecord.orderDate || '').replace(/\//g, '-')}.png`;
+    const filename = `${recToSave.custId}_${recToSave.id}_${String(recToSave.orderDate || '').replace(/\//g, '-')}.png`;
+
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isIos && navigator.share && typeof File !== 'undefined') {
+      try {
+        const byteString = atob(dataUrl.split(',')[1]);
+        const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const file = new File([ab], filename, { type: mimeString });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: filename }).catch(() => {});
+          return;
+        }
+      } catch (_) {}
+    }
+
     const link = document.createElement('a');
     link.href = dataUrl;
     link.download = filename;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   }
 
   async function clearSavedOrdersForActiveCustomer() {
@@ -2834,11 +3485,23 @@
     const custRecords = getCustomerSavedOrders(custId);
     if (custRecords.length === 0) return;
 
-    const orderIds = custRecords.map(r => r.id || r.orderId).filter(Boolean);
-    const target = custId.toLowerCase();
-    const remaining = getAllSavedOrders().filter(
-      rec => String(rec.custId || '').trim().toLowerCase() !== target
-    );
+    const hasChecked = checkedHistoryOrderIds.size > 0;
+    const toRemoveRecords = hasChecked
+      ? custRecords.filter(r => checkedHistoryOrderIds.has(String(r.id || r.orderId || '').trim()))
+      : custRecords;
+
+    if (toRemoveRecords.length === 0) return;
+
+    const removeSet = new Set(toRemoveRecords.map(r => String(r.id || r.orderId || '').trim()).filter(Boolean));
+    const remaining = getAllSavedOrders().filter(rec => {
+      const recCust = String(rec.custId || '').trim().toLowerCase();
+      const recId = String(rec.id || rec.orderId || '').trim();
+      if (recCust !== custId.toLowerCase()) return true;
+      return !removeSet.has(recId);
+    });
+
+    recordClearedOrderIds(custId, Array.from(removeSet));
+    removeSet.forEach(id => checkedHistoryOrderIds.delete(id));
     setAllSavedOrders(remaining);
     renderSavedHistoryList(0);
 
@@ -2850,7 +3513,8 @@
         body: JSON.stringify({
           action: 'clearOrderHistory',
           custId: custId,
-          orderIds: orderIds
+          sessionToken: activeSessionToken || getOrCreateSessionToken(custId),
+          orderIds: Array.from(removeSet)
         })
       });
     } catch (_) {}
@@ -2967,10 +3631,13 @@
     if (addrEl) {
       if (deliveryTypeVal === 'รับเอง') {
         addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
-      } else if (foundCustomer.address) {
-        addrEl.value = foundCustomer.address;
+      } else if (deliveryTypeVal === 'จัดส่ง') {
+        addrEl.value = STORE_DELIVERY_ADDRESS_TEXT;
+      } else {
+        addrEl.value = '';
       }
     }
+    syncAddressFieldState();
 
     clearMissingHighlight('address', 'addressBox');
     clearMissingHighlight('pickupTime', 'pickupTimeBox');
@@ -3235,7 +3902,7 @@
       return;
     }
 
-    const isMobile = window.innerWidth <= 650;
+    const isMobile = window.innerWidth <= 768;
     if (isMobile) {
       grid.className = 'category-sections-wrap';
       const grouped = new Map();
@@ -3364,9 +4031,12 @@
       if (addrEl) {
         if (deliveryTypeVal === 'รับเอง') {
           addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
-        } else if (found.address) {
-          addrEl.value = found.address;
+        } else if (deliveryTypeVal === 'จัดส่ง') {
+          addrEl.value = STORE_DELIVERY_ADDRESS_TEXT;
+        } else {
+          addrEl.value = '';
         }
+        syncAddressFieldState();
         clearMissingHighlight('address', 'addressBox');
         updateRedFieldColors();
       }
@@ -3407,6 +4077,7 @@
     setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'summaryValidationNote');
     setDefaultNextDay();
+    syncAddressFieldState();
     updateRedFieldColors();
 
     const custId = document.getElementById('custId')?.value.trim() || '-';
@@ -3530,6 +4201,7 @@
     clearMissingHighlight('deliveryType', 'deliveryTypeBox');
 
     setDefaultNextDay();
+    syncAddressFieldState();
     updateRedFieldColors();
     calculateTotal();
     renderProducts();
@@ -3567,20 +4239,53 @@
     } catch (_) {}
   }
 
+  function getClearedOrderIdSet(custId = '') {
+    try {
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== 'object') return new Set();
+      if (custId) {
+        const arr = parsed[String(custId).trim().toLowerCase()];
+        return new Set(Array.isArray(arr) ? arr.map(v => String(v).trim()).filter(Boolean) : []);
+      }
+      const all = [];
+      Object.values(parsed).forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(v => all.push(String(v).trim()));
+      });
+      return new Set(all.filter(Boolean));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function recordClearedOrderIds(custId, ids = []) {
+    const cleanCust = String(custId || '').trim().toLowerCase();
+    const cleanIds = (Array.isArray(ids) ? ids : []).map(v => String(v).trim()).filter(Boolean);
+    if (!cleanCust || cleanIds.length === 0) return;
+    try {
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+      const parsed = raw && typeof JSON.parse(raw) === 'object' ? JSON.parse(raw) : {};
+      const existing = Array.isArray(parsed[cleanCust]) ? parsed[cleanCust] : [];
+      parsed[cleanCust] = Array.from(new Set([...existing, ...cleanIds])).slice(-300);
+      localStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
   function mergeAndSaveOrders(serverOrders = [], custId = '') {
     const targetCust = String(custId || '').trim().toLowerCase();
+    const clearedSet = getClearedOrderIdSet(targetCust);
     const localAll = getAllSavedOrders();
     const map = new Map();
 
     localAll.forEach(rec => {
       const key = String(rec.id || rec.orderId || '').trim();
-      if (key) map.set(key, rec);
+      if (key && !clearedSet.has(key)) map.set(key, rec);
     });
 
     if (Array.isArray(serverOrders)) {
       serverOrders.forEach(rec => {
         const key = String(rec.id || rec.orderId || '').trim();
-        if (!key) return;
+        if (!key || clearedSet.has(key)) return;
         const custParts = String(rec.customer || '').split('|').map(s => s.trim());
         const resolvedCustId = String(rec.custId || custParts[0] || targetCust || '-').trim();
         const resolvedCustName = String(rec.custName || custParts[1] || '-').trim();
@@ -3597,7 +4302,7 @@
           pickupTime: rec.pickupTime || '-',
           deliveryType: rec.deliveryType || '-',
           address: rec.address || '-',
-          remark: rec.remark || rec.note || '-',
+          remark: (rec.remark !== undefined ? rec.remark : (rec.note || '')),
           totalAmount: formatMoney2(String(rec.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
           totalQty,
           itemCount: Number(rec.itemCount || itemsArr.length),
@@ -3607,7 +4312,12 @@
       });
     }
 
-    const merged = Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    const merged = Array.from(map.values()).sort((a, b) => {
+      const tsA = Number(String(a.id || '').replace(/^ORD-/, '')) || 0;
+      const tsB = Number(String(b.id || '').replace(/^ORD-/, '')) || 0;
+      if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+      return String(b.id).localeCompare(String(a.id));
+    });
     setAllSavedOrders(merged.slice(0, 100));
     return merged;
   }
