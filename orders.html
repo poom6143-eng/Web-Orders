@@ -658,6 +658,49 @@
       font-weight: 700;
       margin-bottom: 6px;
     }
+    .order-camera-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      background: #000;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 8px;
+      padding: 4px 6px;
+      overflow: hidden;
+    }
+    .order-camera-feed {
+      flex: 1 1 auto;
+      min-width: 120px;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+    .order-camera-feed video {
+      width: 100% !important;
+      height: 54px !important;
+      object-fit: cover !important;
+      border-radius: 6px;
+    }
+    .order-camera-feed > div {
+      border: none !important;
+    }
+    .order-camera-close-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0 10px;
+      height: 34px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .product-cards-stack {
       display: flex;
@@ -1940,8 +1983,8 @@
       try {
         html5QrScanner = new Html5Qrcode('batchBarcodeReader');
         const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
-          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
+          const w = Math.max(140, Math.min(340, Math.floor(viewfinderWidth * 0.92)));
+          const h = Math.max(26, Math.min(44, Math.floor(viewfinderHeight * 0.65)));
           return { width: w, height: h };
         };
         await html5QrScanner.start(
@@ -3020,15 +3063,7 @@
             <div class="detail-box">
 
 
-              ${isCamOpen ? `
-                <div class="camera-box">
-                  <div class="camera-head">
-                    <span>ส่องบาร์โค้ดสินค้าให้อยู่ในกรอบ</span>
-                    <button type="button" class="red-btn" onclick="startCameraScanner('${escapeHtml(order.orderId)}')">ปิด</button>
-                  </div>
-                  <div id="qrReader_${escapeHtml(order.orderId)}" style="width:100%;"></div>
-                </div>
-              ` : ''}
+
 
               <div class="product-cards-stack">
                 ${sortedWithIndex.map(({ it, origIdx, isCut, isScanned, actualQty }) => {
@@ -3095,15 +3130,9 @@
         ? `
           <div class="order-title-with-scan">
             <div class="order-main-title scan-compact-white">${completed ? '✓ ' : ''}${orderCodeTitle}</div>
-            <div class="inline-scan-bar">
-              <input
-                type="text"
-                id="scanInput_${escapeHtml(order.orderId)}"
-                class="inline-scan-input"
-                placeholder="ยิง/พิมพ์บาร์โค้ด..."
-                onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleBarcodeScan('${escapeHtml(order.orderId)}'); }"
-              >
-              <button type="button" class="inline-scan-btn" onclick="handleBarcodeScan('${escapeHtml(order.orderId)}')">สแกน</button>
+            <div class="order-camera-strip">
+              <div id="qrReader_${escapeHtml(order.orderId)}" class="order-camera-feed"></div>
+              <button type="button" class="order-camera-close-btn" onclick="startCameraScanner('${escapeHtml(order.orderId)}')">ปิด</button>
             </div>
           </div>
         `
