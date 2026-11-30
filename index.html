@@ -1970,18 +1970,19 @@
     }
 
     html, body {
+      height: 100%;
       height: 100dvh;
       max-width: 100vw;
       overflow: hidden;
-      overscroll-behavior: none;
-      -webkit-overflow-scrolling: touch;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
+      touch-action: pan-x pan-y;
     }
 
     .container {
       width: 100%;
-      max-width: 100%;
+      max-width: 980px;
+      height: 100%;
       height: 100dvh;
       min-height: 0;
       padding: calc(6px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
@@ -2002,6 +2003,7 @@
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
+      cursor: pointer;
     }
 
     input[type="text"],
@@ -2014,19 +2016,39 @@
       max-width: 100%;
     }
 
-    .product-wrapper,
+    /* เปิดการเลื่อนนิ้วบนมือถือทั้งแนวตั้งและแนวนอนได้อย่างลื่นไหลไม่ล็อกทัช */
+    .product-wrapper {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
+
+    .category-horizontal-row {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+    }
+
     .summary-panel,
     .history-body,
     .invoice-body,
-    .login-screen,
-    .category-horizontal-row {
+    .login-screen {
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     @media (max-width: 768px) {
+      .container {
+        max-width: 100%;
+      }
+
       .history-top-bar {
-        padding: calc(5px + env(safe-area-inset-top, 0px)) 8px 5px;
+        padding: 6px 8px;
         margin-bottom: 6px;
         gap: 5px;
         border-radius: 8px;
@@ -2059,19 +2081,19 @@
       }
 
       .top-bar {
-        grid-template-columns: 1fr 1.25fr;
-        gap: 5px;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 4px;
         margin-bottom: 6px;
-        padding: 4px 6px;
+        padding: 4px 8px;
       }
 
       .field-box {
-        min-height: 34px;
-        padding: 3px 6px;
+        min-height: 32px;
+        padding: 2px 4px;
       }
 
       .field-box label {
-        font-size: 11.5px;
+        font-size: 12px;
         margin-right: 4px;
       }
 
@@ -2080,14 +2102,17 @@
         font-size: 13px;
       }
 
+      /* แถวที่ 1: ช่อง Search เต็มความกว้าง | แถวที่ 2: หมวดหมู่ + Total + ปุ่มยืนยัน อยู่แถวเดียวกัน */
       .search-bar {
-        grid-template-columns: 1fr auto;
-        gap: 6px;
-        margin-bottom: 6px;
+        display: grid !important;
+        grid-template-columns: minmax(105px, 1.15fr) minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
       }
 
       .search-field-box {
-        grid-column: 1 / -1;
+        grid-column: 1 / -1 !important;
         min-height: 38px;
         padding: 2px 5px 2px 8px;
         gap: 4px;
@@ -2095,33 +2120,55 @@
 
       .category-group {
         width: 100%;
-        justify-content: space-between;
+        min-width: 0;
+        display: flex;
+        align-items: center;
       }
 
       .category-select {
+        width: 100% !important;
         flex: 1;
         min-width: 0;
-        max-width: none;
+        max-width: none !important;
         height: 34px;
+        font-size: 12.5px;
+      }
+
+      .total-field-box {
+        padding: 2px 2px;
+        min-width: 0;
+        justify-content: flex-start;
+      }
+
+      .total-field-box label {
         font-size: 12px;
+        margin-right: 3px;
+      }
+
+      .total-field-box #totalAmount {
+        font-size: 13px;
+        min-width: 0;
       }
 
       .cat-refresh-icon-btn,
       .cat-brush-icon-btn {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         flex-shrink: 0;
       }
 
       .confirm-box-green {
-        height: 34px;
-        min-height: 34px;
-        padding: 0 12px;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        border-radius: 7px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .confirm-box-green span,
       .confirm-box-green button {
-        font-size: 12px;
+        font-size: 12.5px !important;
       }
 
       .product-grid {
@@ -2129,16 +2176,19 @@
         gap: 7px;
       }
 
+      .category-sections-wrap {
+        gap: 10px;
+        padding-bottom: 12px;
+      }
+
       .category-horizontal-row {
         gap: 8px;
         padding-bottom: 6px;
-        scroll-snap-type: x proximity;
       }
 
       .category-horizontal-row .product-card {
-        flex: 0 0 clamp(136px, 40vw, 168px);
-        width: clamp(136px, 40vw, 168px);
-        scroll-snap-align: start;
+        flex: 0 0 clamp(142px, 42vw, 172px);
+        width: clamp(142px, 42vw, 172px);
       }
 
       .product-card {
@@ -2148,7 +2198,7 @@
       }
 
       .card-img-box {
-        height: clamp(104px, 28vw, 140px);
+        height: clamp(108px, 28vw, 142px);
       }
 
       .price-tag {
@@ -2169,7 +2219,7 @@
 
       .card-action-row {
         grid-template-columns: 32px 1fr 32px;
-        grid-template-rows: 32px 26px;
+        grid-template-rows: 32px 24px;
         gap: 4px;
         min-height: auto;
       }
@@ -2189,7 +2239,7 @@
       .confirmed-status-box {
         grid-column: 1 / 4;
         grid-row: 2 / 3;
-        min-height: 24px;
+        min-height: 22px;
         font-size: 10.5px;
       }
 
@@ -2225,8 +2275,8 @@
 
       .summary-action-bar .confirm-box-green {
         width: 100%;
-        min-height: 38px;
-        font-size: 13.5px;
+        min-height: 38px !important;
+        font-size: 13.5px !important;
       }
 
       .history-toolbar {
@@ -2288,23 +2338,16 @@
       }
     }
 
-    @media (max-width: 375px) {
-      .history-top-bar {
-        flex-wrap: wrap;
-        justify-content: space-between;
+    @media (max-width: 360px) {
+      .search-bar {
+        grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr) auto !important;
+        gap: 4px !important;
       }
 
-      .top-bar-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-
-      .top-bar {
-        grid-template-columns: 1fr;
-        gap: 3px;
+      .confirm-box-green {
+        padding: 0 9px !important;
       }
     }
-
   </style>
 </head>
 <body>
@@ -2406,14 +2449,14 @@
             <option value="">หมวดหมู่</option>
           </select>
         </div>
-        <div class="field-box">
+        <div class="field-box total-field-box">
           <label for="totalAmount">Total :</label>
           <input type="text" id="totalAmount" readonly value="฿0.00">
         </div>
-        <div class="field-box confirm-box-green" onclick="openSummaryScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
+        <button type="button" class="field-box confirm-box-green" onclick="openSummaryScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           <span>ยืนยัน</span>
-        </div>
+        </button>
       </div>
 
       <div id="orderValidationNote" class="inline-validation-note"></div>
