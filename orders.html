@@ -50,7 +50,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    button, input {
+    button, input, select, textarea {
       touch-action: manipulation;
     }
 
@@ -61,7 +61,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -71,9 +71,16 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
       flex: 1 1 auto;
+    }
+
+    .header-right-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .logo-pill {
@@ -97,17 +104,20 @@
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
       font-size: 13px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 36px;
+      white-space: nowrap;
     }
     .tab-btn.active { border-color: var(--ink-dark); box-shadow: 0 2px 6px rgba(16,37,56,.12); }
-    .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; flex-shrink: 0; }
+    .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; }
     .tab-btn.completed-tab.active { border-color: #fff; }
+    .tab-btn.add-prod-tab { background: var(--ink-dark); color: #fff; }
+    .tab-btn.add-prod-tab.active { border-color: #fff; box-shadow: 0 2px 6px rgba(16,37,56,.2); }
 
     .badge-count {
       background: var(--danger);
@@ -122,7 +132,7 @@
 
     .container {
       width: 100%;
-      max-width: 920px;
+      max-width: 1040px;
       margin: 14px auto;
       padding: 0 12px calc(32px + env(safe-area-inset-bottom, 0px));
     }
@@ -187,6 +197,7 @@
       font-weight: 700;
       font-size: 13.5px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .order-search-bar {
@@ -228,6 +239,191 @@
       white-space: nowrap;
       flex-shrink: 0;
       min-height: 40px;
+    }
+
+    /* Batch Add Products Styles */
+    .batch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .batch-toolbar-left, .batch-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-dark);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: #f1f5f9; }
+    .mini-btn.accent {
+      background: var(--lotus-green-soft);
+      border-color: var(--lotus-green);
+      color: var(--lotus-green-dark);
+    }
+
+    .paste-drawer {
+      background: #f8fafc;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .paste-drawer textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: monospace;
+      resize: vertical;
+      background: #fff;
+      color: var(--ink-dark);
+      outline: none;
+    }
+    .paste-drawer textarea:focus {
+      border-color: var(--lotus-green);
+    }
+
+    .batch-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .batch-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .batch-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--ink-dark);
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 6px;
+      text-align: left;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    .batch-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .batch-table tbody tr.row-filled {
+      background: #f0fdf9;
+    }
+    .batch-table tbody td {
+      padding: 4px;
+      border-bottom: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    .row-num-cell {
+      text-align: center;
+      font-weight: 800;
+      color: var(--text-muted);
+      width: 36px;
+      font-size: 12px;
+      user-select: none;
+    }
+    .cell-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 5px;
+      padding: 6px 7px;
+      font-size: 15px;
+      color: var(--ink-dark);
+      outline: none;
+      min-height: 36px;
+    }
+    .cell-input:focus {
+      background: #fff;
+      border-color: var(--lotus-green);
+      box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.15);
+    }
+    .barcode-cell-box {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .scan-mini-icon {
+      border: 1px solid var(--lotus-yellow-dark);
+      background: var(--lotus-yellow);
+      color: var(--ink-dark);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      min-height: 32px;
+    }
+    .del-row-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 7px;
+      border-radius: 5px;
+    }
+    .del-row-btn:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .save-feedback {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .save-feedback.ok {
+      background: var(--lotus-green-soft);
+      color: var(--lotus-green-dark);
+      border: 1px solid #a7dfd2;
+    }
+    .save-feedback.err {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
     }
 
     .order-card {
@@ -344,7 +540,7 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
-      min-height: 40px;
+      min-height: 42px;
       width: 100%;
     }
     .green-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -359,7 +555,7 @@
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;
-      min-height: 40px;
+      min-height: 42px;
     }
     .red-btn {
       background: var(--danger);
@@ -425,6 +621,7 @@
       overflow: hidden;
       padding: 8px;
       width: 100%;
+      margin-bottom: 10px;
     }
     .camera-head {
       display: flex;
@@ -523,24 +720,23 @@
     @media (max-width: 640px) {
       .top-header {
         padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 7px;
-        gap: 5px;
+        gap: 4px;
         flex-wrap: nowrap;
       }
       .brand-group {
-        gap: 5px;
+        gap: 4px;
+      }
+      .header-right-tabs {
+        gap: 4px;
       }
       .logo-pill {
-        padding: 2px 5px;
-      }
-      .logo-pill .o, .logo-pill .w {
-        font-size: 9.5px;
+        display: none;
       }
       .tab-btn {
-        font-size: 11.5px;
-        padding: 5px 8px;
+        font-size: 11px;
+        padding: 5px 7px;
         gap: 4px;
         border-radius: 7px;
-        white-space: nowrap;
         min-height: 34px;
       }
       #tabPending {
@@ -552,8 +748,8 @@
         text-overflow: ellipsis;
       }
       .badge-count {
-        font-size: 10.5px;
-        padding: 1px 6px;
+        font-size: 10px;
+        padding: 1px 5px;
       }
       .container {
         margin: 10px auto;
@@ -626,12 +822,9 @@
     }
 
     @media (max-width: 375px) {
-      .logo-pill {
-        display: none;
-      }
       .tab-btn {
-        font-size: 11px;
-        padding: 5px 7px;
+        font-size: 10.5px;
+        padding: 5px 6px;
       }
       .order-title-row {
         flex-wrap: wrap;
@@ -649,14 +842,19 @@
   <div class="brand-group">
     <div class="logo-pill"><span class="o">Orders</span><span class="w">Web</span></div>
     <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">
-      <span>รับออร์เดอร์สินค้า</span>
+      <span>รับออร์เดอร์</span>
       <span class="badge-count" id="pendingCountBadge">0</span>
     </button>
   </div>
-  <button type="button" class="tab-btn completed-tab" id="tabCompleted" onclick="switchTab('completed')">
-    <span>✓ สินค้าที่ถูกจัดแล้ว</span>
-    <span class="badge-count" id="completedCountBadge">0</span>
-  </button>
+  <div class="header-right-tabs">
+    <button type="button" class="tab-btn add-prod-tab" id="tabAddProduct" onclick="switchTab('addProduct')">
+      <span>+ แอดสินค้า</span>
+    </button>
+    <button type="button" class="tab-btn completed-tab" id="tabCompleted" onclick="switchTab('completed')">
+      <span>✓ จัดแล้ว</span>
+      <span class="badge-count" id="completedCountBadge">0</span>
+    </button>
+  </div>
 </header>
 
 <div class="container">
@@ -677,15 +875,38 @@
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
   const LOCAL_COMPLETED_KEY = 'orders_web_locked_completed_ids_v1';
   const LOCAL_DELETED_KEY = 'orders_web_deleted_order_ids_v1';
+  const BATCH_LIMIT = 100;
 
   let allOrders = [];
   let activeTab = 'pending';
   let expandedOrderId = null;
   let localScanState = {};
   let activeCameraOrderId = null;
+  let activeBatchCamRowIdx = null;
+  let isContinuousBatchScan = false;
+  let lastBatchScanCode = '';
+  let lastBatchScanTime = 0;
   let html5QrScanner = null;
   let audioCtx = null;
   let orderSearchQuery = '';
+
+  function createEmptyBatchRows(count = 10) {
+    return Array.from({ length: count }, () => ({
+      barcode: '',
+      code: '',
+      name: '',
+      unit: 'ชิ้น',
+      image: '',
+      price: '',
+      category: 'เครื่องปรุง'
+    }));
+  }
+
+  let batchRows = createEmptyBatchRows(10);
+  let showPasteBox = false;
+  let pasteBufferText = '';
+  let addProductFeedback = null;
+  let isSavingProduct = false;
 
   function playBeep(success = true) {
     try {
@@ -862,14 +1083,14 @@
     };
   }
 
-  function fetchOrdersJsonp() {
+  function fetchJsonpUrl(url) {
     return new Promise((resolve, reject) => {
       const cb = 'orders_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
       const script = document.createElement('script');
       const timer = setTimeout(() => {
         cleanup();
         reject(new Error('Timeout'));
-      }, 15000);
+      }, 20000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -885,7 +1106,8 @@
         cleanup();
         reject(new Error('Network Error'));
       };
-      script.src = `${APPS_SCRIPT_URL}?action=getOrders&callback=${cb}&_t=${Date.now()}`;
+      const joiner = url.indexOf('?') === -1 ? '?' : '&';
+      script.src = `${url}${joiner}callback=${cb}&_t=${Date.now()}`;
       document.body.appendChild(script);
     });
   }
@@ -900,7 +1122,7 @@
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrders&_t=${Date.now()}`);
         data = await res.json();
       } catch (_) {
-        data = await fetchOrdersJsonp();
+        data = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getOrders`);
       }
 
       const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
@@ -936,8 +1158,10 @@
       allOrders = activeRawList.filter(o => !isExpiredAfterOneDay(o));
       renderScreen();
     } catch (err) {
-      document.getElementById('mainPanel').innerHTML =
-        `<div class="empty-box" style="color:#d92d20;">โหลดข้อมูลออร์เดอร์ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+      if (activeTab !== 'addProduct') {
+        document.getElementById('mainPanel').innerHTML =
+          `<div class="empty-box" style="color:#d92d20;">โหลดข้อมูลออร์เดอร์ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+      }
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -962,6 +1186,179 @@
       html5QrScanner = null;
     }
     activeCameraOrderId = null;
+    activeBatchCamRowIdx = null;
+    isContinuousBatchScan = false;
+  }
+
+  function findNextAvailableBatchRow() {
+    let idx = batchRows.findIndex(r => !String(r.barcode || '').trim());
+    if (idx !== -1) return idx;
+    if (batchRows.length < BATCH_LIMIT) {
+      batchRows.push({
+        barcode: '',
+        code: '',
+        name: '',
+        unit: 'ชิ้น',
+        image: '',
+        price: '',
+        category: 'เครื่องปรุง'
+      });
+      return batchRows.length - 1;
+    }
+    return -1;
+  }
+
+  function handleQuickBatchBarcode(rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code) return;
+
+    const targetIdx = findNextAvailableBatchRow();
+    if (targetIdx === -1) {
+      playBeep(false);
+      addProductFeedback = { ok: false, text: `ครบโควต้าสูงสุด ${BATCH_LIMIT} ไอเทมในตารางแล้ว` };
+      renderScreen();
+      return;
+    }
+
+    batchRows[targetIdx].barcode = code;
+    if (!String(batchRows[targetIdx].code || '').trim()) {
+      batchRows[targetIdx].code = code;
+    }
+    playBeep(true);
+    addProductFeedback = {
+      ok: true,
+      text: `สแกนเพิ่มบาร์โค้ด "${code}" ลงแถวที่ #${targetIdx + 1} แล้ว (กรอกชื่อสินค้าและราคาเพื่อบันทึกได้สูงสุด ${BATCH_LIMIT} ไอเทม)`
+    };
+    renderScreen();
+    setTimeout(() => {
+      const tr = document.getElementById(`batchTr_${targetIdx}`);
+      if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+
+  async function startContinuousBatchScan() {
+    if (typeof Html5Qrcode === 'undefined') {
+      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องด้านบน');
+      return;
+    }
+
+    if (activeBatchCamRowIdx !== null && isContinuousBatchScan) {
+      await stopCameraScanner();
+      renderScreen();
+      return;
+    }
+
+    const nextIdx = findNextAvailableBatchRow();
+    if (nextIdx === -1) {
+      alert(`ครบโควต้าสูงสุด ${BATCH_LIMIT} ไอเทมในตารางแล้ว`);
+      return;
+    }
+
+    await stopCameraScanner();
+    activeBatchCamRowIdx = nextIdx;
+    isContinuousBatchScan = true;
+    renderScreen();
+
+    setTimeout(async () => {
+      const readerEl = document.getElementById('batchBarcodeReader');
+      if (!readerEl) return;
+
+      try {
+        html5QrScanner = new Html5Qrcode('batchBarcodeReader');
+        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
+          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
+          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
+          return { width: w, height: h };
+        };
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: qrboxFunction },
+          async (decodedText) => {
+            const code = String(decodedText || '').trim();
+            const now = Date.now();
+            if (!code || (code === lastBatchScanCode && now - lastBatchScanTime < 1500)) return;
+            lastBatchScanCode = code;
+            lastBatchScanTime = now;
+
+            const slot = activeBatchCamRowIdx;
+            if (slot !== null && batchRows[slot]) {
+              batchRows[slot].barcode = code;
+              if (!String(batchRows[slot].code || '').trim()) {
+                batchRows[slot].code = code;
+              }
+              playBeep(true);
+              const nextSlot = findNextAvailableBatchRow();
+              if (nextSlot === -1) {
+                addProductFeedback = { ok: true, text: `สแกนครบสูงสุด ${BATCH_LIMIT} รายการแล้ว` };
+                await stopCameraScanner();
+                renderScreen();
+                return;
+              }
+              activeBatchCamRowIdx = nextSlot;
+              addProductFeedback = {
+                ok: true,
+                text: `สแกน "${code}" ลงแถว #${slot + 1} แล้ว — พร้อมสแกนรายการถัดไป (แถว #${nextSlot + 1}/${BATCH_LIMIT})`
+              };
+              renderScreen();
+            }
+          },
+          () => {}
+        );
+      } catch (err) {
+        activeBatchCamRowIdx = null;
+        isContinuousBatchScan = false;
+        renderScreen();
+        alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
+      }
+    }, 60);
+  }
+
+  async function toggleBatchRowCamera(rowIdx) {
+    if (typeof Html5Qrcode === 'undefined') {
+      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องเลขบาร์โค้ด');
+      return;
+    }
+
+    if (activeBatchCamRowIdx === rowIdx) {
+      await stopCameraScanner();
+      renderScreen();
+      return;
+    }
+
+    await stopCameraScanner();
+    activeBatchCamRowIdx = rowIdx;
+    renderScreen();
+
+    setTimeout(async () => {
+      const readerEl = document.getElementById('batchBarcodeReader');
+      if (!readerEl) return;
+
+      try {
+        html5QrScanner = new Html5Qrcode('batchBarcodeReader');
+        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
+          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
+          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
+          return { width: w, height: h };
+        };
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: qrboxFunction },
+          async (decodedText) => {
+            if (batchRows[rowIdx]) {
+              batchRows[rowIdx].barcode = String(decodedText || '').trim();
+            }
+            playBeep(true);
+            await stopCameraScanner();
+            renderScreen();
+          },
+          () => {}
+        );
+      } catch (err) {
+        activeBatchCamRowIdx = null;
+        renderScreen();
+        alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
+      }
+    }, 60);
   }
 
   async function startCameraScanner(orderId) {
@@ -1013,7 +1410,239 @@
     expandedOrderId = null;
     document.getElementById('tabPending').classList.toggle('active', tabName === 'pending');
     document.getElementById('tabCompleted').classList.toggle('active', tabName === 'completed');
+    document.getElementById('tabAddProduct').classList.toggle('active', tabName === 'addProduct');
     renderScreen();
+  }
+
+  function updateBatchCell(idx, field, val) {
+    if (!batchRows[idx]) return;
+    batchRows[idx][field] = val;
+
+    const tr = document.getElementById(`batchTr_${idx}`);
+    if (tr) {
+      const filled = Boolean(String(batchRows[idx].code || '').trim() && String(batchRows[idx].name || '').trim());
+      tr.classList.toggle('row-filled', filled);
+    }
+
+    const validCount = getValidBatchItems().length;
+    const badgeEl = document.getElementById('validBatchCountLabel');
+    if (badgeEl) {
+      badgeEl.textContent = `พร้อมบันทึก ${validCount} / ${BATCH_LIMIT} รายการ`;
+    }
+    const submitBtn = document.getElementById('submitBatchBtn');
+    if (submitBtn && !isSavingProduct) {
+      submitBtn.textContent = `✓ บันทึกสินค้าทั้งหมด (${validCount} รายการ)`;
+    }
+  }
+
+  function handleCellMultiPaste(event, startRowIdx, startField) {
+    const clip = (event.clipboardData || window.clipboardData)?.getData('text');
+    if (!clip || (!clip.includes('\n') && !clip.includes('\t'))) return;
+
+    event.preventDefault();
+    const fieldOrder = ['barcode', 'code', 'name', 'unit', 'image', 'price', 'category'];
+    const startColIdx = Math.max(0, fieldOrder.indexOf(startField));
+    const lines = clip.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+
+    lines.forEach((line, rOffset) => {
+      const targetRow = startRowIdx + rOffset;
+      if (targetRow >= BATCH_LIMIT) return;
+      while (batchRows.length <= targetRow) {
+        batchRows.push({
+          barcode: '',
+          code: '',
+          name: '',
+          unit: 'ชิ้น',
+          image: '',
+          price: '',
+          category: 'เครื่องปรุง'
+        });
+      }
+      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+      cols.forEach((cellVal, cOffset) => {
+        const targetCol = startColIdx + cOffset;
+        if (targetCol < fieldOrder.length) {
+          batchRows[targetRow][fieldOrder[targetCol]] = cellVal.trim();
+        }
+      });
+    });
+
+    addProductFeedback = {
+      ok: true,
+      text: `วางข้อมูลจากตารางเข้าฟอร์มแล้ว ${Math.min(lines.length, BATCH_LIMIT - startRowIdx)} แถว`
+    };
+    renderScreen();
+  }
+
+  function addMoreBatchRows(count) {
+    const targetLen = Math.min(BATCH_LIMIT, batchRows.length + count);
+    while (batchRows.length < targetLen) {
+      batchRows.push({
+        barcode: '',
+        code: '',
+        name: '',
+        unit: 'ชิ้น',
+        image: '',
+        price: '',
+        category: 'เครื่องปรุง'
+      });
+    }
+    renderScreen();
+  }
+
+  function fillBatchTo100() {
+    addMoreBatchRows(BATCH_LIMIT - batchRows.length);
+  }
+
+  function removeBatchRow(idx) {
+    if (batchRows.length <= 1) {
+      batchRows = createEmptyBatchRows(1);
+    } else {
+      batchRows.splice(idx, 1);
+    }
+    renderScreen();
+  }
+
+  function clearAllBatchRows() {
+    batchRows = createEmptyBatchRows(10);
+    pasteBufferText = '';
+    addProductFeedback = null;
+    renderScreen();
+  }
+
+  function togglePasteDrawer() {
+    showPasteBox = !showPasteBox;
+    renderScreen();
+  }
+
+  function applyPastedBulkText() {
+    const raw = String(pasteBufferText || '').trim();
+    if (!raw) {
+      alert('กรุณาวางข้อมูลสินค้าก่อน');
+      return;
+    }
+
+    const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+    const parsedRows = [];
+
+    lines.forEach(line => {
+      if (parsedRows.length >= BATCH_LIMIT) return;
+      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+      const c0 = (cols[0] || '').trim();
+      const c1 = (cols[1] || '').trim();
+      const c2 = (cols[2] || '').trim();
+
+      // ข้ามแถวหัวตารางถ้าผู้ใช้ก๊อปปี้หัวตารางติดมาด้วย
+      if (c0 === 'เลขบาร์โค้ด' || c1 === 'รหัสสินค้า' || c2 === 'ชื่อสินค้า') return;
+
+      parsedRows.push({
+        barcode: c0,
+        code: c1,
+        name: c2,
+        unit: (cols[3] || '').trim() || 'ชิ้น',
+        image: (cols[4] || '').trim(),
+        price: (cols[5] || '').trim(),
+        category: (cols[6] || '').trim() || 'เครื่องปรุง'
+      });
+    });
+
+    if (parsedRows.length === 0) {
+      alert('ไม่พบแถวข้อมูลสินค้าที่นำเข้าได้');
+      return;
+    }
+
+    batchRows = parsedRows;
+    showPasteBox = false;
+    pasteBufferText = '';
+    addProductFeedback = {
+      ok: true,
+      text: `นำเข้าข้อมูลเข้าตารางสำเร็จ ${parsedRows.length} รายการ (สูงสุด ${BATCH_LIMIT} รายการ/ครั้ง) ตรวจสอบแล้วกดบันทึกได้เลย`
+    };
+    renderScreen();
+  }
+
+  function getValidBatchItems() {
+    return batchRows
+      .map(r => ({
+        barcode: String(r.barcode || '').trim() || '-',
+        code: String(r.code || '').trim(),
+        name: String(r.name || '').trim(),
+        unit: String(r.unit || '').trim() || 'ชิ้น',
+        image: String(r.image || '').trim(),
+        price: String(r.price || '').trim() || '0',
+        category: String(r.category || '').trim() || 'ทั่วไป'
+      }))
+      .filter(r => r.code && r.name)
+      .slice(0, BATCH_LIMIT);
+  }
+
+  async function submitBatchProducts() {
+    if (isSavingProduct) return;
+
+    const validItems = getValidBatchItems();
+    if (validItems.length === 0) {
+      addProductFeedback = {
+        ok: false,
+        text: 'กรุณากรอกอย่างน้อย 1 รายการ (ต้องระบุ รหัสสินค้า และ ชื่อสินค้า)'
+      };
+      renderScreen();
+      return;
+    }
+
+    await stopCameraScanner();
+    isSavingProduct = true;
+    addProductFeedback = null;
+    renderScreen();
+
+    try {
+      // แบ่งส่งรอบละ 25 รายการ เพื่อไม่ให้ URL ยาวเกินขีดจำกัดและทำงานเสถียร 100% บนมือถือทุกรุ่น
+      const CHUNK_SIZE = 25;
+      let totalAdded = 0;
+      let totalUpdated = 0;
+
+      for (let start = 0; start < validItems.length; start += CHUNK_SIZE) {
+        const chunk = validItems.slice(start, start + CHUNK_SIZE);
+        const btn = document.getElementById('submitBatchBtn');
+        if (btn) {
+          btn.textContent = `กำลังบันทึก... (${Math.min(start + chunk.length, validItems.length)}/${validItems.length})`;
+        }
+
+        const params = new URLSearchParams();
+        params.set('action', 'addProductsBatch');
+        params.set('items', JSON.stringify(chunk));
+
+        let resData = null;
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?${params.toString()}`);
+          resData = await res.json();
+        } catch (_) {
+          resData = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?${params.toString()}`);
+        }
+
+        if (resData && resData.ok === false) {
+          throw new Error(resData.error || 'เกิดข้อผิดพลาดระหว่างบันทึก');
+        }
+
+        totalAdded += Number(resData?.addedCount ?? chunk.length);
+        totalUpdated += Number(resData?.updatedCount ?? 0);
+      }
+
+      playBeep(true);
+      batchRows = createEmptyBatchRows(10);
+      addProductFeedback = {
+        ok: true,
+        text: `บันทึกสินค้าเข้าระบบเรียบร้อย ${validItems.length} รายการ (เพิ่มใหม่ ${totalAdded} รายการ, อัปเดตรหัสเดิม ${totalUpdated} รายการ)`
+      };
+    } catch (err) {
+      playBeep(false);
+      addProductFeedback = {
+        ok: false,
+        text: 'บันทึกสินค้าไม่สำเร็จ: ' + (err?.message || err)
+      };
+    } finally {
+      isSavingProduct = false;
+      renderScreen();
+    }
   }
 
   async function toggleOrderDetail(orderId) {
@@ -1162,6 +1791,215 @@
     renderScreen();
   }
 
+  function renderAddProductPanel(panel) {
+    const validCount = getValidBatchItems().length;
+
+    panel.innerHTML = `
+      <div class="summary-strip">
+        <span>+ แอดสินค้าเข้าระบบ (เพิ่มได้สูงสุด ${BATCH_LIMIT} ไอเทม/ครั้ง)</span>
+        <span id="validBatchCountLabel">พร้อมบันทึก ${validCount} / ${BATCH_LIMIT} รายการ</span>
+      </div>
+
+      ${addProductFeedback ? `
+        <div class="save-feedback ${addProductFeedback.ok ? 'ok' : 'err'}">
+          ${escapeHtml(addProductFeedback.text)}
+        </div>
+      ` : ''}
+
+      <div class="batch-toolbar">
+        <div class="batch-toolbar-left">
+          <button type="button" class="yellow-btn" style="min-height:36px; padding:6px 12px; font-size:12.5px;" onclick="startContinuousBatchScan()">
+            ${activeBatchCamRowIdx !== null ? '⏹ หยุดสแกน' : '📷 สแกนบาร์โค้ดรัว (1-100)'}
+          </button>
+          <button type="button" class="mini-btn" onclick="addMoreBatchRows(10)" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>+ เพิ่ม 10 แถว</button>
+          <button type="button" class="mini-btn" onclick="fillBatchTo100()" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>เปิดครบ 100 แถว</button>
+          <button type="button" class="mini-btn accent" onclick="togglePasteDrawer()">📋 วางจาก Excel / Sheet</button>
+        </div>
+        <div class="batch-toolbar-right">
+          <span style="font-size:12px; color:var(--text-muted); font-weight:700;">แถวในตาราง: ${batchRows.length}/${BATCH_LIMIT}</span>
+          <button type="button" class="mini-btn" onclick="clearAllBatchRows()">ล้างตาราง</button>
+        </div>
+      </div>
+
+      <div class="scan-input-bar" style="margin-bottom:10px;">
+        <input
+          type="text"
+          id="batchQuickScanInput"
+          placeholder="ยิงปืนบาร์โค้ด หรือพิมพ์เลขบาร์โค้ดแล้วกด Enter เพื่อเพิ่มลงแถวถัดไป (สูงสุด 100)..."
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleQuickBatchBarcode(this.value); this.value=''; }"
+        >
+        <button type="button" class="dark-btn" onclick="const el=document.getElementById('batchQuickScanInput'); handleQuickBatchBarcode(el.value); el.value=''; el.focus();">+ เพิ่มลงแถว</button>
+        <button type="button" class="yellow-btn" style="min-height:40px;" onclick="startContinuousBatchScan()">📷 สแกนกล้อง</button>
+      </div>
+
+      ${showPasteBox ? `
+        <div class="paste-drawer">
+          <div style="font-size:12.5px; font-weight:700; color:var(--ink-dark);">
+            ก๊อปปี้แถวจาก Google Sheets / Excel (เรียงคอลัมน์: เลขบาร์โค้ด | รหัสสินค้า | ชื่อสินค้า | หน่วยขาย | รูปสินค้า | ราคาขาย | หมวดหมู่) แล้ววางด้านล่าง (สูงสุด 100 แถว)
+          </div>
+          <textarea
+            placeholder="8850545777552	000049301	S_ทิพรสน้ำปลา 700ซีซี.	ชิ้น	https://...	30	เครื่องปรุง"
+            oninput="pasteBufferText = this.value"
+          >${escapeHtml(pasteBufferText)}</textarea>
+          <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <button type="button" class="mini-btn" onclick="togglePasteDrawer()">ปิด</button>
+            <button type="button" class="dark-btn" onclick="applyPastedBulkText()">นำเข้าลงตาราง</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${activeBatchCamRowIdx !== null ? `
+        <div class="camera-box">
+          <div class="camera-head">
+            <span>${isContinuousBatchScan ? `โหมดสแกนต่อเนื่อง (ลงแถว #${activeBatchCamRowIdx + 1} / ${BATCH_LIMIT})` : `สแกนบาร์โค้ดสำหรับแถวที่ #${activeBatchCamRowIdx + 1}`}</span>
+            <button type="button" class="red-btn" onclick="stopCameraScanner().then(() => renderScreen())">ปิดกล้อง</button>
+          </div>
+          <div id="batchBarcodeReader" style="width:100%;"></div>
+        </div>
+      ` : ''}
+
+      <div class="batch-table-wrap">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th style="text-align:center; width:36px;">#</th>
+              <th style="min-width:155px;">เลขบาร์โค้ด</th>
+              <th style="min-width:115px;">รหัสสินค้า *</th>
+              <th style="min-width:210px;">ชื่อสินค้า *</th>
+              <th style="min-width:75px;">หน่วยขาย</th>
+              <th style="min-width:95px;">ราคาขาย</th>
+              <th style="min-width:125px;">หมวดหมู่</th>
+              <th style="min-width:160px;">รูปสินค้า (URL)</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${batchRows.map((row, idx) => {
+              const isFilled = Boolean(String(row.code || '').trim() && String(row.name || '').trim());
+              return `
+                <tr id="batchTr_${idx}" class="${isFilled ? 'row-filled' : ''}">
+                  <td class="row-num-cell">${idx + 1}</td>
+                  <td>
+                    <div class="barcode-cell-box">
+                      <input
+                        type="text"
+                        class="cell-input"
+                        inputmode="numeric"
+                        placeholder="บาร์โค้ด"
+                        value="${escapeHtml(row.barcode)}"
+                        oninput="updateBatchCell(${idx}, 'barcode', this.value)"
+                        onpaste="handleCellMultiPaste(event, ${idx}, 'barcode')"
+                      >
+                      <button type="button" class="scan-mini-icon" title="สแกนกล้อง" onclick="toggleBatchRowCamera(${idx})">📷</button>
+                    </div>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      placeholder="รหัสสินค้า"
+                      value="${escapeHtml(row.code)}"
+                      oninput="updateBatchCell(${idx}, 'code', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'code')"
+                    >
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      placeholder="ชื่อสินค้า"
+                      value="${escapeHtml(row.name)}"
+                      oninput="updateBatchCell(${idx}, 'name', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'name')"
+                    >
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      list="unitSuggestions"
+                      placeholder="ชิ้น"
+                      value="${escapeHtml(row.unit)}"
+                      oninput="updateBatchCell(${idx}, 'unit', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'unit')"
+                    >
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      inputmode="decimal"
+                      class="cell-input"
+                      placeholder="0.00"
+                      value="${escapeHtml(row.price)}"
+                      oninput="updateBatchCell(${idx}, 'price', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'price')"
+                    >
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      list="categorySuggestions"
+                      placeholder="หมวดหมู่"
+                      value="${escapeHtml(row.category)}"
+                      oninput="updateBatchCell(${idx}, 'category', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'category')"
+                    >
+                  </td>
+                  <td>
+                    <input
+                      type="url"
+                      class="cell-input"
+                      placeholder="https://..."
+                      value="${escapeHtml(row.image)}"
+                      oninput="updateBatchCell(${idx}, 'image', this.value)"
+                      onpaste="handleCellMultiPaste(event, ${idx}, 'image')"
+                    >
+                  </td>
+                  <td style="text-align:center;">
+                    <button type="button" class="del-row-btn" title="ลบแถว" onclick="removeBatchRow(${idx})">×</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <datalist id="unitSuggestions">
+        <option value="ชิ้น">
+        <option value="แพ็ค">
+        <option value="ขวด">
+        <option value="ถุง">
+        <option value="กล่อง">
+        <option value="ลัง">
+        <option value="กก.">
+      </datalist>
+
+      <datalist id="categorySuggestions">
+        <option value="เครื่องปรุง">
+        <option value="น้ำมันพืช">
+        <option value="น้ำตาล">
+        <option value="น้ำอัดลม">
+        <option value="น้ำหวาน">
+        <option value="น้ำดื่ม">
+        <option value="ขนม">
+        <option value="บะหมี่กึ่งสำเร็จรูป">
+        <option value="อาหารสด หมู">
+        <option value="อาหารสด ไก่">
+        <option value="เบเกอรี่">
+        <option value="เหล้า">
+        <option value="ของใช้">
+      </datalist>
+
+      <button type="button" class="green-btn" id="submitBatchBtn" onclick="submitBatchProducts()" ${isSavingProduct ? 'disabled' : ''}>
+        ${isSavingProduct ? 'กำลังบันทึกสินค้าเข้าระบบ...' : `✓ บันทึกสินค้าทั้งหมด (${validCount} รายการ)`}
+      </button>
+    `;
+  }
+
   function renderScreen(options = {}) {
     const { keepSearchFocus = false } = options;
     const searchElBefore = document.getElementById('orderSearchInput');
@@ -1174,6 +2012,13 @@
 
     document.getElementById('pendingCountBadge').textContent = String(pendingOrders.length);
     document.getElementById('completedCountBadge').textContent = String(completedOrders.length);
+
+    const panel = document.getElementById('mainPanel');
+
+    if (activeTab === 'addProduct') {
+      renderAddProductPanel(panel);
+      return;
+    }
 
     const baseList = activeTab === 'pending' ? pendingOrders : completedOrders;
     const kw = orderSearchQuery.trim().toLowerCase();
@@ -1194,8 +2039,6 @@
           return haystack.includes(kw);
         })
       : baseList;
-
-    const panel = document.getElementById('mainPanel');
 
     const totalUnits = list.reduce((sum, o) => {
       const items = parseItems(o.itemsJson);
