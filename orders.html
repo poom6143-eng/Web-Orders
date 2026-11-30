@@ -1,1 +1,1059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Orders Web | จัดออร์เดอร์สินค้า</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root {
+      --lotus-green: #269984;
+      --lotus-green-dark: #1f7d6c;
+      --lotus-green-soft: #e6f4f1;
+      --lotus-yellow: #f4c534;
+      --lotus-yellow-dark: #e3b424;
+      --ink-dark: #102538;
+      --bg-page: #f4f6f9;
+      --border-soft: #dce3ec;
+      --text-muted: #5c6b7a;
+      --danger: #d92d20;
+    }
 
+    * { box-sizing: border-box; font-family: 'Sarabun', 'Prompt', sans-serif; }
+    body { margin: 0; background: var(--bg-page); color: var(--ink-dark); }
+
+    .top-header {
+      background: var(--lotus-yellow);
+      border-bottom: 2px solid var(--lotus-yellow-dark);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 8px; }
+    .logo-pill {
+      background: #fff;
+      border: 1.5px solid var(--lotus-yellow-dark);
+      border-radius: 6px;
+      padding: 2px 7px;
+      line-height: 0.92;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 800;
+      text-align: center;
+    }
+    .logo-pill .o { color: var(--lotus-yellow); font-size: 11px; text-shadow: 0 1px 1px rgba(16,37,56,.35); display: block; }
+    .logo-pill .w { color: var(--lotus-green); font-size: 11px; display: block; }
+
+    .tab-btn {
+      border: 1.5px solid transparent;
+      background: #fff;
+      color: var(--ink-dark);
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active { border-color: var(--ink-dark); box-shadow: 0 2px 6px rgba(16,37,56,.12); }
+    .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; }
+    .tab-btn.completed-tab.active { border-color: #fff; }
+
+    .badge-count {
+      background: var(--danger);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .completed-tab .badge-count { background: var(--ink-dark); }
+
+    .container { max-width: 920px; margin: 14px auto; padding: 0 12px 32px; }
+
+    .user-bar {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(16,37,56,.04);
+    }
+    .user-status { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; }
+    .refresh-btn {
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      color: var(--ink-dark);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(16,37,56,.05);
+    }
+
+    .summary-strip {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+
+    .order-card {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .order-card.done-card {
+      background: #f3fbf8;
+      border-color: #a7dfd2;
+    }
+
+    .order-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .done-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .open-bill-red-btn {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .open-bill-red-btn:hover:not(:disabled) {
+      background: #b42318;
+    }
+    .open-bill-red-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .open-bill-red-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .order-main-title { font-family: 'Prompt', sans-serif; font-weight: 700; font-size: 15px; color: var(--ink-dark); }
+    .done-card .order-main-title { color: var(--lotus-green-dark); }
+
+    .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+    .dark-btn {
+      background: var(--ink-dark);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .green-btn {
+      background: var(--lotus-green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .green-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .yellow-btn {
+      background: var(--lotus-yellow);
+      color: var(--ink-dark);
+      border: 1px solid var(--lotus-yellow-dark);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .red-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .detail-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .meta-box {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-dark);
+    }
+
+    .scan-input-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .scan-input-bar input {
+      flex: 1;
+      min-width: 170px;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    .camera-box {
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 10px;
+      background: #000;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .camera-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .product-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .product-pick-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .product-pick-card.scanned {
+      background: var(--lotus-green-soft);
+      border-color: var(--lotus-green);
+    }
+
+    .pick-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pick-card-name {
+      font-family: 'Prompt', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      word-break: break-word;
+    }
+
+    .product-pick-card.scanned .pick-card-name {
+      color: var(--lotus-green-dark);
+    }
+
+    .pick-card-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .pick-card-qty {
+      font-size: 13px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .status-pill-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .top-header {
+        padding: 7px 8px;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .brand-group {
+        gap: 6px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .logo-pill {
+        padding: 2px 6px;
+        flex-shrink: 0;
+      }
+      .logo-pill .o, .logo-pill .w {
+        font-size: 10px;
+      }
+      .tab-btn {
+        font-size: 11.5px;
+        padding: 5px 8px;
+        gap: 4px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+      #tabPending {
+        min-width: 0;
+        overflow: hidden;
+      }
+      #tabPending > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tab-btn.completed-tab {
+        flex-shrink: 0;
+      }
+      .badge-count {
+        font-size: 10.5px;
+        padding: 1px 6px;
+        flex-shrink: 0;
+      }
+      .container {
+        margin: 10px auto;
+        padding: 0 8px 28px;
+      }
+      .user-bar {
+        padding: 9px 10px;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .user-status {
+        font-size: 13px;
+        min-width: 0;
+      }
+      .refresh-btn {
+        font-size: 11.5px;
+        padding: 5px 9px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .panel-card {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .summary-strip {
+        font-size: 12px;
+        padding: 8px 10px;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .order-card {
+        padding: 10px;
+        border-radius: 9px;
+      }
+      .order-main-title {
+        font-size: 14px;
+        word-break: break-word;
+      }
+      .order-meta {
+        font-size: 12px;
+        word-break: break-word;
+      }
+      .done-right-group {
+        gap: 5px;
+      }
+      .status-pill-done, .open-bill-red-btn {
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+      .dark-btn, .green-btn, .yellow-btn, .red-btn {
+        font-size: 12px;
+        padding: 7px 11px;
+      }
+      .scan-input-bar input {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+      }
+      .product-pick-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .product-pick-card .status-pill-done,
+      .product-pick-card .dark-btn {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="brand-group">
+    <div class="logo-pill"><span class="o">Orders</span><span class="w">Web</span></div>
+    <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">
+      <span>รับออร์เดอร์สินค้า</span>
+      <span class="badge-count" id="pendingCountBadge">0</span>
+    </button>
+  </div>
+  <button type="button" class="tab-btn completed-tab" id="tabCompleted" onclick="switchTab('completed')">
+    <span>✓ สินค้าที่ถูกจัดแล้ว</span>
+    <span class="badge-count" id="completedCountBadge">0</span>
+  </button>
+</header>
+
+<div class="container">
+  <div class="user-bar">
+    <div class="user-status">
+      <span class="dot-green"></span>
+      <span>ระบบจัดเตรียมสินค้า (Picking)</span>
+    </div>
+    <button type="button" class="refresh-btn" id="refreshOrdersBtn" onclick="loadOrders()">↻ รีเฟรชออร์เดอร์</button>
+  </div>
+
+  <div class="panel-card" id="mainPanel">
+    <div class="empty-box">กำลังโหลดรายการออร์เดอร์จาก Google Sheet...</div>
+  </div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
+  const LOCAL_COMPLETED_KEY = 'orders_web_locked_completed_ids_v1';
+  const LOCAL_DELETED_KEY = 'orders_web_deleted_order_ids_v1';
+
+  let allOrders = [];
+  let activeTab = 'pending';
+  let expandedOrderId = null;
+  let localScanState = {};
+  let activeCameraOrderId = null;
+  let html5QrScanner = null;
+  let audioCtx = null;
+
+  function playBeep(success = true) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(success ? 1180 : 320, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (success ? 0.16 : 0.28));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (success ? 0.18 : 0.3));
+    } catch (_) {}
+  }
+
+  function getLockedCompletedIds() {
+    try {
+      const raw = localStorage.getItem(LOCAL_COMPLETED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addLockedCompletedId(orderId) {
+    const set = getLockedCompletedIds();
+    set.add(String(orderId));
+    try {
+      localStorage.setItem(LOCAL_COMPLETED_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  function getDeletedOrderIds() {
+    try {
+      const raw = localStorage.getItem(LOCAL_DELETED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addDeletedOrderId(orderId) {
+    const set = getDeletedOrderIds();
+    set.add(String(orderId));
+    try {
+      localStorage.setItem(LOCAL_DELETED_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  function isOrderCompleted(order) {
+    const lockedSet = getLockedCompletedIds();
+    if (lockedSet.has(String(order.orderId))) return true;
+    const st = String(order.status || '').trim();
+    return st === 'จัดสินค้าเรียบร้อย' || st === 'จัดแล้ว' || st === 'completed';
+  }
+
+  function isExpiredAfterOneDay(order) {
+    if (!isOrderCompleted(order)) return false;
+    const match = String(order.delivery || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return false;
+
+    const pickupDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    pickupDate.setHours(0, 0, 0, 0);
+
+    const expireCutoff = new Date(pickupDate);
+    expireCutoff.setDate(expireCutoff.getDate() + 1);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return today.getTime() > expireCutoff.getTime();
+  }
+
+  function parseItems(itemsJson) {
+    try {
+      const parsed = typeof itemsJson === 'string' ? JSON.parse(itemsJson) : itemsJson;
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fetchOrdersJsonp() {
+    return new Promise((resolve, reject) => {
+      const cb = 'orders_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Timeout'));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[cb];
+      }
+
+      window[cb] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('Network Error'));
+      };
+      script.src = `${APPS_SCRIPT_URL}?action=getOrders&callback=${cb}&_t=${Date.now()}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function loadOrders() {
+    const btn = document.getElementById('refreshOrdersBtn');
+    if (btn) btn.disabled = true;
+
+    try {
+      let data;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrders&_t=${Date.now()}`);
+        data = await res.json();
+      } catch (_) {
+        data = await fetchOrdersJsonp();
+      }
+
+      const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
+      const deletedSet = getDeletedOrderIds();
+
+      const dedupMap = new Map();
+      rawList.forEach(o => {
+        const oid = String(o?.orderId || '').trim();
+        if (!oid || deletedSet.has(oid)) return;
+        const existing = dedupMap.get(oid);
+        if (!existing) {
+          dedupMap.set(oid, o);
+        } else {
+          const score = (item) =>
+            (item?.customer ? 2 : 0) +
+            (item?.orderDate ? 1 : 0) +
+            (item?.orderTime ? 1 : 0) +
+            (item?.itemsJson ? 2 : 0) +
+            (isOrderCompleted(item) ? 1 : 0);
+          if (score(o) >= score(existing)) {
+            dedupMap.set(oid, o);
+          }
+        }
+      });
+      const activeRawList = Array.from(dedupMap.values());
+
+      activeRawList.forEach(o => {
+        if (isOrderCompleted(o)) {
+          addLockedCompletedId(o.orderId);
+        }
+      });
+
+      allOrders = activeRawList.filter(o => !isExpiredAfterOneDay(o));
+      renderScreen();
+    } catch (err) {
+      document.getElementById('mainPanel').innerHTML =
+        `<div class="empty-box" style="color:#d92d20;">โหลดข้อมูลออร์เดอร์ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function stopCameraScanner() {
+    if (html5QrScanner) {
+      try {
+        await html5QrScanner.stop();
+        html5QrScanner.clear();
+      } catch (_) {}
+      html5QrScanner = null;
+    }
+    activeCameraOrderId = null;
+  }
+
+  async function startCameraScanner(orderId) {
+    if (typeof Html5Qrcode === 'undefined') {
+      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องค้นหา');
+      return;
+    }
+
+    if (activeCameraOrderId === orderId) {
+      await stopCameraScanner();
+      renderScreen();
+      return;
+    }
+
+    await stopCameraScanner();
+    activeCameraOrderId = orderId;
+    renderScreen();
+
+    setTimeout(async () => {
+      const readerEl = document.getElementById(`qrReader_${orderId}`);
+      if (!readerEl) return;
+
+      try {
+        html5QrScanner = new Html5Qrcode(`qrReader_${orderId}`);
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 140 } },
+          (decodedText) => {
+            processScanCode(orderId, decodedText);
+          },
+          () => {}
+        );
+      } catch (err) {
+        activeCameraOrderId = null;
+        renderScreen();
+        alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
+      }
+    }, 60);
+  }
+
+  async function switchTab(tabName) {
+    await stopCameraScanner();
+    activeTab = tabName;
+    expandedOrderId = null;
+    document.getElementById('tabPending').classList.toggle('active', tabName === 'pending');
+    document.getElementById('tabCompleted').classList.toggle('active', tabName === 'completed');
+    renderScreen();
+  }
+
+  async function toggleOrderDetail(orderId) {
+    if (activeCameraOrderId && activeCameraOrderId !== orderId) {
+      await stopCameraScanner();
+    }
+    if (expandedOrderId === orderId) {
+      await stopCameraScanner();
+      expandedOrderId = null;
+    } else {
+      expandedOrderId = orderId;
+    }
+    renderScreen();
+    if (expandedOrderId && activeTab === 'pending') {
+      setTimeout(() => document.getElementById(`scanInput_${orderId}`)?.focus(), 40);
+    }
+  }
+
+  function markItemScanned(orderId, origIdx) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+
+    if (!localScanState[orderId]) localScanState[orderId] = {};
+    if (localScanState[orderId][origIdx]) return;
+
+    localScanState[orderId][origIdx] = true;
+    playBeep(true);
+    renderScreen();
+  }
+
+  function processScanCode(orderId, rawCode) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+
+    const code = String(rawCode || '').trim().toLowerCase();
+    if (!code) return;
+
+    const items = parseItems(order.itemsJson);
+    if (!localScanState[orderId]) localScanState[orderId] = {};
+
+    const matchIdx = items.findIndex((it, i) =>
+      !localScanState[orderId][i] &&
+      (String(it.barcode || '').trim().toLowerCase() === code ||
+       String(it.code || '').trim().toLowerCase() === code)
+    );
+
+    if (matchIdx >= 0) {
+      localScanState[orderId][matchIdx] = true;
+      playBeep(true);
+      renderScreen();
+      setTimeout(() => {
+        const inp = document.getElementById(`scanInput_${orderId}`);
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+      }, 30);
+    } else {
+      playBeep(false);
+    }
+  }
+
+  function handleBarcodeScan(orderId) {
+    const input = document.getElementById(`scanInput_${orderId}`);
+    if (!input) return;
+    const val = input.value;
+    input.value = '';
+    processScanCode(orderId, val);
+    input.focus();
+  }
+
+  async function deleteCompletedOrder(orderId, btnEl) {
+    const targetId = String(orderId || '').trim();
+    if (!targetId) return;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'กำลังลบ...';
+    }
+
+    addDeletedOrderId(targetId);
+    allOrders = allOrders.filter(o => String(o.orderId) !== targetId);
+    try {
+      const lockedSet = getLockedCompletedIds();
+      lockedSet.delete(targetId);
+      localStorage.setItem(LOCAL_COMPLETED_KEY, JSON.stringify(Array.from(lockedSet)));
+    } catch (_) {}
+    if (expandedOrderId === targetId) expandedOrderId = null;
+    renderScreen();
+
+    try {
+      const formBody = new URLSearchParams();
+      formBody.append('action', 'deleteOrder');
+      formBody.append('orderId', targetId);
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: formBody
+      });
+    } catch (_) {}
+  }
+
+  async function completeOrderPreparation(orderId) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+
+    const items = parseItems(order.itemsJson);
+    const scannedMap = localScanState[orderId] || {};
+    const allScanned = items.length > 0 && items.every((_, idx) => Boolean(scannedMap[idx]));
+
+    if (!allScanned) {
+      alert('กรุณาสแกนสินค้าให้ครบทุกรายการก่อนยืนยันจัดเสร็จ');
+      return;
+    }
+
+    await stopCameraScanner();
+
+    const btn = document.getElementById(`completeBtn_${orderId}`);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+    }
+
+    const lockedItems = items.map(it => ({ ...it, scanned: true }));
+
+    addLockedCompletedId(orderId);
+    order.status = 'จัดสินค้าเรียบร้อย';
+    order.itemsJson = JSON.stringify(lockedItems);
+    delete localScanState[orderId];
+    expandedOrderId = null;
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updateOrderStatus',
+          orderId,
+          status: 'จัดสินค้าเรียบร้อย',
+          items: lockedItems
+        })
+      });
+    } catch (_) {}
+
+    playBeep(true);
+    renderScreen();
+  }
+
+  function renderScreen() {
+    const pendingOrders = allOrders.filter(o => !isOrderCompleted(o));
+    const completedOrders = allOrders.filter(o => isOrderCompleted(o));
+
+    document.getElementById('pendingCountBadge').textContent = String(pendingOrders.length);
+    document.getElementById('completedCountBadge').textContent = String(completedOrders.length);
+
+    const list = activeTab === 'pending' ? pendingOrders : completedOrders;
+    const panel = document.getElementById('mainPanel');
+
+    const totalUnits = list.reduce((sum, o) => {
+      const items = parseItems(o.itemsJson);
+      return sum + items.reduce((s, it) => s + Number(it.qty || 0), 0);
+    }, 0);
+
+    const headerStrip = activeTab === 'pending'
+      ? `<div class="summary-strip"><span>ออร์เดอร์ที่รอจัดเตรียม: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`
+      : `<div class="summary-strip"><span>✓ ออร์เดอร์ที่จัดแล้วทั้งหมด: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`;
+
+    if (list.length === 0) {
+      panel.innerHTML = headerStrip + `<div class="empty-box">${activeTab === 'pending' ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว'}</div>`;
+      return;
+    }
+
+    const cardsHtml = list.map(order => {
+      const completed = isOrderCompleted(order);
+      const items = parseItems(order.itemsJson);
+      const isExpanded = expandedOrderId === order.orderId;
+      const scannedMap = localScanState[order.orderId] || {};
+
+      const headline = `ออร์เดอร์ ${escapeHtml(order.orderId)}`;
+      const customerDisplay = escapeHtml(order.customer || '-');
+      const orderStampText = `${escapeHtml(order.orderDate || '-')} | ${escapeHtml(order.orderTime || '-')}`;
+
+      let detailHtml = '';
+      if (isExpanded) {
+        if (completed) {
+          detailHtml = `
+            <div class="detail-box">
+              <div class="meta-box">
+                <div><strong>วัน-เวลาสั่ง:</strong> ${escapeHtml(order.orderDate || '-')} ${escapeHtml(order.orderTime || '')}</div>
+                <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
+                <div><strong>หมายเหตุ:</strong> ${escapeHtml(order.note || '-')}</div>
+              </div>
+              <div class="product-cards-stack">
+                ${items.map(it => `
+                  <div class="product-pick-card scanned">
+                    <div class="pick-card-info">
+                      <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
+                      <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
+                      <div class="pick-card-qty">จำนวน ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div>
+                    </div>
+                    <span class="status-pill-done">✓ สแกนแล้ว</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          const sortedWithIndex = items
+            .map((it, origIdx) => ({
+              it,
+              origIdx,
+              isScanned: Boolean(scannedMap[origIdx])
+            }))
+            .sort((a, b) => Number(a.isScanned) - Number(b.isScanned));
+
+          const allScanned = items.length > 0 && sortedWithIndex.every(x => x.isScanned);
+          const isCamOpen = activeCameraOrderId === order.orderId;
+
+          detailHtml = `
+            <div class="detail-box">
+              <div class="meta-box">
+                <div><strong>วัน-เวลาสั่ง:</strong> ${escapeHtml(order.orderDate || '-')} ${escapeHtml(order.orderTime || '')}</div>
+                <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
+                <div><strong>หมายเหตุ:</strong> ${escapeHtml(order.note || '-')}</div>
+              </div>
+
+              <button type="button" class="green-btn" id="completeBtn_${order.orderId}" ${allScanned ? '' : 'disabled'} onclick="completeOrderPreparation('${order.orderId}')">
+                ✓ ยืนยันจัดเตรียมสินค้าเสร็จสิ้น
+              </button>
+
+              <div class="scan-input-bar">
+                <input type="text" id="scanInput_${order.orderId}" placeholder="สแกนบาร์โค้ด หรือพิมพ์รหัสสินค้า..." onkeydown="if(event.key==='Enter') handleBarcodeScan('${order.orderId}')">
+                <button type="button" class="dark-btn" onclick="handleBarcodeScan('${order.orderId}')">ตกลง</button>
+                <button type="button" class="yellow-btn" onclick="startCameraScanner('${order.orderId}')">
+                  ${isCamOpen ? 'ปิดกล้อง' : '📷 สแกนกล้อง'}
+                </button>
+              </div>
+
+              ${isCamOpen ? `
+                <div class="camera-box">
+                  <div class="camera-head">
+                    <span>ส่องบาร์โค้ดสินค้าให้อยู่ในกรอบ</span>
+                    <button type="button" class="red-btn" onclick="startCameraScanner('${order.orderId}')">ปิด</button>
+                  </div>
+                  <div id="qrReader_${order.orderId}" style="width:100%;"></div>
+                </div>
+              ` : ''}
+
+              <div class="product-cards-stack">
+                ${sortedWithIndex.map(({ it, origIdx, isScanned }) => `
+                  <div class="product-pick-card ${isScanned ? 'scanned' : ''}">
+                    <div class="pick-card-info">
+                      <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
+                      <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
+                      <div class="pick-card-qty">จำนวน ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div>
+                    </div>
+                    ${isScanned
+                      ? `<span class="status-pill-done">✓ สแกนแล้ว</span>`
+                      : `<button type="button" class="dark-btn" onclick="markItemScanned('${order.orderId}', ${origIdx})">เช็กสินค้า</button>`
+                    }
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="order-card ${completed ? 'done-card' : ''}">
+          <div class="order-title-row">
+            <div class="order-main-title">${completed ? '✓ ' : ''}${headline}</div>
+            ${completed ? `
+              <div class="done-right-group">
+                <span class="status-pill-done">จัดสินค้าเรียบร้อย</span>
+                <button type="button" class="open-bill-red-btn" onclick="deleteCompletedOrder('${escapeHtml(order.orderId)}', this)">เปิดบิล</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="order-meta">
+            <div>${customerDisplay}</div>
+            <div>วันที่ ${orderStampText}</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${order.orderId}')">
+              ${isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูออร์เดอร์' : 'เตรียมสินค้า / สแกน')}
+            </button>
+          </div>
+          ${detailHtml}
+        </div>
+      `;
+    }).join('');
+
+    panel.innerHTML = headerStrip + cardsHtml;
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadOrders();
+    setInterval(loadOrders, 20000);
+  });
+</script>
+</body>
+</html>
