@@ -454,21 +454,44 @@
       font-weight: 800;
       font-size: 15px;
       color: var(--ink-dark);
+      background: var(--lotus-yellow);
+      border: 1px solid var(--lotus-yellow-dark);
+      border-radius: 6px;
+      padding: 3px 9px;
+      display: inline-block;
       min-width: 0;
       overflow-wrap: anywhere;
       word-break: break-word;
-      padding-top: 3px;
     }
-    .done-card .order-main-title { color: var(--lotus-green-dark); }
+    .done-card .order-main-title {
+      color: var(--ink-dark);
+      background: var(--lotus-yellow);
+      border-color: var(--lotus-yellow-dark);
+    }
 
     .card-top-right-actions {
       display: inline-flex;
+      flex-direction: row;
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
+      flex-wrap: wrap;
       flex-shrink: 0;
       margin-left: auto;
-      flex-wrap: wrap;
+    }
+    .card-top-right-actions .top-action-btn {
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      min-height: 36px;
+      border-radius: 7px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .done-right-group {
@@ -644,12 +667,12 @@
     .product-pick-card {
       border: 1.5px solid #cbd5e1;
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -662,16 +685,17 @@
     .pick-card-info {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
       flex: 1;
     }
 
     .pick-card-name {
       font-family: 'Prompt', sans-serif;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink-dark);
+      line-height: 1.35;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -681,17 +705,19 @@
     }
 
     .pick-card-sub {
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 600;
       color: #475569;
+      line-height: 1.3;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
 
     .pick-card-qty {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #000000;
+      line-height: 1.3;
     }
 
     .status-pill-done {
@@ -717,54 +743,44 @@
       font-weight: 700;
     }
 
-    @media (max-width: 640px) {
+
+    @media (max-width: 680px) {
       .top-header {
-        padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 7px;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
         gap: 4px;
         flex-wrap: nowrap;
       }
-      .brand-group {
-        gap: 4px;
-      }
-      .header-right-tabs {
+      .brand-group, .header-right-tabs {
         gap: 4px;
       }
       .logo-pill {
         display: none;
       }
       .tab-btn {
-        font-size: 11px;
-        padding: 5px 7px;
+        font-size: 11.5px;
+        padding: 6px 8px;
         gap: 4px;
         border-radius: 7px;
-        min-height: 34px;
-      }
-      #tabPending {
-        min-width: 0;
-        overflow: hidden;
-      }
-      #tabPending > span:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
+        min-height: 36px;
       }
       .badge-count {
         font-size: 10px;
         padding: 1px 5px;
       }
       .container {
-        margin: 10px auto;
-        padding: 0 8px calc(28px + env(safe-area-inset-bottom, 0px));
+        margin: 8px auto;
+        padding: 0 8px calc(32px + env(safe-area-inset-bottom, 0px));
       }
       .user-bar {
         padding: 8px 10px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       .user-status {
         font-size: 12.5px;
       }
       .refresh-btn {
         font-size: 11.5px;
-        padding: 5px 9px;
+        padding: 5px 8px;
         min-height: 34px;
       }
       .panel-card {
@@ -774,7 +790,105 @@
       .summary-strip {
         font-size: 12px;
         padding: 8px 10px;
+        margin-bottom: 8px;
+      }
+      .batch-toolbar {
+        padding: 8px;
+        gap: 6px;
+      }
+      .batch-toolbar-left, .batch-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .batch-toolbar-left .yellow-btn,
+      .batch-toolbar-left .mini-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 11.5px;
+        padding: 6px 8px;
+      }
+      .scan-input-bar input {
+        flex: 1 1 100%;
+        font-size: 16px;
+      }
+      .scan-input-bar .dark-btn,
+      .scan-input-bar .yellow-btn {
+        flex: 1 1 48%;
+        min-height: 40px;
+        font-size: 12.5px;
+      }
+
+      /* Mobile Card-based Batch Form (No awkward horizontal scroll on phones) */
+      .batch-table-wrap {
+        border: none;
+        max-height: none;
+        overflow: visible;
+      }
+      .batch-table, .batch-table tbody, .batch-table tr, .batch-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      .batch-table thead {
+        display: none;
+      }
+      .batch-table tbody tr {
+        border: 1.5px solid var(--border-soft);
+        border-radius: 10px;
+        padding: 10px;
         margin-bottom: 10px;
+        background: #ffffff;
+        position: relative;
+        box-shadow: 0 2px 5px rgba(16,37,56,.04);
+      }
+      .batch-table tbody tr.row-filled {
+        background: #f0fdf9;
+        border-color: var(--lotus-green);
+      }
+      .batch-table tbody td {
+        border: none;
+        padding: 4px 0;
+      }
+      .batch-table tbody td.row-num-cell {
+        text-align: left;
+        width: auto;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--lotus-green-dark);
+        padding-bottom: 6px;
+        margin-bottom: 4px;
+        border-bottom: 1px dashed var(--border-soft);
+      }
+      .batch-table tbody td.row-num-cell::before {
+        content: 'รายการที่ #';
+      }
+      .batch-table tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+      .batch-table tbody td:last-child {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: auto;
+        padding: 0;
+      }
+      .cell-input {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 8px 10px;
+        font-size: 16px;
+        min-height: 40px;
+      }
+      .scan-mini-icon {
+        min-height: 40px;
+        padding: 6px 10px;
+        font-size: 14px;
       }
       .order-card {
         padding: 10px;
@@ -782,6 +896,11 @@
       }
       .order-title-row {
         gap: 6px;
+        flex-wrap: wrap;
+      }
+      .card-top-right-actions {
+        width: 100%;
+        justify-content: flex-start;
       }
       .order-main-title {
         font-size: 13.5px;
@@ -792,23 +911,15 @@
       .dark-btn {
         font-size: 11.5px;
         padding: 5px 9px;
-        min-height: 32px;
+        min-height: 34px;
       }
       .status-pill-done, .open-bill-red-btn {
         font-size: 11px;
         padding: 4px 8px;
-        min-height: 30px;
+        min-height: 32px;
       }
       .detail-box {
         padding: 9px;
-      }
-      .scan-input-bar input {
-        flex: 1 1 100%;
-      }
-      .scan-input-bar .dark-btn,
-      .scan-input-bar .yellow-btn {
-        flex: 1 1 auto;
-        min-height: 40px;
       }
       .product-pick-card {
         flex-direction: column;
@@ -831,43 +942,532 @@
       }
       .card-top-right-actions {
         width: 100%;
-        justify-content: flex-end;
+        align-items: stretch;
       }
     }
+
+    /* Mobile-first ergonomics & thumb-friendly touch targets */
+    @media (max-width: 768px) {
+      body {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .top-header {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+        gap: 6px;
+        box-shadow: 0 2px 8px rgba(16, 37, 56, 0.08);
+      }
+
+      .tab-btn {
+        min-height: 40px;
+        padding: 7px 10px;
+        font-size: 12px;
+        border-radius: 9px;
+      }
+
+      .user-bar {
+        padding: 10px 12px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+
+      .user-status {
+        font-size: 13.5px;
+      }
+
+      .refresh-btn {
+        min-height: 40px;
+        padding: 7px 12px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+
+      .panel-card {
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      .summary-strip {
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+
+      .order-search-bar {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .order-search-input {
+        min-height: 44px;
+        padding: 10px 13px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+
+      .order-search-clear-btn {
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        border-radius: 10px;
+      }
+
+      .order-card {
+        padding: 13px 12px;
+        margin-bottom: 12px;
+        border-radius: 13px;
+        gap: 8px;
+        box-shadow: 0 2px 8px rgba(16, 37, 56, 0.05);
+      }
+
+      .order-title-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .order-main-title {
+        font-size: 15px;
+        padding: 5px 11px;
+        border-radius: 8px;
+        align-self: flex-start;
+      }
+
+      .card-top-right-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: stretch;
+        gap: 8px;
+      }
+
+      .card-top-right-actions .top-action-btn {
+        flex: 1 1 auto;
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 13px;
+        border-radius: 9px;
+      }
+
+      .done-right-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .done-right-group .status-pill-done {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 40px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+
+      .done-right-group .open-bill-red-btn {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+
+      .order-meta-lines {
+        gap: 5px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 9px 11px;
+      }
+
+      .detail-box {
+        padding: 11px;
+        border-radius: 11px;
+        gap: 10px;
+      }
+
+      .product-pick-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 11px 12px;
+        border-radius: 11px;
+        gap: 9px;
+      }
+
+      .pick-card-name {
+        font-size: 13.5px;
+        line-height: 1.4;
+      }
+
+      .pick-card-sub {
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .pick-card-qty {
+        font-size: 13px;
+        margin-top: 2px;
+      }
+
+      .product-pick-card .dark-btn {
+        width: 100%;
+        min-height: 42px;
+        font-size: 13px;
+        border-radius: 9px;
+      }
+
+      .product-pick-card .status-pill-done {
+        align-self: flex-start;
+        min-height: 36px;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+
+      .green-btn, .yellow-btn {
+        min-height: 44px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      /* Batch add products mobile card layout */
+      .batch-toolbar {
+        padding: 10px;
+        border-radius: 11px;
+        gap: 8px;
+      }
+
+      .batch-toolbar-left, .batch-toolbar-right {
+        width: 100%;
+        gap: 7px;
+      }
+
+      .batch-toolbar-left .yellow-btn,
+      .batch-toolbar-left .mini-btn,
+      .batch-toolbar-right .mini-btn {
+        flex: 1 1 calc(50% - 4px);
+        justify-content: center;
+        min-height: 40px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+
+      .scan-input-bar {
+        gap: 7px;
+      }
+
+      .scan-input-bar input {
+        flex: 1 1 100%;
+        min-height: 44px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+
+      .scan-input-bar .dark-btn,
+      .scan-input-bar .yellow-btn {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 42px;
+        font-size: 13px;
+        border-radius: 9px;
+      }
+
+      .batch-table-wrap {
+        border: none;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .batch-table, .batch-table tbody, .batch-table tr, .batch-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .batch-table thead {
+        display: none;
+      }
+
+      .batch-table tbody tr {
+        border: 1.5px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        background: #ffffff;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(16, 37, 56, 0.05);
+      }
+
+      .batch-table tbody tr.row-filled {
+        background: #f0fdf9;
+        border-color: var(--lotus-green);
+      }
+
+      .batch-table tbody td {
+        border: none;
+        padding: 5px 0;
+      }
+
+      .batch-table tbody td.row-num-cell {
+        text-align: left;
+        width: auto;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--lotus-green-dark);
+        padding-bottom: 7px;
+        margin-bottom: 5px;
+        padding-right: 36px;
+        border-bottom: 1px dashed var(--border-soft);
+      }
+
+      .batch-table tbody td.row-num-cell::before {
+        content: 'รายการที่ #';
+      }
+
+      .batch-table tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      .batch-table tbody td:last-child {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: auto;
+        padding: 0;
+      }
+
+      .del-row-btn {
+        min-width: 34px;
+        min-height: 34px;
+        font-size: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cell-input {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 16px;
+        min-height: 42px;
+      }
+
+      .scan-mini-icon {
+        min-height: 42px;
+        min-width: 42px;
+        padding: 6px 10px;
+        font-size: 15px;
+        border-radius: 8px;
+      }
+    }
+
+
+    .pick-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+    .pick-checkbox {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      margin-top: 2px;
+      accent-color: var(--lotus-green);
+      cursor: pointer;
+    }
+    .pick-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding-top: 4px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .actual-qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .actual-qty-input {
+      width: 68px;
+      min-height: 34px;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      background: #fff;
+      text-align: center;
+      outline: none;
+    }
+    .qty-adj-btn {
+      width: 30px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cut-item-btn {
+      background: #fff1f2;
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 34px;
+      white-space: nowrap;
+    }
+    .cut-item-btn:hover {
+      background: #ffe4e6;
+    }
+    .product-pick-card.cut-item {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      opacity: 0.85;
+    }
+    .product-pick-card.cut-item .pick-card-name {
+      text-decoration: line-through;
+      color: #991b1b;
+    }
+    .cut-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--danger);
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+    @media (max-width: 768px) {
+      .pick-checkbox {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+      }
+      .actual-qty-input {
+        width: 74px;
+        min-height: 38px;
+        font-size: 16px;
+      }
+      .qty-adj-btn {
+        width: 34px;
+        height: 38px;
+        font-size: 16px;
+      }
+      .cut-item-btn {
+        min-height: 38px;
+        font-size: 12.5px;
+        padding: 6px 12px;
+      }
+    }
+
+
+    .product-pick-card .pick-card-qty.qty-short-or-cut,
+    .product-pick-card.scanned .pick-card-qty.qty-short-or-cut,
+    .product-pick-card.qty-short-card .pick-card-qty.qty-short-or-cut {
+      color: #d92d20 !important;
+      font-weight: 800 !important;
+    }
+    .product-pick-card.qty-short-card {
+      border-color: #f87171 !important;
+      background: #fff5f5 !important;
+    }
+
   </style>
 </head>
 <body>
 
-<header class="top-header">
-  <div class="brand-group">
-    <div class="logo-pill"><span class="o">Orders</span><span class="w">Web</span></div>
-    <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">
-      <span>รับออร์เดอร์</span>
-      <span class="badge-count" id="pendingCountBadge">0</span>
-    </button>
-  </div>
-  <div class="header-right-tabs">
-    <button type="button" class="tab-btn add-prod-tab" id="tabAddProduct" onclick="switchTab('addProduct')">
-      <span>+ แอดสินค้า</span>
-    </button>
-    <button type="button" class="tab-btn completed-tab" id="tabCompleted" onclick="switchTab('completed')">
-      <span>✓ จัดแล้ว</span>
-      <span class="badge-count" id="completedCountBadge">0</span>
-    </button>
-  </div>
-</header>
-
-<div class="container">
-  <div class="user-bar">
-    <div class="user-status">
-      <span class="dot-green"></span>
-      <span>ระบบจัดเตรียมสินค้า (Picking)</span>
+<!-- หน้าหลัก: รับออร์เดอร์ / จัดแล้ว -->
+<div id="pickingPageView">
+  <header class="top-header">
+    <div class="brand-group">
+      <div class="logo-pill"><span class="o">Orders</span><span class="w">Web</span></div>
+      <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">
+        <span>รับออร์เดอร์</span>
+        <span class="badge-count" id="pendingCountBadge">0</span>
+      </button>
     </div>
-    <button type="button" class="refresh-btn" id="refreshOrdersBtn" onclick="loadOrders()">↻ รีเฟรชออร์เดอร์</button>
-  </div>
+    <div class="header-right-tabs">
+      <button type="button" class="tab-btn add-prod-tab" id="tabAddProduct" onclick="openAddProductPage()">
+        <span>+ แอดสินค้า</span>
+      </button>
+      <button type="button" class="tab-btn completed-tab" id="tabCompleted" onclick="switchTab('completed')">
+        <span>✓ จัดแล้ว</span>
+        <span class="badge-count" id="completedCountBadge">0</span>
+      </button>
+    </div>
+  </header>
 
-  <div class="panel-card" id="mainPanel">
-    <div class="empty-box">กำลังโหลดรายการออร์เดอร์จาก Google Sheet...</div>
+  <div class="container">
+    <div class="user-bar">
+      <div class="user-status">
+        <span class="dot-green"></span>
+        <span>ระบบจัดเตรียมสินค้า (Picking)</span>
+      </div>
+      <button type="button" class="refresh-btn" id="refreshOrdersBtn" onclick="loadOrders()">↻ รีเฟรชออร์เดอร์</button>
+    </div>
+
+    <div class="panel-card" id="mainPanel">
+      <div class="empty-box">กำลังโหลดรายการออร์เดอร์จาก Google Sheet...</div>
+    </div>
+  </div>
+</div>
+
+<!-- หน้าแยก: แอดสินค้าเข้าระบบ (เด้งเปิดเป็นหน้าเต็มแยกต่างหากเหมือนเพจสั่งสินค้า) -->
+<div id="addProductPageView" style="display:none;">
+  <header class="top-header" style="background:var(--ink-dark); border-bottom-color:#0b1926;">
+    <div class="brand-group">
+      <button type="button" class="tab-btn" style="background:#fff; color:var(--ink-dark);" onclick="closeAddProductPage()">
+        <span>← กลับหน้ารับออร์เดอร์</span>
+      </button>
+      <span style="color:#fff; font-family:'Prompt',sans-serif; font-weight:800; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        + แอดสินค้าเข้าระบบ
+      </span>
+    </div>
+    <div class="header-right-tabs">
+      <span id="headerBatchBadge" style="background:var(--lotus-yellow); color:var(--ink-dark); font-family:'Prompt',sans-serif; font-weight:800; font-size:12px; padding:4px 9px; border-radius:999px; white-space:nowrap;">
+        0/100
+      </span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel-card" id="addProductPanel"></div>
   </div>
 </div>
 
@@ -881,6 +1481,8 @@
   let activeTab = 'pending';
   let expandedOrderId = null;
   let localScanState = {};
+  let localActualQty = {};
+  let localCutState = {};
   let activeCameraOrderId = null;
   let activeBatchCamRowIdx = null;
   let isContinuousBatchScan = false;
@@ -902,7 +1504,7 @@
     }));
   }
 
-  let batchRows = createEmptyBatchRows(10);
+  let batchRows = createEmptyBatchRows(1);
   let showPasteBox = false;
   let pasteBufferText = '';
   let addProductFeedback = null;
@@ -1221,9 +1823,6 @@
     }
 
     batchRows[targetIdx].barcode = code;
-    if (!String(batchRows[targetIdx].code || '').trim()) {
-      batchRows[targetIdx].code = code;
-    }
     playBeep(true);
     addProductFeedback = {
       ok: true,
@@ -1233,7 +1832,9 @@
     setTimeout(() => {
       const tr = document.getElementById(`batchTr_${targetIdx}`);
       if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 50);
+      const codeInp = document.getElementById(`batchCodeInput_${targetIdx}`);
+      if (codeInp) codeInp.focus();
+    }, 60);
   }
 
   async function startContinuousBatchScan() {
@@ -1283,9 +1884,6 @@
             const slot = activeBatchCamRowIdx;
             if (slot !== null && batchRows[slot]) {
               batchRows[slot].barcode = code;
-              if (!String(batchRows[slot].code || '').trim()) {
-                batchRows[slot].code = code;
-              }
               playBeep(true);
               const nextSlot = findNextAvailableBatchRow();
               if (nextSlot === -1) {
@@ -1350,6 +1948,10 @@
             playBeep(true);
             await stopCameraScanner();
             renderScreen();
+            setTimeout(() => {
+              const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
+              if (codeInp) codeInp.focus();
+            }, 60);
           },
           () => {}
         );
@@ -1404,15 +2006,66 @@
     }, 60);
   }
 
+  async function openAddProductPage(pushHistory = true) {
+    await stopCameraScanner();
+    activeTab = 'addProduct';
+    expandedOrderId = null;
+    document.getElementById('pickingPageView').style.display = 'none';
+    document.getElementById('addProductPageView').style.display = 'block';
+    document.title = 'Orders Web | แอดสินค้าเข้าระบบ';
+    if (pushHistory && window.history && window.history.pushState) {
+      try {
+        window.history.pushState({ page: 'addProduct' }, '', '#addProduct');
+      } catch (_) {}
+    }
+    renderScreen();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setTimeout(() => {
+      const quickInp = document.getElementById('batchQuickScanInput');
+      if (quickInp) quickInp.focus();
+    }, 60);
+  }
+
+  async function closeAddProductPage(pushHistory = true) {
+    await stopCameraScanner();
+    activeTab = 'pending';
+    expandedOrderId = null;
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('pickingPageView').style.display = 'block';
+    document.title = 'Orders Web | จัดออร์เดอร์สินค้า';
+    document.getElementById('tabPending').classList.add('active');
+    document.getElementById('tabCompleted').classList.remove('active');
+    if (pushHistory && window.history && window.history.pushState) {
+      try {
+        window.history.pushState({ page: 'picking' }, '', window.location.pathname + window.location.search);
+      } catch (_) {}
+    }
+    renderScreen();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   async function switchTab(tabName) {
+    if (tabName === 'addProduct') {
+      return openAddProductPage();
+    }
     await stopCameraScanner();
     activeTab = tabName;
     expandedOrderId = null;
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('pickingPageView').style.display = 'block';
     document.getElementById('tabPending').classList.toggle('active', tabName === 'pending');
     document.getElementById('tabCompleted').classList.toggle('active', tabName === 'completed');
-    document.getElementById('tabAddProduct').classList.toggle('active', tabName === 'addProduct');
     renderScreen();
   }
+
+  window.addEventListener('popstate', () => {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash === 'addproduct' || hash === 'add') {
+      openAddProductPage(false);
+    } else if (activeTab === 'addProduct') {
+      closeAddProductPage(false);
+    }
+  });
 
   function updateBatchCell(idx, field, val) {
     if (!batchRows[idx]) return;
@@ -1428,6 +2081,10 @@
     const badgeEl = document.getElementById('validBatchCountLabel');
     if (badgeEl) {
       badgeEl.textContent = `พร้อมบันทึก ${validCount} / ${BATCH_LIMIT} รายการ`;
+    }
+    const headerBadgeEl = document.getElementById('headerBatchBadge');
+    if (headerBadgeEl) {
+      headerBadgeEl.textContent = `${validCount}/${BATCH_LIMIT}`;
     }
     const submitBtn = document.getElementById('submitBatchBtn');
     if (submitBtn && !isSavingProduct) {
@@ -1504,7 +2161,7 @@
   }
 
   function clearAllBatchRows() {
-    batchRows = createEmptyBatchRows(10);
+    batchRows = createEmptyBatchRows(1);
     pasteBufferText = '';
     addProductFeedback = null;
     renderScreen();
@@ -1628,7 +2285,7 @@
       }
 
       playBeep(true);
-      batchRows = createEmptyBatchRows(10);
+      batchRows = createEmptyBatchRows(1);
       addProductFeedback = {
         ok: true,
         text: `บันทึกสินค้าเข้าระบบเรียบร้อย ${validItems.length} รายการ (เพิ่มใหม่ ${totalAdded} รายการ, อัปเดตรหัสเดิม ${totalUpdated} รายการ)`
@@ -1656,20 +2313,106 @@
       expandedOrderId = orderId;
     }
     renderScreen();
-    if (expandedOrderId && activeTab === 'pending') {
-      setTimeout(() => document.getElementById(`scanInput_${orderId}`)?.focus(), 40);
-    }
+  }
+
+  function ensureOrderPickMaps(orderId, items) {
+    if (!localScanState[orderId]) localScanState[orderId] = {};
+    if (!localActualQty[orderId]) localActualQty[orderId] = {};
+    if (!localCutState[orderId]) localCutState[orderId] = {};
+    items.forEach((it, idx) => {
+      if (localActualQty[orderId][idx] === undefined) {
+        const initQty = it.pickedQty !== undefined ? Number(it.pickedQty) : Number(it.qty || 0);
+        localActualQty[orderId][idx] = Number.isFinite(initQty) && initQty >= 0 ? initQty : 0;
+      }
+      if (localCutState[orderId][idx] === undefined) {
+        localCutState[orderId][idx] = Boolean(it.cut);
+      }
+    });
   }
 
   function markItemScanned(orderId, origIdx) {
     const order = allOrders.find(o => o.orderId === orderId);
     if (!order || isOrderCompleted(order)) return;
-
-    if (!localScanState[orderId]) localScanState[orderId] = {};
-    if (localScanState[orderId][origIdx]) return;
+    const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
+    if (localCutState[orderId][origIdx]) return;
 
     localScanState[orderId][origIdx] = true;
     playBeep(true);
+    renderScreen();
+  }
+
+  function toggleItemTick(orderId, origIdx, checked) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+    const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
+    if (localCutState[orderId][origIdx]) return;
+
+    localScanState[orderId][origIdx] = Boolean(checked);
+    playBeep(Boolean(checked));
+    renderScreen();
+  }
+
+  function setActualPickedQty(orderId, origIdx, rawVal) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+    const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
+
+    const orderedQty = Math.max(0, Number(items[origIdx]?.qty || 0));
+    const parsed = Number(rawVal);
+    let cleanQty = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    if (cleanQty > orderedQty) {
+      cleanQty = orderedQty;
+      playBeep(false);
+      alert(`ห้ามหยิบเกินจำนวนที่สั่ง (สั่งสูงสุด ${orderedQty} ${items[origIdx]?.unit || 'ชิ้น'})`);
+    }
+    localActualQty[orderId][origIdx] = cleanQty;
+    if (cleanQty > 0 && !localCutState[orderId][origIdx]) {
+      localScanState[orderId][origIdx] = true;
+    }
+    renderScreen({ keepSearchFocus: false });
+  }
+
+  function stepActualPickedQty(orderId, origIdx, delta) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+    const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
+
+    const orderedQty = Math.max(0, Number(items[origIdx]?.qty || 0));
+    const cur = Number(localActualQty[orderId][origIdx] ?? orderedQty);
+    const rawNext = cur + Number(delta || 0);
+    if (rawNext > orderedQty) {
+      playBeep(false);
+      alert(`ห้ามหยิบเกินจำนวนที่สั่ง (สั่งสูงสุด ${orderedQty} ${items[origIdx]?.unit || 'ชิ้น'})`);
+      return;
+    }
+    const next = Math.min(orderedQty, Math.max(0, rawNext));
+    localActualQty[orderId][origIdx] = next;
+    if (next > 0 && !localCutState[orderId][origIdx]) {
+      localScanState[orderId][origIdx] = true;
+    }
+    playBeep(true);
+    renderScreen();
+  }
+
+  function toggleCutOrderItem(orderId, origIdx) {
+    const order = allOrders.find(o => o.orderId === orderId);
+    if (!order || isOrderCompleted(order)) return;
+    const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
+
+    const willCut = !localCutState[orderId][origIdx];
+    localCutState[orderId][origIdx] = willCut;
+    if (willCut) {
+      localActualQty[orderId][origIdx] = 0;
+      localScanState[orderId][origIdx] = false;
+    } else {
+      localActualQty[orderId][origIdx] = Number(items[origIdx]?.qty || 0);
+    }
+    playBeep(!willCut);
     renderScreen();
   }
 
@@ -1749,11 +2492,16 @@
     if (!order || isOrderCompleted(order)) return;
 
     const items = parseItems(order.itemsJson);
+    ensureOrderPickMaps(orderId, items);
     const scannedMap = localScanState[orderId] || {};
-    const allScanned = items.length > 0 && items.every((_, idx) => Boolean(scannedMap[idx]));
+    const cutMap = localCutState[orderId] || {};
+    const qtyMap = localActualQty[orderId] || {};
 
-    if (!allScanned) {
-      alert('กรุณาสแกนสินค้าให้ครบทุกรายการก่อนยืนยันจัดเสร็จ');
+    const activeIndices = items.map((_, idx) => idx).filter(idx => !cutMap[idx]);
+    const allActiveDone = activeIndices.length > 0 && activeIndices.every(idx => Boolean(scannedMap[idx]));
+
+    if (!allActiveDone) {
+      alert('กรุณาติกเลือก / สแกนสินค้าที่ไม่ได้ถูกตัดให้ครบทุกรายการก่อนยืนยันจัดเสร็จ');
       return;
     }
 
@@ -1765,12 +2513,26 @@
       btn.textContent = 'กำลังบันทึก...';
     }
 
-    const lockedItems = items.map(it => ({ ...it, scanned: true }));
+    const lockedItems = items.map((it, idx) => {
+      const orderedQty = Math.max(0, Number(it.qty || 0));
+      const isCut = Boolean(cutMap[idx]);
+      const rawPicked = Number(qtyMap[idx] ?? orderedQty);
+      const pickedQty = isCut ? 0 : Math.min(orderedQty, Math.max(0, Number.isFinite(rawPicked) ? rawPicked : 0));
+      return {
+        ...it,
+        qty: orderedQty,
+        pickedQty,
+        cut: isCut,
+        scanned: !isCut
+      };
+    });
 
     addLockedCompletedId(orderId);
     order.status = 'จัดสินค้าเรียบร้อย';
     order.itemsJson = JSON.stringify(lockedItems);
     delete localScanState[orderId];
+    delete localActualQty[orderId];
+    delete localCutState[orderId];
     expandedOrderId = null;
 
     try {
@@ -1793,6 +2555,10 @@
 
   function renderAddProductPanel(panel) {
     const validCount = getValidBatchItems().length;
+    const headerBadgeEl = document.getElementById('headerBatchBadge');
+    if (headerBadgeEl) {
+      headerBadgeEl.textContent = `${validCount}/${BATCH_LIMIT}`;
+    }
 
     panel.innerHTML = `
       <div class="summary-strip">
@@ -1811,7 +2577,7 @@
           <button type="button" class="yellow-btn" style="min-height:36px; padding:6px 12px; font-size:12.5px;" onclick="startContinuousBatchScan()">
             ${activeBatchCamRowIdx !== null ? '⏹ หยุดสแกน' : '📷 สแกนบาร์โค้ดรัว (1-100)'}
           </button>
-          <button type="button" class="mini-btn" onclick="addMoreBatchRows(10)" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>+ เพิ่ม 10 แถว</button>
+          <button type="button" class="mini-btn" onclick="addMoreBatchRows(1)" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>+ เพิ่มแถว</button>
           <button type="button" class="mini-btn" onclick="fillBatchTo100()" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>เปิดครบ 100 แถว</button>
           <button type="button" class="mini-btn accent" onclick="togglePasteDrawer()">📋 วางจาก Excel / Sheet</button>
         </div>
@@ -1879,7 +2645,7 @@
               return `
                 <tr id="batchTr_${idx}" class="${isFilled ? 'row-filled' : ''}">
                   <td class="row-num-cell">${idx + 1}</td>
-                  <td>
+                  <td data-label="เลขบาร์โค้ด (สแกน)">
                     <div class="barcode-cell-box">
                       <input
                         type="text"
@@ -1893,17 +2659,18 @@
                       <button type="button" class="scan-mini-icon" title="สแกนกล้อง" onclick="toggleBatchRowCamera(${idx})">📷</button>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="รหัสสินค้า *">
                     <input
                       type="text"
+                      id="batchCodeInput_${idx}"
                       class="cell-input"
-                      placeholder="รหัสสินค้า"
+                      placeholder="พิมพ์รหัสสินค้า"
                       value="${escapeHtml(row.code)}"
                       oninput="updateBatchCell(${idx}, 'code', this.value)"
                       onpaste="handleCellMultiPaste(event, ${idx}, 'code')"
                     >
                   </td>
-                  <td>
+                  <td data-label="ชื่อสินค้า *">
                     <input
                       type="text"
                       class="cell-input"
@@ -1913,7 +2680,7 @@
                       onpaste="handleCellMultiPaste(event, ${idx}, 'name')"
                     >
                   </td>
-                  <td>
+                  <td data-label="หน่วยขาย">
                     <input
                       type="text"
                       class="cell-input"
@@ -1924,7 +2691,7 @@
                       onpaste="handleCellMultiPaste(event, ${idx}, 'unit')"
                     >
                   </td>
-                  <td>
+                  <td data-label="ราคาขาย">
                     <input
                       type="number"
                       step="0.01"
@@ -1937,7 +2704,7 @@
                       onpaste="handleCellMultiPaste(event, ${idx}, 'price')"
                     >
                   </td>
-                  <td>
+                  <td data-label="หมวดหมู่">
                     <input
                       type="text"
                       class="cell-input"
@@ -1948,7 +2715,7 @@
                       onpaste="handleCellMultiPaste(event, ${idx}, 'category')"
                     >
                   </td>
-                  <td>
+                  <td data-label="รูปสินค้า (URL)">
                     <input
                       type="url"
                       class="cell-input"
@@ -2013,12 +2780,13 @@
     document.getElementById('pendingCountBadge').textContent = String(pendingOrders.length);
     document.getElementById('completedCountBadge').textContent = String(completedOrders.length);
 
-    const panel = document.getElementById('mainPanel');
-
     if (activeTab === 'addProduct') {
-      renderAddProductPanel(panel);
+      const addPanel = document.getElementById('addProductPanel');
+      if (addPanel) renderAddProductPanel(addPanel);
       return;
     }
+
+    const panel = document.getElementById('mainPanel');
 
     const baseList = activeTab === 'pending' ? pendingOrders : completedOrders;
     const kw = orderSearchQuery.trim().toLowerCase();
@@ -2098,6 +2866,28 @@
       const deliveryDateShort = formatShortDate(order.delivery);
       const { pickupTime, remark } = extractPickupTimeAndRemark(order);
 
+      ensureOrderPickMaps(order.orderId, items);
+      const qtyMap = localActualQty[order.orderId] || {};
+      const cutMap = localCutState[order.orderId] || {};
+
+      const sortedWithIndex = items
+        .map((it, origIdx) => {
+          const isCut = Boolean(cutMap[origIdx]);
+          const isScanned = !isCut && Boolean(scannedMap[origIdx]);
+          const actualQty = isCut ? 0 : Number(qtyMap[origIdx] ?? Number(it.qty || 0));
+          return {
+            it,
+            origIdx,
+            isCut,
+            isScanned,
+            actualQty
+          };
+        })
+        .sort((a, b) => Number(a.isCut) - Number(b.isCut) || Number(a.isScanned) - Number(b.isScanned));
+      const activeItemsList = sortedWithIndex.filter(x => !x.isCut);
+      const allScanned = activeItemsList.length > 0 && activeItemsList.every(x => x.isScanned);
+      const isCamOpen = activeCameraOrderId === order.orderId;
+
       const actionBtnLabel = isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูออร์เดอร์' : 'เตรียมสินค้า');
       const topRightButtonsHtml = completed
         ? `
@@ -2106,12 +2896,20 @@
               <span class="status-pill-done">จัดสินค้าเรียบร้อย</span>
               <button type="button" class="open-bill-red-btn" onclick="deleteCompletedOrder('${escapeHtml(order.orderId)}', this)">เปิดบิล</button>
             </div>
-            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
+            <button type="button" class="dark-btn top-action-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
           </div>
         `
         : `
           <div class="card-top-right-actions">
-            <button type="button" class="dark-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
+            <button type="button" class="dark-btn top-action-btn" onclick="toggleOrderDetail('${escapeHtml(order.orderId)}')">${actionBtnLabel}</button>
+            ${isExpanded ? `
+              <button type="button" class="green-btn top-action-btn" id="completeBtn_${escapeHtml(order.orderId)}" ${allScanned ? '' : 'disabled'} onclick="completeOrderPreparation('${escapeHtml(order.orderId)}')">
+                ยืนยันออร์เดอร์
+              </button>
+              <button type="button" class="yellow-btn top-action-btn" onclick="startCameraScanner('${escapeHtml(order.orderId)}')">
+                ${isCamOpen ? 'ปิดกล้อง' : '📷 สแกนกล้อง'}
+              </button>
+            ` : ''}
           </div>
         `;
 
@@ -2120,83 +2918,99 @@
         if (completed) {
           detailHtml = `
             <div class="detail-box">
-              <div class="meta-box">
-                <div><strong>วันที่สั่ง:</strong> ${escapeHtml(orderDateShort)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(orderTimeText)}</div>
-                <div><strong>วันที่ส่ง:</strong> ${escapeHtml(deliveryDateShort)} | <strong>เวลารับ:</strong> ${escapeHtml(pickupTime)}</div>
-                <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
-                <div><strong>หมายเหตุ :</strong> ${escapeHtml(remark)}</div>
-              </div>
+
               <div class="product-cards-stack">
-                ${items.map(it => `
-                  <div class="product-pick-card scanned">
-                    <div class="pick-card-info">
-                      <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
-                      <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
-                      <div class="pick-card-qty">จำนวน ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div>
+                ${items.map(it => {
+                  const isCutDone = Boolean(it.cut);
+                  const orderedQty = Number(it.qty || 0);
+                  const shownQty = isCutDone ? 0 : (it.pickedQty !== undefined ? Number(it.pickedQty) : orderedQty);
+                  const isShortOrCut = isCutDone || shownQty < orderedQty;
+                  const cardClass = isCutDone
+                    ? 'cut-item'
+                    : (isShortOrCut ? 'scanned qty-short-card' : 'scanned');
+                  return `
+                    <div class="product-pick-card ${cardClass}">
+                      <div class="pick-card-info">
+                        <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
+                        <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
+                        <div class="pick-card-qty ${isShortOrCut ? 'qty-short-or-cut' : ''}">สั่ง ${orderedQty} ${escapeHtml(it.unit || 'ชิ้น')} · เก็บจริง ${shownQty} ${escapeHtml(it.unit || 'ชิ้น')}</div>
+                      </div>
+                      ${isCutDone ? `<span class="cut-badge">✂ ตัดรายการแล้ว</span>` : `<span class="status-pill-done">✓ สแกนแล้ว</span>`}
                     </div>
-                    <span class="status-pill-done">✓ สแกนแล้ว</span>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
         } else {
-          const sortedWithIndex = items
-            .map((it, origIdx) => ({
-              it,
-              origIdx,
-              isScanned: Boolean(scannedMap[origIdx])
-            }))
-            .sort((a, b) => Number(a.isScanned) - Number(b.isScanned));
-
-          const allScanned = items.length > 0 && sortedWithIndex.every(x => x.isScanned);
-          const isCamOpen = activeCameraOrderId === order.orderId;
-
           detailHtml = `
             <div class="detail-box">
-              <div class="meta-box">
-                <div><strong>วันที่สั่ง:</strong> ${escapeHtml(orderDateShort)} | <strong>เวลาสั่ง:</strong> ${escapeHtml(orderTimeText)}</div>
-                <div><strong>วันที่ส่ง:</strong> ${escapeHtml(deliveryDateShort)} | <strong>เวลารับ:</strong> ${escapeHtml(pickupTime)}</div>
-                <div><strong>ที่อยู่:</strong> ${escapeHtml(order.address || '-')}</div>
-                <div><strong>หมายเหตุ :</strong> ${escapeHtml(remark)}</div>
-              </div>
 
-              <button type="button" class="green-btn" id="completeBtn_${order.orderId}" ${allScanned ? '' : 'disabled'} onclick="completeOrderPreparation('${order.orderId}')">
-                ✓ ยืนยันจัดเตรียมสินค้าเสร็จสิ้น
-              </button>
-
-              <div class="scan-input-bar">
-                <input type="text" id="scanInput_${order.orderId}" placeholder="สแกนบาร์โค้ด หรือพิมพ์รหัสสินค้า..." onkeydown="if(event.key==='Enter') handleBarcodeScan('${order.orderId}')">
-                <button type="button" class="dark-btn" onclick="handleBarcodeScan('${order.orderId}')">ตกลง</button>
-                <button type="button" class="yellow-btn" onclick="startCameraScanner('${order.orderId}')">
-                  ${isCamOpen ? 'ปิดกล้อง' : '📷 สแกนกล้อง'}
-                </button>
-              </div>
 
               ${isCamOpen ? `
                 <div class="camera-box">
                   <div class="camera-head">
                     <span>ส่องบาร์โค้ดสินค้าให้อยู่ในกรอบ</span>
-                    <button type="button" class="red-btn" onclick="startCameraScanner('${order.orderId}')">ปิด</button>
+                    <button type="button" class="red-btn" onclick="startCameraScanner('${escapeHtml(order.orderId)}')">ปิด</button>
                   </div>
-                  <div id="qrReader_${order.orderId}" style="width:100%;"></div>
+                  <div id="qrReader_${escapeHtml(order.orderId)}" style="width:100%;"></div>
                 </div>
               ` : ''}
 
               <div class="product-cards-stack">
-                ${sortedWithIndex.map(({ it, origIdx, isScanned }) => `
-                  <div class="product-pick-card ${isScanned ? 'scanned' : ''}">
-                    <div class="pick-card-info">
-                      <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
-                      <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
-                      <div class="pick-card-qty">จำนวน ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div>
+                ${sortedWithIndex.map(({ it, origIdx, isCut, isScanned, actualQty }) => {
+                  const orderedQty = Number(it.qty || 0);
+                  const unitLabel = escapeHtml(it.unit || 'ชิ้น');
+                  return `
+                    <div class="product-pick-card ${isCut ? 'cut-item' : (isScanned ? 'scanned' : '')}">
+                      <div class="pick-card-top">
+                        <input
+                          type="checkbox"
+                          class="pick-checkbox"
+                          ${isCut ? 'disabled' : (isScanned ? 'checked' : '')}
+                          onchange="toggleItemTick('${escapeHtml(order.orderId)}', ${origIdx}, this.checked)"
+                          title="ติกเลือกรายการ"
+                        >
+                        <div class="pick-card-info">
+                          <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
+                          <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
+                          <div class="pick-card-qty">สั่ง ${orderedQty} ${unitLabel} · เก็บจริง ${actualQty} ${unitLabel}</div>
+                        </div>
+                        <div class="card-item-actions">
+                          ${isCut
+                            ? `<span class="cut-badge">✂ ตัดรายการแล้ว</span>`
+                            : (isScanned
+                                ? `<span class="status-pill-done">✓ สแกนแล้ว</span>`
+                                : `<button type="button" class="dark-btn" onclick="markItemScanned('${escapeHtml(order.orderId)}', ${origIdx})">เช็กสินค้า</button>`
+                              )
+                          }
+                        </div>
+                      </div>
+                      <div class="pick-controls-row">
+                        <div class="actual-qty-box">
+                          <span>เก็บจริง:</span>
+                          <button type="button" class="qty-adj-btn" ${isCut ? 'disabled' : ''} onclick="stepActualPickedQty('${escapeHtml(order.orderId)}', ${origIdx}, -1)">-</button>
+                          <input
+                            type="number"
+                            min="0"
+                            max="${orderedQty}"
+                            step="1"
+                            inputmode="numeric"
+                            class="actual-qty-input"
+                            value="${actualQty}"
+                            ${isCut ? 'disabled' : ''}
+                            onchange="setActualPickedQty('${escapeHtml(order.orderId)}', ${origIdx}, this.value)"
+                          >
+                          <button type="button" class="qty-adj-btn" ${isCut ? 'disabled' : ''} onclick="stepActualPickedQty('${escapeHtml(order.orderId)}', ${origIdx}, 1)">+</button>
+                          <span>${unitLabel}</span>
+                        </div>
+                        <button type="button" class="cut-item-btn" onclick="toggleCutOrderItem('${escapeHtml(order.orderId)}', ${origIdx})">
+                          ${isCut ? '↩ คืนรายการ' : '✂ ตัดรายการสินค้า'}
+                        </button>
+                      </div>
                     </div>
-                    ${isScanned
-                      ? `<span class="status-pill-done">✓ สแกนแล้ว</span>`
-                      : `<button type="button" class="dark-btn" onclick="markItemScanned('${order.orderId}', ${origIdx})">เช็กสินค้า</button>`
-                    }
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
@@ -2225,6 +3039,11 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const reqTab = (urlParams.get('tab') || window.location.hash.replace('#', '')).toLowerCase();
+    if (reqTab === 'addproduct' || reqTab === 'add') {
+      openAddProductPage(false);
+    }
     loadOrders();
     setInterval(loadOrders, 20000);
   });
