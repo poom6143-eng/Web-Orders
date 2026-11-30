@@ -452,21 +452,23 @@
     .order-main-title {
       font-family: 'Prompt', sans-serif;
       font-weight: 800;
-      font-size: 15px;
-      color: var(--ink-dark);
+      font-size: 12.5px;
+      color: #ffffff;
       background: var(--lotus-yellow);
       border: 1px solid var(--lotus-yellow-dark);
       border-radius: 6px;
-      padding: 3px 9px;
+      padding: 2px 7px;
       display: inline-block;
       min-width: 0;
       overflow-wrap: anywhere;
       word-break: break-word;
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
     }
     .done-card .order-main-title {
-      color: var(--ink-dark);
+      color: #ffffff;
       background: var(--lotus-yellow);
       border-color: var(--lotus-yellow-dark);
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
     }
 
     .card-top-right-actions {
@@ -1028,10 +1030,14 @@
       }
 
       .order-main-title {
-        font-size: 15px;
-        padding: 5px 11px;
-        border-radius: 8px;
+        font-size: 12px;
+        padding: 2px 7px;
+        border-radius: 6px;
         align-self: flex-start;
+        background: var(--lotus-yellow);
+        color: #ffffff;
+        border-color: var(--lotus-yellow-dark);
+        text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
       }
 
       .card-top-right-actions {
@@ -1406,6 +1412,73 @@
     .product-pick-card.qty-short-card {
       border-color: #f87171 !important;
       background: #fff5f5 !important;
+    }
+
+
+    .order-title-with-scan {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .order-main-title.scan-compact-white {
+      background: #ffffff !important;
+      color: var(--ink-dark) !important;
+      border-color: #cbd5e1 !important;
+      font-size: 12px !important;
+      padding: 2px 7px !important;
+    }
+    .inline-scan-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+      max-width: 240px;
+    }
+    .inline-scan-input {
+      width: 100%;
+      min-width: 110px;
+      height: 30px;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 13px;
+      color: var(--ink-dark);
+      background: #ffffff;
+      outline: none;
+    }
+    .inline-scan-btn {
+      height: 30px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 6px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .order-title-with-scan {
+        width: 100%;
+      }
+      .inline-scan-bar {
+        max-width: none;
+        flex: 1 1 140px;
+      }
+      .inline-scan-input {
+        height: 34px;
+        font-size: 15px;
+      }
+      .inline-scan-btn {
+        height: 34px;
+        font-size: 12px;
+      }
     }
 
   </style>
@@ -3017,10 +3090,29 @@
         }
       }
 
+      const isCamOpenForCard = !completed && isExpanded && activeCameraOrderId === order.orderId;
+      const orderTitleBlockHtml = isCamOpenForCard
+        ? `
+          <div class="order-title-with-scan">
+            <div class="order-main-title scan-compact-white">${completed ? '✓ ' : ''}${orderCodeTitle}</div>
+            <div class="inline-scan-bar">
+              <input
+                type="text"
+                id="scanInput_${escapeHtml(order.orderId)}"
+                class="inline-scan-input"
+                placeholder="ยิง/พิมพ์บาร์โค้ด..."
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleBarcodeScan('${escapeHtml(order.orderId)}'); }"
+              >
+              <button type="button" class="inline-scan-btn" onclick="handleBarcodeScan('${escapeHtml(order.orderId)}')">สแกน</button>
+            </div>
+          </div>
+        `
+        : `<div class="order-main-title">${completed ? '✓ ' : ''}${orderCodeTitle}</div>`;
+
       return `
         <div class="order-card ${completed ? 'done-card' : ''}">
           <div class="order-title-row">
-            <div class="order-main-title">${completed ? '✓ ' : ''}${orderCodeTitle}</div>
+            ${orderTitleBlockHtml}
             ${topRightButtonsHtml}
           </div>
           <div class="order-meta-lines">
