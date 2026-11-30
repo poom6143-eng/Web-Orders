@@ -1,10 +1,1857 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Orders Web | สั่งสินค้า</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800;900&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lotus-green: #269984;
+      --lotus-green-dark: #1f7d6c;
+      --lotus-green-soft: #e6f4f1;
+      --lotus-yellow: #f4c534;
+      --lotus-yellow-dark: #e3b424;
+      --lotus-yellow-soft: #fdf7e2;
+      --ink-dark: #102538;
+      --bg-page: #f4f6f9;
+      --border-soft: #dce3ec;
+      --text-muted: #5c6b7a;
+      --lotus-red: #c92a2a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Sarabun', 'Prompt', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .container {
+      max-width: 980px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 12px 15px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ================= แถบด้านบน (สไตล์เดียวกับ orders.html) ================= */
+    .history-top-bar {
+      border-bottom: 2px solid var(--lotus-yellow-dark);
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .orders-badge-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 0.9;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid var(--lotus-yellow-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .orders-badge-logo .orders-word {
+      color: var(--lotus-yellow);
+      font-size: 10.5px;
+      letter-spacing: -0.3px;
+      text-shadow: 0 1px 1px rgba(16, 37, 56, 0.35);
+    }
+
+    .orders-badge-logo .web-word {
+      color: var(--lotus-green);
+      font-size: 10.5px;
+      letter-spacing: -0.3px;
+    }
+
+    .top-bar-title-pill {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .top-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .saved-history-btn {
+      position: relative;
+      border: none;
+      background-color: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      overflow: visible;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .saved-history-btn:hover {
+      background-color: var(--lotus-green-dark);
+    }
+
+    .saved-history-btn:active {
+      transform: scale(0.97);
+    }
+
+    .history-count-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      border: none;
+      background-color: #d92d20;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .logout-btn:hover {
+      background-color: #b42318;
+    }
+
+    .logout-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= หน้า Log In ================= */
+    .login-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(16, 37, 56, 0.12);
+      border: 2px solid var(--lotus-yellow);
+      padding: 26px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .login-logo-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2.5px solid var(--lotus-yellow-dark);
+      border-radius: 14px;
+      padding: 10px 24px;
+      line-height: 0.94;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(16, 37, 56, 0.08);
+      user-select: none;
+    }
+
+    .login-logo-badge .brand-orders {
+      display: block;
+      color: var(--lotus-yellow);
+      font-size: 28px;
+      letter-spacing: -0.4px;
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
+    }
+
+    .login-logo-badge .brand-web {
+      display: block;
+      color: var(--lotus-green);
+      font-size: 28px;
+      letter-spacing: -0.4px;
+    }
+
+    .login-sub {
+      font-size: 14px;
+      color: #475467;
+      text-align: center;
+      line-height: 1.4;
+      margin-top: -2px;
+    }
+
+    .login-field-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .login-field-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lotus-green);
+    }
+
+    .login-input-wrap {
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      background-color: #ffffff;
+      min-height: 44px;
+    }
+
+    .login-input-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 16px;
+      background: transparent;
+      color: #000000;
+    }
+
+    .remember-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #102538;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--lotus-green);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .login-btn {
+      width: 100%;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: var(--lotus-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .login-btn:hover:not(:disabled) {
+      background-color: var(--lotus-green-dark);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .login-secondary-btn {
+      width: 100%;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: var(--lotus-yellow-soft);
+      color: var(--ink-dark);
+      border: 1px solid var(--lotus-yellow);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .login-secondary-btn:hover:not(:disabled) {
+      background-color: var(--lotus-yellow);
+    }
+
+    .login-msg {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      color: #d92d20;
+    }
+
+    .login-msg.info {
+      color: #475467;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .summary-date-time-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .section-box {
+      border: none;
+      padding: 6px 4px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      background-color: #ffffff;
+    }
+
+    .catalog-box {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    .delivery-row-1 {
+      display: grid;
+      grid-template-columns: 2.8fr 1.3fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .delivery-row-2 {
+      width: 100%;
+    }
+
+    .inline-validation-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #d92d20;
+      margin-top: 3px;
+      margin-bottom: 4px;
+      display: none;
+    }
+
+    .inline-validation-note.active {
+      display: block;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 3.4fr auto 1.1fr auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .field-box {
+      border: none;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      background-color: transparent;
+      min-height: 36px;
+    }
+
+    .field-box.missing-required {
+      border: 1px solid #f5c2c7;
+      border-radius: 6px;
+      background-color: #fff5f5;
+    }
+
+    .search-field-box {
+      border: 1.5px solid #2c3e50;
+      border-radius: 8px;
+      background-color: #ffffff;
+      padding-right: 4px;
+      gap: 6px;
+      position: relative;
+    }
+
+    .field-box label {
+      font-weight: bold;
+      white-space: nowrap;
+      margin-right: 6px;
+      font-size: 13.5px;
+      color: #000000;
+    }
+
+    .field-box input,
+    .field-box select {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      font-weight: normal;
+      background: transparent;
+      color: #000000;
+    }
+
+    .cust-locked-input {
+      color: var(--lotus-green) !important;
+      font-weight: 700 !important;
+      cursor: default;
+    }
+
+    .red-filled-text {
+      color: #d92d20 !important;
+      font-weight: normal !important;
+    }
+
+    #totalAmount {
+      color: #d92d20;
+      font-weight: bold;
+    }
+
+    .category-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .category-select {
+      width: auto !important;
+      min-width: 120px;
+      max-width: 195px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background-color: var(--lotus-yellow) !important;
+      border: 1px solid var(--lotus-yellow-dark) !important;
+      color: var(--ink-dark);
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .category-select:hover {
+      background-color: var(--lotus-yellow-dark) !important;
+    }
+
+    .category-select.has-filter {
+      background-color: var(--lotus-yellow-dark) !important;
+      color: var(--ink-dark);
+    }
+
+    .category-select option {
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      font-weight: bold;
+    }
+
+    .cat-refresh-icon-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 7px;
+      background-color: var(--lotus-yellow);
+      border: 1px solid var(--lotus-yellow-dark);
+      color: var(--ink-dark);
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .cat-refresh-icon-btn:hover:not(:disabled) {
+      background-color: var(--lotus-yellow-dark);
+    }
+
+    .cat-refresh-icon-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .cat-refresh-icon-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .confirm-box-green {
+      background-color: var(--lotus-green);
+      border-radius: 7px;
+      cursor: pointer;
+      justify-content: center;
+      border: none;
+      height: 32px;
+      min-height: 32px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .confirm-box-green:hover:not(:disabled) {
+      background-color: var(--lotus-green-dark);
+    }
+
+    .confirm-box-green:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .confirm-box-green span,
+    .confirm-box-green button {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 12.5px;
+      line-height: 1;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .product-wrapper {
+      border: none;
+      padding: 4px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #ffffff;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      background-color: #ffffff;
+    }
+
+    .category-sections-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .category-section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .category-section-header {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .category-horizontal-row {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .category-horizontal-row .product-card {
+      flex: 0 0 112px;
+      width: 112px;
+    }
+
+    .product-card {
+      border: 1.5px solid #2c3e50;
+      border-radius: 8px;
+      padding: 5px;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 292px;
+    }
+
+    .card-img-box {
+      border: none;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background-color: #ffffff;
+      overflow: hidden;
+    }
+
+    .card-img-box img {
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+      background-color: #ffffff;
+    }
+
+    .price-tag {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background-color: #d92d20;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 6px;
+      line-height: 1.2;
+      z-index: 2;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      min-height: 18px;
+      background-color: #ffffff;
+    }
+
+    .code-barcode-text {
+      font-size: 9px;
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: left;
+      padding: 0 1px;
+    }
+
+    .code-sep {
+      color: #666;
+      margin: 0 1.5px;
+    }
+
+    .unit-badge {
+      border: none;
+      border-radius: 3px;
+      padding: 1px 5px;
+      text-align: center;
+      font-size: 9px;
+      font-weight: bold;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .card-name-box {
+      border: none;
+      padding: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .card-action-row {
+      display: grid;
+      grid-template-columns: 20px 30px 20px 1fr;
+      gap: 2px;
+      align-items: stretch;
+      min-height: 28px;
+      background-color: #ffffff;
+    }
+
+    .qty-btn {
+      border: none;
+      border-radius: 4px;
+      background: #f4f6f8;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    .qty-btn:hover {
+      background-color: #e4e7ec;
+    }
+
+    .qty-input {
+      border: none;
+      border-radius: 4px;
+      background-color: #f4f6f8;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      outline: none;
+      padding: 0 2px;
+      scroll-margin: 24px;
+      touch-action: manipulation;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .confirmed-status-box {
+      border: none;
+      border-radius: 4px;
+      padding: 1px 3px;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      background-color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .confirmed-status-box.has-qty {
+      background-color: var(--lotus-green-soft);
+      color: var(--lotus-green-dark);
+    }
+
+    .status-text {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 0;
+      font-weight: bold;
+      color: #555;
+      line-height: 1.6;
+      background-color: #ffffff;
+    }
+
+    /* ================= หน้าสรุปรายการสั่งซื้อ ================= */
+    .summary-screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background-color: #ffffff;
+    }
+
+    .summary-screen.active {
+      display: flex;
+    }
+
+    .summary-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      border: none;
+      border-radius: 7px;
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 11px;
+      cursor: pointer;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .back-btn:hover {
+      opacity: 0.92;
+    }
+
+    .back-btn:active {
+      transform: scale(0.97);
+    }
+
+    .summary-title-box {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      border: none;
+      border-radius: 7px;
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 6px 12px;
+      min-height: 34px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .summary-panel {
+      border: none;
+      background-color: #ffffff;
+      padding: 6px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .summary-customer-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background-color: #f8fafc;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      word-break: break-word;
+    }
+
+    .summary-delivery-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background-color: #ffffff;
+      padding: 8px 10px;
+    }
+
+    .summary-action-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .summary-total-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background-color: #eef3f8;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+    }
+
+    #sumMoneyTotal {
+      color: #d92d20;
+    }
+
+    .summary-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .summary-item-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background-color: #ffffff;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* ================= หน้า ประวัติคำสั่งซื้อ ================= */
+    .history-screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background-color: #ffffff;
+    }
+
+    .history-screen.active {
+      display: flex;
+    }
+
+    .history-body {
+      border: none;
+      background-color: #ffffff;
+      padding: 4px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #eef3f8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      gap: 8px;
+    }
+
+    .history-summary-label {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .history-record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-record-row {
+      border: 1px solid #f3e2a3;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: #fffbeb;
+      font-size: 13px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .history-record-row.selected {
+      background-color: #e6f4f1;
+      border-color: var(--lotus-green);
+    }
+
+    .stamp-badge {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      display: inline-block;
+      background-color: var(--lotus-yellow-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: bold;
+    }
+
+    .history-detail-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-detail-view:empty {
+      display: none;
+    }
+
+    .order-meta-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--ink-dark);
+    }
+
+    .order-meta-row {
+      display: block;
+      word-break: break-word;
+    }
+
+    .detail-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #eef3f8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .product-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .product-detail-card {
+      border: 1px solid #d0d7de;
+      border-radius: 9px;
+      padding: 10px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .product-detail-name {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .product-detail-code {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .product-detail-qty {
+      font-size: 13px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .product-detail-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lotus-green-dark);
+    }
+
+    .action-small-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      border: none;
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+      font-weight: 700 !important;
+      font-size: 12.5px !important;
+      padding: 5px 11px !important;
+      line-height: 1.2 !important;
+      border-radius: 7px !important;
+      width: auto !important;
+      min-height: 30px !important;
+      cursor: pointer;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .action-small-btn:hover {
+      background-color: var(--lotus-yellow-dark);
+    }
+
+    .action-small-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-small-btn.save-green {
+      background-color: var(--lotus-green);
+      color: #ffffff;
+      border: none;
+    }
+
+    .action-small-btn.save-green:hover {
+      background-color: var(--lotus-green-dark);
+    }
+
+    .action-small-btn.clear-red {
+      background-color: #d92d20;
+      color: #ffffff;
+      border: none;
+    }
+
+    .action-small-btn.clear-red:hover {
+      background-color: #b42318;
+    }
+
+    .history-inline-group {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+
+    .action-small-btn.history-view-btn {
+      margin-left: auto !important;
+      background-color: var(--ink-dark) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+
+    .history-empty-watermark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 16px 52px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .history-empty-logo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2.5px solid var(--lotus-yellow-dark);
+      border-radius: 14px;
+      padding: 12px 26px;
+      line-height: 0.92;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(16, 37, 56, 0.08);
+    }
+
+    .history-empty-logo .orders-word {
+      color: var(--lotus-yellow);
+      font-size: 26px;
+      letter-spacing: -0.4px;
+      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.35);
+    }
+
+    .history-empty-logo .web-word {
+      color: var(--lotus-green);
+      font-size: 26px;
+      letter-spacing: -0.4px;
+    }
+
+    /* ================= ป๊อปอัปยืนยันสำเร็จ ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 37, 56, 0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 2px solid var(--lotus-green);
+      border-radius: 14px;
+      padding: 22px 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(16, 37, 56, 0.28);
+      animation: popupPopIn 0.22s ease-out;
+    }
+
+    @keyframes popupPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .check-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: var(--lotus-green);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(38, 153, 132, 0.35);
+    }
+
+    .modal-title {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .modal-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: var(--lotus-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14.5px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn:hover {
+      background-color: var(--lotus-green-dark);
+    }
+
+    /* ================= Responsive สำหรับ Tablet & Mobile ================= */
+    @media (max-width: 900px) {
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .summary-action-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .container {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        overflow: hidden;
+      }
+
+      .history-top-bar {
+        padding: calc(5px + env(safe-area-inset-top, 0px)) 6px 5px;
+        margin-bottom: 5px;
+        border-radius: 6px;
+      }
+
+      .orders-badge-logo {
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      .orders-badge-logo .orders-word,
+      .orders-badge-logo .web-word {
+        font-size: 9.5px;
+      }
+
+      .top-bar-title-pill {
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+
+      .saved-history-btn {
+        font-size: 11px;
+        padding: 4px 7px;
+      }
+
+      .logout-btn {
+        font-size: 11px;
+        padding: 4px 7px;
+      }
+
+      .top-bar {
+        grid-template-columns: 1fr 1.2fr;
+        gap: 4px;
+        margin-bottom: 5px;
+        padding: 2px 6px;
+        flex-shrink: 0;
+      }
+
+      .summary-date-time-row {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+
+      .summary-delivery-card {
+        padding: 6px 7px;
+      }
+
+      .delivery-row-1 {
+        grid-template-columns: 1.45fr 1fr;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+
+      .field-box {
+        min-height: 30px;
+        padding: 2px 5px;
+      }
+
+      .field-box label {
+        font-size: 11px;
+        margin-right: 3px;
+      }
+
+      .field-box input,
+      .field-box select {
+        font-size: 12px;
+      }
+
+      .login-input-wrap input {
+        font-size: 16px;
+      }
+
+      .search-bar {
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 5px;
+        flex-shrink: 0;
+      }
+
+      .search-field-box {
+        grid-column: 1 / -1;
+        border-radius: 7px;
+        flex-wrap: nowrap;
+        padding: 2px 4px;
+        gap: 3px;
+      }
+
+      .category-select {
+        min-width: 72px;
+        max-width: 96px;
+        height: 26px;
+        padding: 0 5px;
+        border-radius: 6px;
+        font-size: 11px;
+      }
+
+      .cat-refresh-icon-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      .confirm-box-green {
+        border-radius: 6px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0 10px;
+      }
+
+      .confirm-box-green span,
+      .confirm-box-green button {
+        font-size: 11px;
+      }
+
+      .inline-validation-note {
+        font-size: 10px;
+        margin-top: 3px;
+        color: #d92d20 !important;
+      }
+
+      .login-screen {
+        min-height: 0;
+        padding: 12px;
+      }
+
+      .login-card {
+        padding: 22px 18px 20px;
+      }
+
+      .login-logo-badge .brand-orders,
+      .login-logo-badge .brand-web {
+        font-size: 24px;
+      }
+
+      .catalog-box {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 2px 0;
+      }
+
+      .product-wrapper {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 4px;
+      }
+
+      .category-sections-wrap {
+        gap: 10px;
+      }
+
+      .category-section-header {
+        border: none;
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+
+      .category-horizontal-row {
+        gap: 8px;
+        padding-bottom: 6px;
+      }
+
+      .category-horizontal-row .product-card {
+        flex: 0 0 142px;
+        width: 142px;
+      }
+
+      .product-card {
+        min-height: auto;
+        padding: 6px;
+        gap: 5px;
+      }
+
+      .card-img-box {
+        border: none;
+        height: 118px;
+      }
+
+      .price-tag {
+        font-size: 10px;
+        padding: 1px 5px;
+      }
+
+      .code-barcode-text,
+      .unit-badge {
+        font-size: 9.5px;
+      }
+
+      .card-name-box {
+        font-size: 11px;
+        min-height: 36px;
+        padding: 4px;
+      }
+
+      .card-action-row {
+        grid-template-columns: 28px 1fr 28px;
+        grid-template-rows: 28px 26px;
+        gap: 3px;
+        min-height: auto;
+      }
+
+      .qty-btn {
+        min-height: 28px;
+        font-size: 15px;
+        font-weight: bold;
+      }
+
+      .qty-btn:first-of-type {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+      }
+
+      .qty-input {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+        font-size: 16px;
+        min-height: 28px;
+      }
+
+      .qty-btn:last-of-type {
+        grid-column: 3 / 4;
+        grid-row: 1 / 2;
+      }
+
+      .confirmed-status-box {
+        grid-column: 1 / 4;
+        grid-row: 2 / 3;
+        font-size: 10px;
+        min-height: 26px;
+      }
+
+      .summary-panel,
+      .history-body {
+        overflow-y: auto;
+        padding: 6px;
+      }
+
+      .history-record-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ================= หน้า Log In ================= -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo-badge" aria-label="Orders Web">
+        <span class="brand-orders">Orders</span>
+        <span class="brand-web">Web</span>
+      </div>
+      <div class="login-sub">Sign in to your account</div>
+
+      <div class="login-field-group">
+        <label for="loginCustId">รหัสลูกค้า</label>
+        <div class="login-input-wrap">
+          <input
+            type="text"
+            id="loginCustId"
+            placeholder="20000XXXXX"
+            autocomplete="off"
+            inputmode="text"
+            onkeydown="if(event.key==='Enter') handleLogin()"
+          >
+        </div>
+      </div>
+
+      <div class="remember-row">
+        <label class="remember-label" for="rememberCustCheckbox">
+          <input type="checkbox" id="rememberCustCheckbox" checked>
+          <span>Remember me</span>
+        </label>
+      </div>
+
+      <div id="loginMessage" class="login-msg info">กำลังเตรียมข้อมูลลูกค้าจากชีท...</div>
+
+      <button type="button" class="login-btn" id="loginSubmitBtn" onclick="handleLogin()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>SIGN IN</span>
+      </button>
+
+      <button type="button" class="login-secondary-btn" id="loginSyncBtn" onclick="syncCustomersFromSheet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= หน้าสั่งซื้อหลัก ================= -->
+  <div id="orderScreen" style="display:none; flex-direction:column; flex:1; min-height:0;">
+    <div class="history-top-bar" id="historyTopBar">
+      <div class="brand-lockup">
+        <div class="orders-badge-logo" aria-label="Orders Web">
+          <span class="orders-word">Orders</span>
+          <span class="web-word">Web</span>
+        </div>
+        <span class="top-bar-title-pill">สั่งสินค้า</span>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="saved-history-btn" onclick="openSavedHistoryScreen()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>ประวัติคำสั่งซื้อ</span>
+          <span class="history-count-badge" id="savedCountBadge">0</span>
+        </button>
+        <button type="button" class="logout-btn" onclick="logoutToLogin()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div class="field-box">
+        <label for="custId">รหัส :</label>
+        <input type="text" id="custId" class="cust-locked-input" readonly tabindex="-1">
+      </div>
+      <div class="field-box">
+        <label for="custName">ชื่อ :</label>
+        <input type="text" id="custName" class="cust-locked-input" readonly tabindex="-1">
+      </div>
+    </div>
+
+    <div class="section-box catalog-box">
+      <div class="search-bar">
+        <div class="field-box search-field-box">
+          <label for="searchProduct">Search :</label>
+          <input type="text" id="searchProduct" placeholder="ชื่อสินค้า / รหัส / บาร์โค๊ด" oninput="renderProducts()">
+          <button type="button" class="cat-refresh-icon-btn" id="refreshBtn" onclick="forceRefreshData()" title="รีเฟรชข้อมูลหมวดหมู่และสินค้า">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+        <div class="category-group">
+          <select id="categorySelect" class="category-select" onchange="onCategoryChange()" title="เลือกหมวดหมู่">
+            <option value="">หมวดหมู่</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="totalAmount">Total :</label>
+          <input type="text" id="totalAmount" readonly value="฿0.00">
+        </div>
+        <div class="field-box confirm-box-green" onclick="openSummaryScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>ยืนยัน</span>
+        </div>
+      </div>
+
+      <div id="orderValidationNote" class="inline-validation-note"></div>
+
+      <div class="product-wrapper">
+        <div class="product-grid" id="productGrid">
+          <div class="status-text">กำลังโหลดข้อมูลสินค้าจาก Google Sheet...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= หน้าสรุปรายการสั่งซื้อ ================= -->
+  <div id="summaryScreen" class="summary-screen">
+    <div class="summary-header-bar">
+      <button type="button" class="back-btn" onclick="backToOrderScreen()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>หน้าสั่งซื้อ</span>
+      </button>
+      <div class="summary-title-box">สรุปรายการสั่งซื้อ</div>
+    </div>
+
+    <div class="summary-panel">
+      <div class="summary-customer-box" id="sumCustomerInfo">-</div>
+
+      <div class="summary-delivery-card">
+        <div class="summary-date-time-row">
+          <div class="field-box">
+            <label for="pickupDate">วันรับสินค้า :</label>
+            <input type="date" id="pickupDate" onchange="enforceNextDayDate(); updateRedFieldColors();">
+          </div>
+          <div class="field-box" id="pickupTimeBox">
+            <label for="pickupTime">เวลารับ :</label>
+            <select id="pickupTime" onchange="clearMissingHighlight('pickupTime', 'pickupTimeBox'); updateRedFieldColors();">
+              <option value="">เลือกเวลา</option>
+              <option value="10:00-14:00น.">10:00-14:00น.</option>
+              <option value="14:00-17:00น.">14:00-17:00น.</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="delivery-row-1">
+          <div class="field-box" id="addressBox">
+            <label for="address">ที่อยู่จัดส่ง :</label>
+            <input type="text" id="address" placeholder="พิมพ์ที่อยู่จัดส่ง" oninput="clearMissingHighlight('address', 'addressBox'); updateRedFieldColors();">
+          </div>
+          <div class="field-box" id="deliveryTypeBox">
+            <label for="deliveryType">การจัดส่ง :</label>
+            <select id="deliveryType" onchange="handleDeliveryTypeChange()">
+              <option value="">เลือกประเภท</option>
+              <option value="จัดส่ง">จัดส่ง</option>
+              <option value="รับเอง">รับเอง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="delivery-row-2">
+          <div class="field-box">
+            <label for="remark">หมายเหตุ :</label>
+            <input type="text" id="remark" placeholder="ระบุเพิ่มเติม (ถ้ามี)" oninput="updateRedFieldColors()">
+          </div>
+        </div>
+      </div>
+
+      <div id="summaryValidationNote" class="inline-validation-note"></div>
+
+      <div class="summary-action-bar">
+        <div class="summary-total-box" id="sumCountTotal">จำนวนสินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box" id="sumMoneyTotal">Total : ฿0.00</div>
+        <button type="button" class="confirm-box-green" id="submitOrderBtn" onclick="submitOrderToSheet()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>ยืนยันคำสั่งซื้อ</span>
+        </button>
+      </div>
+
+      <div class="summary-items-list" id="summaryItemsList"></div>
+    </div>
+  </div>
+
+  <!-- ================= หน้า ประวัติคำสั่งซื้อ ================= -->
+  <div id="historyScreen" class="history-screen">
+    <div class="summary-header-bar">
+      <button type="button" class="back-btn" onclick="closeSavedHistoryScreen()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>หน้าสั่งซื้อ</span>
+      </button>
+      <div class="summary-title-box" id="historyScreenTitle">ประวัติคำสั่งซื้อ</div>
+    </div>
+
+    <div class="history-body">
+      <div class="history-toolbar">
+        <span class="history-summary-label" id="historySummaryLabel">รายการประวัติทั้งหมด: 0 รายการ</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="action-small-btn save-green" onclick="downloadCurrentReceiptImage()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Save</span>
+          </button>
+          <button type="button" class="action-small-btn clear-red" onclick="clearSavedOrdersForActiveCustomer()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="historyRecordList" class="history-record-list"></div>
+
+      <div class="history-detail-view" id="historyDetailView"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ป๊อปอัปยืนยันคำสั่งซื้อเรียบร้อย -->
+<div id="successModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="check-circle">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="modal-title">ยืนยันคำสั่งซื้อเรียบร้อย</div>
+    <button type="button" class="modal-btn" onclick="resetAfterSuccess()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>กลับไปหน้าสั่งซื้อสินค้า</span>
+    </button>
+  </div>
+</div>
+
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
 
   const CACHE_KEY = 'order_app_cache_v3';
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
-  const CLEARED_HISTORY_KEY = 'order_app_cleared_ids_v1';
-  const CART_DRAFT_PREFIX = 'order_app_cart_draft_';
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -28,78 +1875,17 @@
   let currentReceiptFilename = 'order-form.png';
   let lastIsMobileLayout = window.innerWidth <= 650;
   let audioCtx = null;
-  let syncTimer = null;
-  let cartSaveTimer = null;
-  let isKickingOut = false;
-
-  // ฟังก์ชันกลางสำหรับเรียก Apps Script (รองรับทั้ง fetch และ JSONP อัตโนมัติ)
-  function fetchJsonpAction(action, params = {}) {
-    return new Promise((resolve, reject) => {
-      const cbName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      const script = document.createElement('script');
-      const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-
-      const queryParts = [
-        `action=${encodeURIComponent(action)}`,
-        `callback=${encodeURIComponent(cbName)}`,
-        `_t=${Date.now()}`
-      ];
-
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null) {
-          const valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
-          queryParts.push(`${encodeURIComponent(k)}=${encodeURIComponent(valStr)}`);
-        }
-      });
-
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('JSONP Timeout'));
-      }, 15000);
-
-      function cleanup() {
-        clearTimeout(timer);
-        if (script.parentNode) script.parentNode.removeChild(script);
-        delete window[cbName];
-      }
-
-      window[cbName] = (data) => {
-        cleanup();
-        resolve(data);
-      };
-
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('JSONP Load Error'));
-      };
-
-      script.src = `${APPS_SCRIPT_URL}${sep}${queryParts.join('&')}`;
-      document.body.appendChild(script);
-    });
-  }
-
-  async function postToAppsScript(payload) {
-    try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-    } catch (_) {}
-    // Fallback ส่งผ่าน JSONP GET กรณีเบราว์เซอร์บล็อก POST
-    const { action, ...rest } = payload;
-    return await fetchJsonpAction(action, { payload: JSON.stringify(rest) });
-  }
 
   function playCoinSound() {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
 
       const now = audioCtx.currentTime;
       const notes = [
@@ -112,11 +1898,14 @@
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(n.freq, now + n.start);
+
         gain.gain.setValueAtTime(0.0001, now + n.start);
         gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.duration);
+
         osc.connect(gain);
         gain.connect(audioCtx.destination);
+
         osc.start(now + n.start);
         osc.stop(now + n.start + n.duration + 0.02);
       });
@@ -171,6 +1960,7 @@
       const loginInput = document.getElementById('loginCustId');
       if (loginInput && !loginInput.value) loginInput.focus();
     } catch (err) {
+      console.error('Init error:', err);
       setLoginMessage('เกิดข้อผิดพลาดในการเริ่มต้นระบบ: ' + err.message, 'error');
     }
     window.addEventListener('resize', () => {
@@ -195,6 +1985,7 @@
         addrEl.value = '';
       }
     }
+
     updateRedFieldColors();
   }
 
@@ -240,9 +2031,13 @@
 
     if (missing.length > 0) {
       setValidationNote(`กรุณากรอกข้อมูลให้ครบ: ${missing.join(' / ')}`, targetNoteId);
-      if (!addressVal) document.getElementById('address')?.focus();
-      else if (!pickupTimeVal) document.getElementById('pickupTime')?.focus();
-      else if (!deliveryTypeVal) document.getElementById('deliveryType')?.focus();
+      if (!addressVal) {
+        document.getElementById('address')?.focus();
+      } else if (!pickupTimeVal) {
+        document.getElementById('pickupTime')?.focus();
+      } else if (!deliveryTypeVal) {
+        document.getElementById('deliveryType')?.focus();
+      }
       return false;
     }
 
@@ -271,29 +2066,6 @@
     return fieldVal || activeLoggedInCustId || '';
   }
 
-  // === จัดการรายการที่กด Clear เพื่อไม่ให้เด้งกลับมาซ้ำ ===
-  function getClearedOrderIds(custId = getActiveCustomerId()) {
-    try {
-      const raw = localStorage.getItem(CLEARED_HISTORY_KEY + '_' + String(custId).trim().toLowerCase());
-      const arr = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(arr) ? arr.map(String) : []);
-    } catch (_) {
-      return new Set();
-    }
-  }
-
-  function addClearedOrderIds(custId, ids = []) {
-    if (!custId || !ids.length) return;
-    const set = getClearedOrderIds(custId);
-    ids.forEach(id => set.add(String(id).trim()));
-    try {
-      localStorage.setItem(
-        CLEARED_HISTORY_KEY + '_' + String(custId).trim().toLowerCase(),
-        JSON.stringify(Array.from(set))
-      );
-    } catch (_) {}
-  }
-
   function getAllSavedOrders() {
     try {
       const raw = localStorage.getItem(SAVED_ORDERS_KEY);
@@ -314,19 +2086,17 @@
   function getCustomerSavedOrders(custId = getActiveCustomerId()) {
     const target = String(custId || '').trim().toLowerCase();
     if (!target) return [];
-    const clearedSet = getClearedOrderIds(target);
-    return getAllSavedOrders().filter(rec => {
-      const sameCust = String(rec.custId || '').trim().toLowerCase() === target;
-      const recId = String(rec.id || rec.orderId || '').trim();
-      return sameCust && !clearedSet.has(recId);
-    });
+    return getAllSavedOrders().filter(rec => String(rec.custId || '').trim().toLowerCase() === target);
   }
 
   function updateSavedCountBadge() {
     const custId = getActiveCustomerId();
     const records = getCustomerSavedOrders(custId);
+
     const badge = document.getElementById('savedCountBadge');
-    if (badge) badge.textContent = String(records.length);
+    if (badge) {
+      badge.textContent = String(records.length);
+    }
   }
 
   function formatStampDateTime(now = new Date()) {
@@ -363,7 +2133,7 @@
       items
     };
 
-    const existing = getAllSavedOrders().filter(r => String(r.id) !== String(record.id));
+    const existing = getAllSavedOrders();
     existing.unshift(record);
     setAllSavedOrders(existing.slice(0, 100));
     return record;
@@ -383,7 +2153,7 @@
     document.getElementById('summaryScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.add('active');
     window.scrollTo(0, 0);
-    syncAllStateFromServer(getActiveCustomerId());
+    syncOrdersFromServer(getActiveCustomerId());
     renderSavedHistoryList(0);
   }
 
@@ -417,8 +2187,14 @@
     const summaryLabel = document.getElementById('historySummaryLabel');
     const records = getCustomerSavedOrders(custId);
 
-    if (screenTitle) screenTitle.textContent = 'ประวัติคำสั่งซื้อ';
-    if (summaryLabel) summaryLabel.textContent = `รายการประวัติทั้งหมด: ${records.length} รายการ`;
+    if (screenTitle) {
+      screenTitle.textContent = 'ประวัติคำสั่งซื้อ';
+    }
+
+    if (summaryLabel) {
+      summaryLabel.textContent = `รายการประวัติทั้งหมด: ${records.length} รายการ`;
+    }
+
     if (!listEl || !detailBox) return;
 
     if (records.length === 0) {
@@ -468,7 +2244,7 @@
       ? items.map(item => {
           const lineSubtotal = Number(item.subtotal) || (Number(item.qty || 0) * Number(item.price || 0));
           const unitPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.qty) > 0 ? lineSubtotal / Number(item.qty) : 0);
-          const productMatch = productsData.find(p => getItemCode(p) === String(item.code)) || {};
+          const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
           const barcodeText = item.barcode || productMatch.barcode || '-';
           const unitText = item.unit || productMatch.unit || 'ชิ้น';
 
@@ -623,8 +2399,6 @@
     if (custRecords.length === 0) return;
 
     const orderIds = custRecords.map(r => r.id || r.orderId).filter(Boolean);
-    addClearedOrderIds(custId, orderIds);
-
     const target = custId.toLowerCase();
     const remaining = getAllSavedOrders().filter(
       rec => String(rec.custId || '').trim().toLowerCase() !== target
@@ -633,10 +2407,15 @@
     renderSavedHistoryList(0);
 
     try {
-      await postToAppsScript({
-        action: 'clearOrderHistory',
-        custId: custId,
-        orderIds: orderIds
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'clearOrderHistory',
+          custId: custId,
+          orderIds: orderIds
+        })
       });
     } catch (_) {}
   }
@@ -720,7 +2499,6 @@
     ).trim();
 
     saveRememberedCustomer(canonicalId, Boolean(rememberCb && rememberCb.checked));
-    isKickingOut = false;
 
     setLoginMessage('', 'info');
     setValidationNote('', 'orderValidationNote');
@@ -737,7 +2515,9 @@
     const deliveryTypeVal = (document.getElementById('deliveryType')?.value || '').trim();
 
     activeLoggedInCustId = canonicalId;
-    activeSessionToken = createFreshSessionToken(canonicalId);
+    activeSessionToken = getOrCreateSessionToken(canonicalId);
+    registerSessionTokenOnServer(canonicalId, activeSessionToken);
+    syncOrdersFromServer(canonicalId);
 
     if (custIdEl) {
       custIdEl.value = canonicalId;
@@ -755,21 +2535,14 @@
       }
     }
 
-    // โหลดตะกร้าที่ค้างไว้ในเครื่องนี้ก่อน แล้วค่อยดึงจากเซิร์ฟเวอร์มาอัปเดต
-    restoreLocalCartDraft(canonicalId);
     clearMissingHighlight('address', 'addressBox');
     clearMissingHighlight('pickupTime', 'pickupTimeBox');
     clearMissingHighlight('deliveryType', 'deliveryTypeBox');
     updateRedFieldColors();
     updateSavedCountBadge();
-
-    await registerSessionTokenOnServer(canonicalId, activeSessionToken);
-    await syncAllStateFromServer(canonicalId);
-    startPeriodicSync();
   }
 
-  function logoutToLogin(kickMessage = '') {
-    stopPeriodicSync();
+  function logoutToLogin() {
     activeLoggedInCustId = '';
     setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'summaryValidationNote');
@@ -781,18 +2554,47 @@
 
     restoreRememberedCustomer();
     const loginInput = document.getElementById('loginCustId');
-    if (loginInput && !loginInput.value) loginInput.focus();
-
-    if (kickMessage) {
-      setLoginMessage(kickMessage, 'error');
-    } else {
-      setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
+    if (loginInput) {
+      if (!loginInput.value) loginInput.focus();
     }
+    setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
   }
 
   function formatOrderedStatus(qty, unit) {
     if (!qty || qty <= 0) return '';
     return `${qty} | ${unit || 'ชิ้น'}`;
+  }
+
+  function fetchViaJsonp(url, action = 'getAll') {
+    return new Promise((resolve, reject) => {
+      const cbName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const sep = url.includes('?') ? '&' : '?';
+
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('JSONP Timeout'));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[cbName];
+      }
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('JSONP Load Error'));
+      };
+
+      script.src = `${url}${sep}action=${encodeURIComponent(action)}&callback=${cbName}&_t=${Date.now()}`;
+      document.body.appendChild(script);
+    });
   }
 
   async function fetchSheetData() {
@@ -804,7 +2606,14 @@
           .getInitialData();
       });
     }
-    return await fetchJsonpAction('getAll');
+
+    try {
+      const response = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (fetchErr) {
+      return await fetchViaJsonp(APPS_SCRIPT_URL, 'getAll');
+    }
   }
 
   async function forceRefreshData() {
@@ -824,9 +2633,6 @@
     try {
       dataLoadedPromise = loadInitialDataWithCache({ skipCacheDisplay: true });
       await dataLoadedPromise;
-      if (getActiveCustomerId()) {
-        await syncAllStateFromServer(getActiveCustomerId());
-      }
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -839,6 +2645,8 @@
     const { skipCacheDisplay = false } = options;
     const grid = document.getElementById('productGrid');
     let hasValidCache = false;
+
+    localStorage.removeItem('order_app_cache_v2');
 
     if (!skipCacheDisplay) {
       try {
@@ -884,6 +2692,7 @@
         grid.innerHTML = `<div class="status-text">ไม่พบข้อมูลสินค้าในระบบ</div>`;
       }
     } catch (error) {
+      console.error('Fetch error:', error);
       if (!hasValidCache && grid) {
         grid.innerHTML = `<div class="status-text" style="color:#d9534f;">โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ (${error.message})</div>`;
       }
@@ -899,6 +2708,7 @@
     if (driveMatch && driveMatch[1] && url.includes('drive.google.com')) {
       return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w600`;
     }
+
     return url;
   }
 
@@ -1016,43 +2826,6 @@
     grid.innerHTML = filtered.map(buildProductCardHtml).join('');
   }
 
-  // === ซิงก์รายการในตะกร้า (Cart Draft) ข้ามอุปกรณ์ ===
-  function saveLocalCartDraft(custId = getActiveCustomerId()) {
-    if (!custId) return;
-    try {
-      localStorage.setItem(CART_DRAFT_PREFIX + custId.toLowerCase(), JSON.stringify(cartQuantities));
-    } catch (_) {}
-
-    clearTimeout(cartSaveTimer);
-    cartSaveTimer = setTimeout(() => {
-      syncCartDraftToServer(custId, cartQuantities);
-    }, 900);
-  }
-
-  function restoreLocalCartDraft(custId) {
-    if (!custId) return;
-    try {
-      const raw = localStorage.getItem(CART_DRAFT_PREFIX + custId.toLowerCase());
-      cartQuantities = raw ? JSON.parse(raw) : {};
-    } catch (_) {
-      cartQuantities = {};
-    }
-    calculateTotal();
-    renderProducts();
-  }
-
-  async function syncCartDraftToServer(custId, cartObj) {
-    if (!custId) return;
-    try {
-      await postToAppsScript({
-        action: 'saveCartDraft',
-        custId: custId,
-        sessionToken: activeSessionToken,
-        cart: cartObj
-      });
-    } catch (_) {}
-  }
-
   function syncCardCartAndTotal(code, qty) {
     const product = productsData.find(p => getItemCode(p) === String(code));
     const unit = (product && product.unit) || 'ชิ้น';
@@ -1067,12 +2840,13 @@
     const statusBox = document.getElementById(`status_${code}`);
     if (statusBox) {
       const nextText = formatOrderedStatus(safeQty, unit);
-      if (statusBox.textContent !== nextText) statusBox.textContent = nextText;
+      if (statusBox.textContent !== nextText) {
+        statusBox.textContent = nextText;
+      }
       statusBox.classList.toggle('has-qty', safeQty > 0);
     }
 
     calculateTotal();
-    saveLocalCartDraft();
   }
 
   function handleQtyInput(code) {
@@ -1090,7 +2864,9 @@
     const parsed = digitsOnly === '' ? 0 : parseInt(digitsOnly, 10);
     const safeQty = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
     const formatted = safeQty > 0 ? String(safeQty) : '';
-    if (input.value !== formatted) input.value = formatted;
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
     syncCardCartAndTotal(code, safeQty);
   }
 
@@ -1101,8 +2877,12 @@
       ? Math.max(0, parseInt(currentRaw, 10) || 0)
       : (cartQuantities[code] || 0);
     const nextQty = Math.max(0, currentVal + delta);
-    if (input) input.value = nextQty > 0 ? String(nextQty) : '';
-    if (delta > 0) playCoinSound();
+    if (input) {
+      input.value = nextQty > 0 ? String(nextQty) : '';
+    }
+    if (delta > 0) {
+      playCoinSound();
+    }
     syncCardCartAndTotal(code, nextQty);
   }
 
@@ -1130,7 +2910,9 @@
     const totalEl = document.getElementById('totalAmount');
     if (totalEl) {
       const nextVal = formatMoney2(total);
-      if (totalEl.value !== nextVal) totalEl.value = nextVal;
+      if (totalEl.value !== nextVal) {
+        totalEl.value = nextVal;
+      }
     }
   }
 
@@ -1143,8 +2925,11 @@
       const deliveryTypeVal = (document.getElementById('deliveryType')?.value || '').trim();
       if (nameEl) nameEl.value = found.name || found.custName || '';
       if (addrEl) {
-        if (deliveryTypeVal === 'รับเอง') addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
-        else if (found.address) addrEl.value = found.address;
+        if (deliveryTypeVal === 'รับเอง') {
+          addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
+        } else if (found.address) {
+          addrEl.value = found.address;
+        }
         clearMissingHighlight('address', 'addressBox');
         updateRedFieldColors();
       }
@@ -1189,6 +2974,7 @@
 
     const custId = document.getElementById('custId')?.value.trim() || '-';
     const custName = document.getElementById('custName')?.value.trim() || '-';
+
     const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
     const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
 
@@ -1217,7 +3003,9 @@
   }
 
   async function submitOrderToSheet() {
-    if (!validateRequiredOrderFields('summaryValidationNote')) return;
+    if (!validateRequiredOrderFields('summaryValidationNote')) {
+      return;
+    }
 
     const items = getSelectedItems();
     if (items.length === 0) return;
@@ -1231,7 +3019,7 @@
 
     const payload = {
       action: 'saveOrder',
-      sessionToken: activeSessionToken,
+      sessionToken: activeSessionToken || getOrCreateSessionToken(resolvedCustId),
       orderId: generatedOrderId,
       orderDate: stamp.orderDate,
       orderTime: stamp.orderTime,
@@ -1251,14 +3039,13 @@
     if (btn) btn.disabled = true;
 
     try {
-      const res = await postToAppsScript(payload);
-      if (res && res.kicked) {
-        logoutToLogin('บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่นแล้ว');
-        return;
-      }
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
       saveOrderRecord({ ...payload, totalAmount: totalFormatted }, items, generatedOrderId);
-      // ล้างตะกร้าค้างบนเซิร์ฟเวอร์เมื่อส่งคำสั่งซื้อสำเร็จ
-      await syncCartDraftToServer(resolvedCustId, {});
       playCoinSound();
       document.getElementById('successModal').classList.add('active');
     } catch (err) {
@@ -1276,12 +3063,6 @@
     window.scrollTo(0, 0);
 
     cartQuantities = {};
-    if (activeLoggedInCustId) {
-      try {
-        localStorage.removeItem(CART_DRAFT_PREFIX + activeLoggedInCustId.toLowerCase());
-      } catch (_) {}
-    }
-
     setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'summaryValidationNote');
     ['address', 'remark', 'searchProduct'].forEach(id => {
@@ -1317,8 +3098,12 @@
     updateSavedCountBadge();
   }
 
-  // === ซิงก์ Session, ประวัติคำสั่งซื้อ และตะกร้าสินค้าข้ามอุปกรณ์ ===
-  function createFreshSessionToken(custId) {
+  // === ซิงก์ออร์เดอร์ ประวัติ และ Session เมื่อ Log in ซ้อน ===
+  function getOrCreateSessionToken(custId) {
+    try {
+      const existing = sessionStorage.getItem(SESSION_TOKEN_KEY);
+      if (existing) return existing;
+    } catch (_) {}
     const token = 'SES-' + String(custId || 'GUEST') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     try {
       sessionStorage.setItem(SESSION_TOKEN_KEY, token);
@@ -1329,31 +3114,35 @@
   async function registerSessionTokenOnServer(custId, token) {
     if (!custId || !token) return;
     try {
-      await postToAppsScript({
-        action: 'setSessionToken',
-        custId: custId,
-        sessionToken: token,
-        deviceInfo: navigator.userAgent || ''
+      const deviceInfo = navigator.userAgent || '';
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'setSessionToken',
+          custId: custId,
+          sessionToken: token,
+          deviceInfo: deviceInfo
+        })
       });
     } catch (_) {}
   }
 
   function mergeAndSaveOrders(serverOrders = [], custId = '') {
     const targetCust = String(custId || '').trim().toLowerCase();
-    const clearedSet = getClearedOrderIds(targetCust);
     const localAll = getAllSavedOrders();
     const map = new Map();
 
     localAll.forEach(rec => {
       const key = String(rec.id || rec.orderId || '').trim();
-      if (key && !clearedSet.has(key)) map.set(key, rec);
+      if (key) map.set(key, rec);
     });
 
     if (Array.isArray(serverOrders)) {
       serverOrders.forEach(rec => {
         const key = String(rec.id || rec.orderId || '').trim();
-        if (!key || clearedSet.has(key)) return;
-
+        if (!key) return;
         const custParts = String(rec.customer || '').split('|').map(s => s.trim());
         const resolvedCustId = String(rec.custId || custParts[0] || targetCust || '-').trim();
         const resolvedCustName = String(rec.custName || custParts[1] || '-').trim();
@@ -1385,66 +3174,24 @@
     return merged;
   }
 
-  async function syncAllStateFromServer(custId = getActiveCustomerId()) {
+  async function syncOrdersFromServer(custId = getActiveCustomerId()) {
     const cleanCust = String(custId || '').trim();
-    if (!cleanCust || isKickingOut) return;
+    if (!cleanCust) return;
+    activeSessionToken = getOrCreateSessionToken(cleanCust);
 
     try {
-      // ดึงผ่าน JSONP เพื่อให้ทำงานได้บน GitHub Pages โดยไม่ติด CORS
-      const data = await fetchJsonpAction('syncCustomerState', {
-        custId: cleanCust,
-        sessionToken: activeSessionToken
-      });
-
-      if (!data) return;
-
-      // 1. ตรวจสอบ Session ซ้อน (ถ้ามีเครื่องใหม่ Log in เข้ามา ให้ดีดเครื่องนี้ออกทันที)
-      if (data.validSession === false || (data.activeToken && data.activeToken !== activeSessionToken)) {
-        isKickingOut = true;
-        logoutToLogin('บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่นแล้ว');
-        return;
-      }
-
-      // 2. อัปเดตประวัติคำสั่งซื้อจากชีท
-      const serverOrders = Array.isArray(data.orders) ? data.orders : [];
-      if (Array.isArray(data.clearedIds)) {
-        addClearedOrderIds(cleanCust, data.clearedIds);
-      }
-      mergeAndSaveOrders(serverOrders, cleanCust);
-      if (document.getElementById('historyScreen')?.classList.contains('active')) {
-        renderSavedHistoryList(0);
-      }
-
-      // 3. ซิงค์รายการสินค้าที่กดเลือกค้างไว้ในตะกร้า (ถ้าเครื่องนี้ยังว่างอยู่ ให้ดึงจากเครื่องก่อนหน้ามาใส่)
-      if (data.cart && typeof data.cart === 'object') {
-        const localHasItems = Object.keys(cartQuantities).length > 0;
-        const serverHasItems = Object.keys(data.cart).length > 0;
-        if (!localHasItems && serverHasItems) {
-          cartQuantities = data.cart;
-          try {
-            localStorage.setItem(CART_DRAFT_PREFIX + cleanCust.toLowerCase(), JSON.stringify(cartQuantities));
-          } catch (_) {}
-          calculateTotal();
-          renderProducts();
+      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(activeSessionToken)}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
+      if (list.length > 0) {
+        mergeAndSaveOrders(list, cleanCust);
+        if (document.getElementById('historyScreen')?.classList.contains('active')) {
+          renderSavedHistoryList(0);
         }
       }
     } catch (_) {}
-  }
-
-  function startPeriodicSync() {
-    stopPeriodicSync();
-    syncTimer = setInterval(() => {
-      if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-        syncAllStateFromServer(getActiveCustomerId());
-      }
-    }, 8000);
-  }
-
-  function stopPeriodicSync() {
-    if (syncTimer) {
-      clearInterval(syncTimer);
-      syncTimer = null;
-    }
   }
 
   window.addEventListener('storage', (event) => {
@@ -1458,7 +3205,10 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-      syncAllStateFromServer(getActiveCustomerId());
+      syncOrdersFromServer(getActiveCustomerId());
     }
   });
 </script>
+
+</body>
+</html>
