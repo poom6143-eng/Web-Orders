@@ -284,6 +284,7 @@
       margin-bottom: 6px;
     }
 
+    /* การ์ดสินค้าแบบเดิม: แสดงชื่อ รหัส บาร์โค้ด จำนวน หน่วย และรายการที่สแกนแล้วเลื่อนลงล่างอัตโนมัติ */
     .product-cards-stack {
       display: flex;
       flex-direction: column;
@@ -361,6 +362,7 @@
       font-weight: 700;
     }
 
+    /* Mobile-first responsive adjustments for all phone screens */
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -463,7 +465,7 @@
       .scan-input-bar input {
         width: 100%;
         min-width: 0;
-        font-size: 16px;
+        font-size: 16px; /* Prevents iOS auto-zoom on input focus */
       }
       .product-pick-card {
         flex-direction: column;
@@ -513,9 +515,9 @@
   const LOCAL_DELETED_KEY = 'orders_web_deleted_order_ids_v1';
 
   let allOrders = [];
-  let activeTab = 'pending';
+  let activeTab = 'pending'; // 'pending' | 'completed'
   let expandedOrderId = null;
-  let localScanState = {};
+  let localScanState = {}; // { [orderId]: { [origIdx]: true } }
   let activeCameraOrderId = null;
   let html5QrScanner = null;
   let audioCtx = null;
@@ -582,6 +584,7 @@
     return st === 'จัดสินค้าเรียบร้อย' || st === 'จัดแล้ว' || st === 'completed';
   }
 
+  // ซ่อนออร์เดอร์ที่จัดเสร็จแล้ว หากเกินวันรับมาแล้ว 1 วัน
   function isExpiredAfterOneDay(order) {
     if (!isOrderCompleted(order)) return false;
     const match = String(order.delivery || '').match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -659,8 +662,9 @@
       }
 
       const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
-      const deletedSet = getDeletedOrderIds();
 
+      // ซิงก์สถานะที่จัดเสร็จแล้วลงตัวล็อกทันที เพื่อไม่ให้เด้งกลับมาเตรียมซ้ำ
+      const deletedSet = getDeletedOrderIds();
       const dedupMap = new Map();
       rawList.forEach(o => {
         const oid = String(o?.orderId || '').trim();
@@ -772,12 +776,13 @@
     }
   }
 
+  // คลิกเช็กสินค้าได้เฉพาะตอนกำลังจัด (ยังไม่เสร็จ) และไม่ให้ยกเลิกเมื่อสแกนแล้ว
   function markItemScanned(orderId, origIdx) {
     const order = allOrders.find(o => o.orderId === orderId);
     if (!order || isOrderCompleted(order)) return;
 
     if (!localScanState[orderId]) localScanState[orderId] = {};
-    if (localScanState[orderId][origIdx]) return;
+    if (localScanState[orderId][origIdx]) return; // สแกนแล้วห้ามยกเลิก
 
     localScanState[orderId][origIdx] = true;
     playBeep(true);
@@ -878,6 +883,7 @@
 
     const lockedItems = items.map(it => ({ ...it, scanned: true }));
 
+    // ล็อกฝั่งหน้าเว็บทันที ไม่ให้มีปุ่มยกเลิกสแกน และให้อยู่หน้าเตรียมออร์เดอร์ต่อ (ไม่สลับไปแท็บจัดแล้ว)
     addLockedCompletedId(orderId);
     order.status = 'จัดสินค้าเรียบร้อย';
     order.itemsJson = JSON.stringify(lockedItems);
@@ -939,6 +945,7 @@
       let detailHtml = '';
       if (isExpanded) {
         if (completed) {
+          // โหมดดูออร์เดอร์ที่จัดเสร็จแล้ว: แสดงการ์ดสินค้าอย่างเดียว ไม่มีปุ่มยกเลิกสแกน ไม่มีปุ่มจัดซ้ำ
           detailHtml = `
             <div class="detail-box">
               <div class="meta-box">
@@ -961,6 +968,7 @@
             </div>
           `;
         } else {
+          // จัดเรียงการ์ดสินค้า: รายการที่ยังไม่สแกนอยู่บน รายการที่สแกนแล้วเลื่อนลงไปอยู่ด้านล่างอัตโนมัติ
           const sortedWithIndex = items
             .map((it, origIdx) => ({
               it,
@@ -1050,9 +1058,44 @@
     panel.innerHTML = headerStrip + cardsHtml;
   }
 
+  // ซิงก์ข้อมูลข้ามแท็บ / หลังกลับเข้าหน้าจอ / หลัง Log in ซ้อน
+  let isSyncingOrders = false;
+  let lastSyncAt = 0;
+
+  async function syncOrdersSafely(force = false) {
+    const now = Date.now();
+    if (!force && (isSyncingOrders || now - lastSyncAt < 2500)) return;
+    isSyncingOrders = true;
+    try {
+      await loadOrders();
+      lastSyncAt = Date.now();
+    } finally {
+      isSyncingOrders = false;
+    }
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === LOCAL_COMPLETED_KEY || event.key === LOCAL_DELETED_KEY) {
+      const deletedSet = getDeletedOrderIds();
+      allOrders = allOrders.filter(o => !deletedSet.has(String(o.orderId || '').trim()));
+      renderScreen();
+      syncOrdersSafely(true);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncOrdersSafely(false);
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    syncOrdersSafely(false);
+  });
+
   window.addEventListener('DOMContentLoaded', () => {
-    loadOrders();
-    setInterval(loadOrders, 20000);
+    syncOrdersSafely(true);
+    setInterval(() => syncOrdersSafely(false), 15000);
   });
 </script>
 </body>
