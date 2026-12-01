@@ -1681,6 +1681,54 @@
       background-color: var(--lotus-green-dark);
     }
 
+    .cancel-modal-card {
+      border: 2px solid #d92d20;
+    }
+
+    .cancel-warn-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: #fee2e2;
+      color: #d92d20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(217, 45, 32, 0.22);
+    }
+
+    .cancel-modal-sub {
+      font-size: 13px;
+      color: #475467;
+      line-height: 1.45;
+    }
+
+    .cancel-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .modal-btn.cancel-confirm-btn {
+      background-color: #d92d20;
+      color: #ffffff;
+    }
+
+    .modal-btn.cancel-confirm-btn:hover {
+      background-color: #b42318;
+    }
+
+    .modal-btn.cancel-dismiss-btn {
+      background-color: #e2e8f0;
+      color: #102538;
+    }
+
+    .modal-btn.cancel-dismiss-btn:hover {
+      background-color: #cbd5e1;
+    }
+
     /* ================= Responsive สำหรับ Tablet & Mobile ================= */
     @media (max-width: 900px) {
       .product-grid {
@@ -2348,6 +2396,115 @@
         padding: 0 9px !important;
       }
     }
+
+    .order-right-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .order-right-rail .action-small-btn.history-view-btn,
+    .order-right-rail .action-small-btn.history-cancel-btn {
+      width: 100% !important;
+      margin-left: 0 !important;
+      justify-content: center !important;
+    }
+
+    .action-small-btn.history-cancel-btn {
+      background-color: #d92d20 !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+
+    .action-small-btn.history-cancel-btn:hover:not(:disabled) {
+      background-color: #b42318 !important;
+    }
+
+    .action-small-btn.history-cancel-btn:disabled {
+      background-color: #cbd5e1 !important;
+      color: #64748b !important;
+      cursor: not-allowed !important;
+      opacity: 0.75;
+    }
+
+    .order-cancelled-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background-color: #fee2e2;
+      color: #b91c1c;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid #fecaca;
+      text-align: center;
+    }
+
+    .order-status-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .order-status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #475467;
+      white-space: nowrap;
+    }
+
+    .order-status-item.is-done {
+      color: var(--lotus-green-dark);
+    }
+
+    .status-circle {
+      width: 13px;
+      height: 13px;
+      min-width: 13px;
+      border-radius: 999px;
+      border: 1.6px solid #94a3b8;
+      background-color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .status-circle.is-done {
+      border-color: var(--lotus-green);
+      background-color: var(--lotus-green);
+    }
+
+    @media (max-width: 768px) {
+      .order-status-stack {
+        padding: 4px 5px;
+        gap: 3px;
+      }
+
+      .order-status-item {
+        font-size: 10px;
+        gap: 4px;
+      }
+
+      .status-circle {
+        width: 12px;
+        height: 12px;
+        min-width: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2594,12 +2751,33 @@
   </div>
 </div>
 
+<!-- ป๊อปอัปยืนยันการยกเลิกคำสั่งซื้อกลางหน้าจอ -->
+<div id="cancelConfirmModal" class="modal-backdrop" onclick="if(event.target===this) closeCancelConfirmModal()">
+  <div class="modal-card cancel-modal-card">
+    <div class="cancel-warn-circle">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+    </div>
+    <div class="modal-title">ยืนยันการยกเลิกคำสั่งซื้อ</div>
+    <div class="cancel-modal-sub" id="cancelConfirmModalText"></div>
+    <div class="cancel-modal-actions">
+      <button type="button" class="modal-btn cancel-dismiss-btn" onclick="closeCancelConfirmModal()">
+        <span>ปิด</span>
+      </button>
+      <button type="button" class="modal-btn cancel-confirm-btn" onclick="confirmCancelOrderExecution()">
+        <span>ยืนยันยกเลิก</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
 
   const CACHE_KEY = 'order_app_cache_v3';
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
   const CLEARED_ORDERS_KEY = 'order_app_cleared_orders_v1';
+  const CANCELLED_ORDERS_KEY = 'order_app_cancelled_orders_v1';
+  const ORDER_CANCEL_WINDOW_MS = 60 * 60 * 1000;
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -2727,6 +2905,54 @@
     } catch (_) {}
   }
 
+  function playFailSound1() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      // เสียงที่ 1: Classic Sad Trombone / Fail (โน้ตไล่ระดับเสียงต่ำลง 4 จังหวะแบบเฟล)
+      const failNotes = [
+        { freq: 311.13, start: 0.00, duration: 0.24, slideTo: 293.66, peak: 0.16 }, // D#4 -> D4
+        { freq: 293.66, start: 0.26, duration: 0.24, slideTo: 277.18, peak: 0.16 }, // D4 -> C#4
+        { freq: 277.18, start: 0.52, duration: 0.24, slideTo: 261.63, peak: 0.16 }, // C#4 -> C4
+        { freq: 261.63, start: 0.78, duration: 0.58, slideTo: 220.00, peak: 0.18 }  // C4 -> A3 (ลากหางเสียงตก)
+      ];
+
+      failNotes.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        osc.frequency.exponentialRampToValueAtTime(n.slideTo, now + n.start + n.duration);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now + n.start);
+        filter.frequency.exponentialRampToValueAtTime(480, now + n.start + n.duration);
+
+        gain.gain.setValueAtTime(0.0001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.025);
+        gain.gain.setValueAtTime(n.peak * 0.85, now + n.start + n.duration * 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.duration + 0.03);
+      });
+    } catch (_) {}
+  }
+
   function formatMoney2(val) {
     const num = Number(val || 0);
     const safeNum = Number.isFinite(num) ? num : 0;
@@ -2837,6 +3063,9 @@
     if (msg) {
       noteEl.textContent = msg;
       noteEl.classList.add('active');
+      if (targetId !== 'summaryValidationNote') {
+        playFailSound1();
+      }
     } else {
       noteEl.textContent = '';
       noteEl.classList.remove('active');
@@ -3068,6 +3297,66 @@
     renderSavedHistoryList(selectedHistoryIndex);
   }
 
+  function parseOrderStageFlags(rec = {}) {
+    const isTruthyFlag = (val) => {
+      if (val === true || val === 1) return true;
+      const s = String(val ?? '').trim().toLowerCase();
+      return ['true', '1', 'yes', 'y', 'done', 'completed', 'checked', 'รับแล้ว', 'รับออร์เดอร์แล้ว', 'เปิดบิลแล้ว', 'จัดส่งแล้ว', 'ส่งแล้ว'].includes(s);
+    };
+
+    const statusText = String(rec.status || rec.orderStatus || rec.stage || '').trim().toLowerCase();
+
+    let accepted = isTruthyFlag(
+      rec.accepted ?? rec.received ?? rec.orderAccepted ?? rec.isAccepted ?? rec.step1 ?? rec.รับออร์เดอร์
+    );
+    let billed = isTruthyFlag(
+      rec.billed ?? rec.invoiced ?? rec.billOpened ?? rec.isBilled ?? rec.step2 ?? rec.เปิดบิล
+    );
+    let shipped = isTruthyFlag(
+      rec.shipped ?? rec.delivered ?? rec.dispatched ?? rec.isShipped ?? rec.step3 ?? rec.จัดส่ง
+    );
+
+    if (statusText) {
+      if (statusText.includes('จัดส่ง') || statusText.includes('ส่งแล้ว') || statusText.includes('ship') || statusText.includes('deliver')) {
+        accepted = true;
+        billed = true;
+        shipped = true;
+      } else if (statusText.includes('เปิดบิล') || statusText.includes('บิล') || statusText.includes('bill') || statusText.includes('invoice')) {
+        accepted = true;
+        billed = true;
+      } else if (statusText.includes('รับออร์เดอร์') || statusText.includes('รับออเดอร์') || statusText.includes('รับแล้ว') || statusText.includes('accept') || statusText.includes('confirm')) {
+        accepted = true;
+      }
+    }
+
+    if (shipped) billed = true;
+    if (billed) accepted = true;
+
+    return { accepted, billed, shipped };
+  }
+
+  function renderOrderStatusStackHtml(record = {}) {
+    const flags = parseOrderStageFlags(record);
+    const stages = [
+      { key: 'accepted', label: 'รับออร์เดอร์', done: flags.accepted },
+      { key: 'billed', label: 'เปิดบิล', done: flags.billed },
+      { key: 'shipped', label: 'จัดส่ง', done: flags.shipped }
+    ];
+
+    const checkSvg = `<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    return `
+      <div class="order-status-stack" onclick="event.stopPropagation();" aria-label="สถานะออร์เดอร์">
+        ${stages.map(st => `
+          <div class="order-status-item ${st.done ? 'is-done' : ''}">
+            <span class="status-circle ${st.done ? 'is-done' : ''}">${st.done ? checkSvg : ''}</span>
+            <span>${st.label}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function renderSavedHistoryList(selectedIndex = selectedHistoryIndex) {
     const custId = getActiveCustomerId();
     const detailBox = document.getElementById('historyDetailView');
@@ -3185,16 +3474,184 @@
               <div class="order-meta-row"><strong>จำนวนสินค้าทั้งหมด :</strong> ${totalQtyVal} ชิ้น | ${itemCountVal} รายการ</div>
               <div class="order-meta-row"><strong>ยอดรวม :</strong> <span style="color:#d92d20;font-weight:800;">${formattedTotal}</span></div>
             </div>
-            <button type="button" class="action-small-btn history-view-btn" style="flex-shrink:0;" onclick="event.stopPropagation(); openInvoiceScreen(${idx})" title="เปิดหน้าใบสั่งซื้อ">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>View</span>
-            </button>
+            <div class="order-right-rail">
+              <button type="button" class="action-small-btn history-view-btn" style="flex-shrink:0;" onclick="event.stopPropagation(); openInvoiceScreen(${idx})" title="เปิดหน้าใบสั่งซื้อ">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>View</span>
+              </button>
+              ${renderOrderStatusStackHtml(record)}
+              ${renderOrderCancelActionHtml(record, idx)}
+            </div>
           </div>
         </div>
       `;
     }).join('');
 
     detailBox.innerHTML = `<div class="history-record-list">${cardsHtml}</div>`;
+  }
+
+  function getOrderCreatedTimestampMs(record = {}) {
+    const idStr = String(record.id || record.orderId || '').trim();
+    const idMatch = idStr.match(/^ORD-(\d{10,15})$/i);
+    if (idMatch) {
+      const num = Number(idMatch[1]);
+      if (Number.isFinite(num) && num > 1000000000000) return num;
+    }
+    const dStr = cleanDisplayText(record.orderDate);
+    const tStr = cleanDisplayText(record.orderTime);
+    const dMatch = dStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (dMatch) {
+      let dd = parseInt(dMatch[1], 10);
+      let mm = parseInt(dMatch[2], 10) - 1;
+      let yyyy = parseInt(dMatch[3], 10);
+      if (yyyy > 2400) yyyy -= 543;
+      const tMatch = tStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      const hh = tMatch ? parseInt(tMatch[1], 10) : 0;
+      const min = tMatch ? parseInt(tMatch[2], 10) : 0;
+      const ss = tMatch && tMatch[3] ? parseInt(tMatch[3], 10) : 0;
+      const dt = new Date(yyyy, mm, dd, hh, min, ss);
+      if (!Number.isNaN(dt.getTime())) return dt.getTime();
+    }
+    return 0;
+  }
+
+  function getCancelledOrderIdSet(custId = '') {
+    try {
+      const raw = localStorage.getItem(CANCELLED_ORDERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== 'object') return new Set();
+      if (custId) {
+        const arr = parsed[String(custId).trim().toLowerCase()];
+        return new Set(Array.isArray(arr) ? arr.map(v => String(v).trim()).filter(Boolean) : []);
+      }
+      const all = [];
+      Object.values(parsed).forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(v => all.push(String(v).trim()));
+      });
+      return new Set(all.filter(Boolean));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function recordCancelledOrderId(custId, orderId) {
+    const cleanCust = String(custId || '').trim().toLowerCase();
+    const cleanId = String(orderId || '').trim();
+    if (!cleanCust || !cleanId) return;
+    try {
+      const raw = localStorage.getItem(CANCELLED_ORDERS_KEY);
+      const parsed = raw && typeof JSON.parse(raw) === 'object' ? JSON.parse(raw) : {};
+      const existing = Array.isArray(parsed[cleanCust]) ? parsed[cleanCust] : [];
+      parsed[cleanCust] = Array.from(new Set([...existing, cleanId])).slice(-300);
+      localStorage.setItem(CANCELLED_ORDERS_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  function isOrderCancelled(record = {}) {
+    const recId = String(record.id || record.orderId || '').trim();
+    const custId = String(record.custId || getActiveCustomerId() || '').trim();
+    if (recId && getCancelledOrderIdSet(custId).has(recId)) return true;
+    if (record.cancelled === true || record.isCancelled === true) return true;
+    const st = String(record.status || record.orderStatus || record.stage || '').trim().toLowerCase();
+    return st.includes('ยกเลิก') || st.includes('cancel');
+  }
+
+  function canCancelOrderWithinOneHour(record = {}) {
+    if (isOrderCancelled(record)) return false;
+    const flags = parseOrderStageFlags(record);
+    if (flags.billed || flags.shipped) return false;
+    const createdMs = getOrderCreatedTimestampMs(record);
+    if (!createdMs) return true;
+    return (Date.now() - createdMs) <= ORDER_CANCEL_WINDOW_MS;
+  }
+
+  function renderOrderCancelActionHtml(record = {}, idx = 0) {
+    if (isOrderCancelled(record)) {
+      return `<div class="order-cancelled-pill">ยกเลิกแล้ว</div>`;
+    }
+    const allowed = canCancelOrderWithinOneHour(record);
+    const titleText = allowed
+      ? 'ยกเลิกออร์เดอร์ (ภายใน 1 ชม. นับจากเวลาสั่ง)'
+      : 'เกินกำหนดยกเลิก 1 ชม. หรือดำเนินการเปิดบิล/จัดส่งแล้ว';
+    return `
+      <button
+        type="button"
+        class="action-small-btn history-cancel-btn"
+        style="flex-shrink:0;"
+        ${allowed ? '' : 'disabled'}
+        onclick="event.stopPropagation(); cancelOrderFromHistory(${idx})"
+        title="${titleText}"
+      >
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Cancel</span>
+      </button>
+    `;
+  }
+
+  let pendingCancelOrderContext = null;
+
+  function closeCancelConfirmModal() {
+    pendingCancelOrderContext = null;
+    document.getElementById('cancelConfirmModal')?.classList.remove('active');
+  }
+
+  function cancelOrderFromHistory(recordIdx = 0) {
+    const custId = getActiveCustomerId();
+    const records = getCustomerSavedOrders(custId);
+    const record = records[recordIdx];
+    if (!record) return;
+
+    const orderId = String(record.id || record.orderId || '').trim();
+    if (!orderId) return;
+
+    if (!canCancelOrderWithinOneHour(record)) {
+      renderSavedHistoryList(recordIdx);
+      return;
+    }
+
+    pendingCancelOrderContext = { custId, orderId, recordIdx };
+    const textEl = document.getElementById('cancelConfirmModalText');
+    if (textEl) {
+      textEl.innerHTML = `ต้องการยกเลิกเลขคำสั่งซื้อ <strong style="color:#102538;">${escapeHtml(orderId)}</strong> ใช่หรือไม่?<br><span style="color:#d92d20;font-weight:700;">เมื่อยกเลิกแล้วรายการจะหายออกจากหน้าจัดเตรียมสินค้าทันที</span>`;
+    }
+    playFailSound1();
+    document.getElementById('cancelConfirmModal')?.classList.add('active');
+  }
+
+  async function confirmCancelOrderExecution() {
+    if (!pendingCancelOrderContext) return;
+    const { custId, orderId } = pendingCancelOrderContext;
+    closeCancelConfirmModal();
+
+    recordCancelledOrderId(custId, orderId);
+    recordClearedOrderIds(custId, [orderId]);
+    checkedHistoryOrderIds.delete(orderId);
+
+    const remaining = getAllSavedOrders().filter(rec => {
+      const recCust = String(rec.custId || '').trim().toLowerCase();
+      const recId = String(rec.id || rec.orderId || '').trim();
+      if (recCust !== custId.toLowerCase()) return true;
+      return recId !== orderId;
+    });
+    setAllSavedOrders(remaining);
+    renderSavedHistoryList(0);
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'cancelOrder',
+          custId: custId,
+          sessionToken: activeSessionToken || getOrCreateSessionToken(custId),
+          orderId: orderId,
+          orderIds: [orderId],
+          status: 'ยกเลิกออร์เดอร์',
+          cancelledAt: new Date().toISOString()
+        })
+      });
+    } catch (_) {}
   }
 
   function openInvoiceScreen(recordIdx = 0) {
@@ -3609,6 +4066,9 @@
     if (!el) return;
     el.textContent = text || '';
     el.classList.toggle('info', type === 'info');
+    if (text && type === 'error') {
+      playFailSound1();
+    }
   }
 
   function findCustomerByCode(rawCode) {
@@ -4357,7 +4817,10 @@
 
   function mergeAndSaveOrders(serverOrders = [], custId = '') {
     const targetCust = String(custId || '').trim().toLowerCase();
-    const clearedSet = getClearedOrderIdSet(targetCust);
+    const clearedSet = new Set([
+      ...getClearedOrderIdSet(targetCust),
+      ...getCancelledOrderIdSet(targetCust)
+    ]);
     const localAll = getAllSavedOrders();
     const map = new Map();
 
@@ -4375,6 +4838,7 @@
         const resolvedCustName = String(rec.custName || custParts[1] || '-').trim();
         const itemsArr = Array.isArray(rec.items) ? rec.items : [];
         const totalQty = Number(rec.totalQty || itemsArr.reduce((sum, it) => sum + Number(it.qty || 0), 0));
+        const stageFlags = parseOrderStageFlags(rec);
 
         const normalized = {
           id: key,
@@ -4390,6 +4854,9 @@
           totalAmount: formatMoney2(String(rec.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
           totalQty,
           itemCount: Number(rec.itemCount || itemsArr.length),
+          accepted: stageFlags.accepted,
+          billed: stageFlags.billed,
+          shipped: stageFlags.shipped,
           items: itemsArr
         };
         map.set(key, normalized);
