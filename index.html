@@ -3241,6 +3241,47 @@
         }).join('')
       : `<tr><td colspan="4" style="text-align:center;color:#6b7280;padding:14px;">ไม่พบรายการสินค้าในใบสั่งซื้อนี้</td></tr>`;
 
+    const orderDateText = cleanDisplayText(record.orderDate);
+    const orderTimeText = cleanDisplayText(record.orderTime);
+    const rawRemarkOrSlot = String(record.remark || '').trim();
+    const slotMatch = rawRemarkOrSlot.match(/ประเภท:\s*([^|]+)\s*\|\s*เวลา:\s*(.+)$/i);
+    const parsedDeliveryFromRemark = slotMatch ? String(slotMatch[1] || '').trim() : '';
+    const parsedTimeFromRemark = slotMatch ? String(slotMatch[2] || '').trim() : '';
+
+    const pickupDateText = cleanDisplayText(record.pickupDate);
+    const pickupTimeRawClean = cleanDisplayText(record.pickupTime);
+    let pickupTimeText = (pickupTimeRawClean && pickupTimeRawClean !== '-' && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(pickupTimeRawClean))
+      ? pickupTimeRawClean
+      : (parsedTimeFromRemark || '');
+
+    let trailingRemarkFromTime = '';
+    if (pickupTimeText && pickupTimeText.includes('|')) {
+      const parts = pickupTimeText.split('|').map(s => s.trim()).filter(Boolean);
+      const timeIdx = parts.findIndex(p => /\d{1,2}:\d{2}|น\./i.test(p));
+      if (timeIdx >= 0) {
+        pickupTimeText = parts[timeIdx];
+        const rest = parts.filter((_, i) => i !== timeIdx && !/^ประเภท:/i.test(parts[i]));
+        if (rest.length > 0) trailingRemarkFromTime = rest.join(' | ');
+      } else if (parts.length > 1) {
+        pickupTimeText = parts[0];
+        trailingRemarkFromTime = parts.slice(1).join(' | ');
+      }
+    }
+
+    const pickupSlotText = (pickupDateText && pickupDateText !== '-' && pickupTimeText && pickupTimeText !== '-')
+      ? `${pickupDateText} | ${pickupTimeText}`
+      : (pickupTimeText && pickupTimeText !== '-' ? pickupTimeText : (pickupDateText || '-'));
+
+    const deliveryTypeRaw = String(record.deliveryType || '').trim();
+    const deliveryTypeText = (deliveryTypeRaw && deliveryTypeRaw !== '-')
+      ? deliveryTypeRaw
+      : (parsedDeliveryFromRemark || '-');
+
+    const baseRemark = slotMatch ? '' : rawRemarkOrSlot;
+    const remarkText = (baseRemark && baseRemark !== '-')
+      ? baseRemark
+      : (trailingRemarkFromTime && trailingRemarkFromTime !== '-' ? trailingRemarkFromTime : '-');
+
     const bodyEl = document.getElementById('invoiceBodyView');
     if (bodyEl) {
       bodyEl.innerHTML = `
@@ -3249,14 +3290,14 @@
             <div class="inv-cust-block">
               <div><strong>ลูกค้า:</strong> ${escapeHtml(record.custId || '-')} | ${escapeHtml(record.custName || '-')}</div>
               <div><strong>ที่อยู่จัดส่ง:</strong> ${escapeHtml(record.address || '-')}</div>
-              <div><strong>หมายเหตุ:</strong> ${escapeHtml(record.remark || '-')}</div>
+              <div><strong>หมายเหตุ:</strong> ${escapeHtml(remarkText)}</div>
             </div>
             <table class="inv-meta-table">
               <tr><td>หมายเลขคำสั่งซื้อ</td><td>${escapeHtml(record.id || '-')}</td></tr>
-              <tr><td>วันสั่ง</td><td>${escapeHtml(record.orderDate || '-')}</td></tr>
-              <tr><td>เวลาสั่ง</td><td>${escapeHtml(record.orderTime || '-')}</td></tr>
-              <tr><td>วัน-เวลารับ</td><td>${escapeHtml(record.pickupDate || '-')} | ${escapeHtml(record.pickupTime || '-')}</td></tr>
-              <tr><td>การจัดส่ง</td><td>${escapeHtml(record.deliveryType || '-')}</td></tr>
+              <tr><td>วันสั่ง</td><td>${escapeHtml(orderDateText)}</td></tr>
+              <tr><td>เวลาสั่ง</td><td>${escapeHtml(orderTimeText)}</td></tr>
+              <tr><td>วัน-เวลารับ</td><td>${escapeHtml(pickupSlotText)}</td></tr>
+              <tr><td>การจัดส่ง</td><td>${escapeHtml(deliveryTypeText)}</td></tr>
             </table>
           </div>
 
@@ -3279,7 +3320,7 @@
           <div class="inv-summary-box">
             <div class="inv-summary-row">
               <span>จำนวนรายการสินค้า:</span>
-              <span>${items.length} รายการ (${totalQty} ชิ้น)</span>
+              <span>${items.length} รายการ | ${totalQty} ชิ้น</span>
             </div>
             <div class="inv-summary-row">
               <span>ราคามูลค่าสินค้า:</span>
