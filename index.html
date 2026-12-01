@@ -3314,7 +3314,7 @@
     const isTruthyFlag = (val) => {
       if (val === true || val === 1) return true;
       const s = String(val ?? '').trim().toLowerCase();
-      return ['true', '1', 'yes', 'y', 'done', 'completed', 'checked', 'รับแล้ว', 'รับออร์เดอร์แล้ว', 'เปิดบิลแล้ว', 'จัดส่งแล้ว', 'ส่งแล้ว'].includes(s);
+      return ['true', '1', 'yes', 'y', 'done', 'completed', 'checked', 'รับแล้ว', 'รับออร์เดอร์แล้ว', 'เปิดบิล', 'เปิดบิลแล้ว', 'จัดส่งแล้ว', 'ส่งแล้ว'].includes(s);
     };
 
     const statusText = String(rec.status || rec.orderStatus || rec.stage || '').trim().toLowerCase();
@@ -3334,7 +3334,7 @@
         accepted = true;
         billed = true;
         shipped = true;
-      } else if (statusText.includes('เปิดบิล') || statusText.includes('บิล') || statusText.includes('bill') || statusText.includes('invoice')) {
+      } else if (statusText.includes('เปิดบิล') || statusText.includes('จัดสินค้าเรียบร้อย') || statusText.includes('บิล') || statusText.includes('bill') || statusText.includes('invoice')) {
         accepted = true;
         billed = true;
       } else if (statusText.includes('รับออร์เดอร์') || statusText.includes('รับออเดอร์') || statusText.includes('รับแล้ว') || statusText.includes('accept') || statusText.includes('confirm')) {
@@ -3583,18 +3583,36 @@
     if (isOrderCancelled(record)) {
       return `<div class="order-cancelled-pill">ยกเลิกแล้ว</div>`;
     }
-    const allowed = canCancelOrderWithinOneHour(record);
-    const titleText = allowed
-      ? 'ยกเลิกออร์เดอร์ (ภายใน 1 ชม. นับจากเวลาสั่ง)'
-      : 'เกินกำหนดยกเลิก 1 ชม. หรือดำเนินการเปิดบิล/จัดส่งแล้ว';
+    const flags = parseOrderStageFlags(record);
+    const createdMs = getOrderCreatedTimestampMs(record);
+    const isExpiredOverOneHour = createdMs > 0 && ((Date.now() - createdMs) > ORDER_CANCEL_WINDOW_MS);
+
+    if (isExpiredOverOneHour) {
+      return '';
+    }
+
+    if (flags.billed || flags.shipped) {
+      return `
+        <button
+          type="button"
+          class="action-small-btn history-cancel-btn"
+          style="flex-shrink:0;"
+          disabled
+          title="เปิดบิลแล้ว ไม่สามารถยกเลิกออร์เดอร์ได้"
+        >
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Cancel</span>
+        </button>
+      `;
+    }
+
     return `
       <button
         type="button"
         class="action-small-btn history-cancel-btn"
         style="flex-shrink:0;"
-        ${allowed ? '' : 'disabled'}
         onclick="event.stopPropagation(); cancelOrderFromHistory(${idx})"
-        title="${titleText}"
+        title="ยกเลิกออร์เดอร์ (ภายใน 1 ชม. นับจากเวลาสั่ง)"
       >
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span>Cancel</span>
@@ -3618,7 +3636,8 @@
     const orderId = String(record.id || record.orderId || '').trim();
     if (!orderId) return;
 
-    if (!canCancelOrderWithinOneHour(record)) {
+    const flags = parseOrderStageFlags(record);
+    if (flags.billed || flags.shipped || !canCancelOrderWithinOneHour(record)) {
       renderSavedHistoryList(recordIdx);
       return;
     }
@@ -4860,6 +4879,9 @@
         }
 
         const prevLocal = map.get(key) || {};
+        const isServerBilled = Boolean(stageFlags.billed || prevLocal.billed);
+        const isServerShipped = Boolean(stageFlags.shipped || prevLocal.shipped);
+        const resolvedStatusText = rawStatusText || (isServerShipped ? 'จัดส่ง' : (isServerBilled ? 'เปิดบิล' : (prevLocal.status || 'รับออร์เดอร์')));
         const normalized = {
           ...prevLocal,
           id: key,
@@ -4875,11 +4897,11 @@
           totalAmount: formatMoney2(String(rec.totalAmount || prevLocal.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
           totalQty: totalQty || prevLocal.totalQty || 0,
           itemCount: itemsArr.length || prevLocal.itemCount || 0,
-          status: rawStatusText || prevLocal.status || '',
+          status: resolvedStatusText,
           cancelled: Boolean(isServerCancelled || localCancelledSet.has(key)),
-          accepted: isServerCancelled ? false : Boolean(stageFlags.accepted || prevLocal.accepted),
-          billed: isServerCancelled ? false : Boolean(stageFlags.billed || prevLocal.billed),
-          shipped: isServerCancelled ? false : Boolean(stageFlags.shipped || prevLocal.shipped),
+          accepted: isServerCancelled ? false : Boolean(stageFlags.accepted || isServerBilled || isServerShipped || prevLocal.accepted),
+          billed: isServerCancelled ? false : isServerBilled,
+          shipped: isServerCancelled ? false : isServerShipped,
           items: itemsArr.length > 0 ? itemsArr : (prevLocal.items || [])
         };
         map.set(key, normalized);
@@ -4950,4 +4972,3 @@
 
 </body>
 </html>
-กำลังวิเคราะห์
