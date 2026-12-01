@@ -241,7 +241,6 @@
       min-height: 40px;
     }
 
-
     .fullscreen-detail-mode .user-bar,
     .fullscreen-detail-mode #mainPanel > .summary-strip,
     .fullscreen-detail-mode #mainPanel > .order-search-bar,
@@ -267,7 +266,6 @@
       box-shadow: 0 4px 14px rgba(16, 37, 56, 0.08);
     }
 
-    /* Batch Add Products Styles */
     .batch-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -452,7 +450,6 @@
       border: 1px solid #fecaca;
     }
 
-    /* Order Card — รูปที่ 1 Layout (Lotus's Green Border + Left Checkbox + Meta Details + Right View/Status/Cancel) */
     .order-card {
       border: 1.5px solid var(--lotus-green);
       border-radius: 10px;
@@ -489,16 +486,6 @@
       gap: 10px;
       min-width: 0;
       flex: 1 1 auto;
-    }
-
-    .order-card-checkbox {
-      width: 19px;
-      height: 19px;
-      min-width: 19px;
-      margin-top: 2px;
-      accent-color: var(--lotus-green);
-      cursor: pointer;
-      border-radius: 4px;
     }
 
     .order-info-list {
@@ -558,12 +545,8 @@
       width: 100%;
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    .card-view-btn:hover {
-      background: #1b3854;
-    }
-    .card-view-btn:active {
-      transform: scale(0.98);
-    }
+    .card-view-btn:hover { background: #1b3854; }
+    .card-view-btn:active { transform: scale(0.98); }
 
     .card-cancel-btn {
       background: var(--danger);
@@ -582,18 +565,30 @@
       min-height: 36px;
       white-space: nowrap;
       width: 100%;
-      transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    .card-cancel-btn:hover:not(:disabled) {
-      background: #b42318;
+    .card-cancel-btn:hover:not(:disabled) { background: #b42318; }
+    .card-cancel-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .card-deliver-btn {
+      background: var(--lotus-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      white-space: nowrap;
+      width: 100%;
     }
-    .card-cancel-btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-    .card-cancel-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .card-deliver-btn:hover:not(:disabled) { background: var(--lotus-green-dark); }
+    .card-deliver-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .picking-toolbar-row {
       display: flex;
@@ -918,7 +913,6 @@
         font-size: 12.5px;
       }
 
-      /* Mobile Card-based Batch Form */
       .batch-table-wrap {
         border: none;
         max-height: none;
@@ -1028,104 +1022,88 @@
       }
     }
 
-    /* Mobile-first ergonomics & thumb-friendly touch targets */
     @media (max-width: 768px) {
       body {
         font-size: 15px;
         line-height: 1.45;
       }
-
       .top-header {
         padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
         gap: 6px;
         box-shadow: 0 2px 8px rgba(16, 37, 56, 0.08);
       }
-
       .tab-btn {
         min-height: 40px;
         padding: 7px 10px;
         font-size: 12px;
         border-radius: 9px;
       }
-
       .user-bar {
         padding: 10px 12px;
         border-radius: 12px;
         gap: 8px;
       }
-
       .user-status {
         font-size: 13.5px;
       }
-
       .refresh-btn {
         min-height: 40px;
         padding: 7px 12px;
         font-size: 12.5px;
         border-radius: 9px;
       }
-
       .panel-card {
         padding: 12px;
         border-radius: 14px;
       }
-
       .summary-strip {
         padding: 10px 12px;
         border-radius: 10px;
         font-size: 13px;
       }
-
       .order-search-bar {
         gap: 8px;
         margin-bottom: 12px;
       }
-
       .order-search-input {
         min-height: 44px;
         padding: 10px 13px;
         font-size: 16px;
         border-radius: 10px;
       }
-
       .order-search-clear-btn {
         min-height: 44px;
         padding: 10px 14px;
         font-size: 13.5px;
         border-radius: 10px;
       }
-
       .order-card {
         padding: 12px;
         margin-bottom: 12px;
         border-radius: 11px;
         gap: 10px;
       }
-
       .order-info-list {
         font-size: 12.5px;
         line-height: 1.45;
         gap: 3px;
       }
-
       .order-card-right {
         width: 106px;
         gap: 6px;
       }
-
       .card-view-btn,
-      .card-cancel-btn {
+      .card-cancel-btn,
+      .card-deliver-btn {
         min-height: 36px;
         font-size: 12.5px;
         padding: 6px 8px;
       }
-
       .detail-box {
         padding: 11px;
         border-radius: 11px;
         gap: 10px;
       }
-
       .product-pick-card {
         flex-direction: column;
         align-items: stretch;
@@ -1133,176 +1111,34 @@
         border-radius: 11px;
         gap: 9px;
       }
-
       .pick-card-name {
         font-size: 13.5px;
         line-height: 1.4;
       }
-
       .pick-card-sub {
         font-size: 12px;
         line-height: 1.35;
       }
-
       .pick-card-qty {
         font-size: 13px;
         margin-top: 2px;
       }
-
       .product-pick-card .dark-btn {
         width: 100%;
         min-height: 42px;
         font-size: 13px;
         border-radius: 9px;
       }
-
       .product-pick-card .status-pill-done {
         align-self: flex-start;
         min-height: 36px;
         font-size: 12.5px;
         border-radius: 8px;
       }
-
       .green-btn, .yellow-btn {
         min-height: 42px;
         font-size: 13.5px;
         border-radius: 9px;
-      }
-
-      /* Batch add products mobile card layout */
-      .batch-toolbar {
-        padding: 10px;
-        border-radius: 11px;
-        gap: 8px;
-      }
-
-      .batch-toolbar-left, .batch-toolbar-right {
-        width: 100%;
-        gap: 7px;
-      }
-
-      .batch-toolbar-left .yellow-btn,
-      .batch-toolbar-left .mini-btn,
-      .batch-toolbar-right .mini-btn {
-        flex: 1 1 calc(50% - 4px);
-        justify-content: center;
-        min-height: 40px;
-        font-size: 12.5px;
-        border-radius: 9px;
-      }
-
-      .scan-input-bar {
-        gap: 7px;
-      }
-
-      .scan-input-bar input {
-        flex: 1 1 100%;
-        min-height: 44px;
-        font-size: 16px;
-        border-radius: 10px;
-      }
-
-      .scan-input-bar .dark-btn,
-      .scan-input-bar .yellow-btn {
-        flex: 1 1 calc(50% - 4px);
-        min-height: 42px;
-        font-size: 13px;
-        border-radius: 9px;
-      }
-
-      .batch-table-wrap {
-        border: none;
-        max-height: none;
-        overflow: visible;
-      }
-
-      .batch-table, .batch-table tbody, .batch-table tr, .batch-table td {
-        display: block;
-        width: 100%;
-        min-width: 0;
-      }
-
-      .batch-table thead {
-        display: none;
-      }
-
-      .batch-table tbody tr {
-        border: 1.5px solid var(--border-soft);
-        border-radius: 12px;
-        padding: 12px;
-        margin-bottom: 12px;
-        background: #ffffff;
-        position: relative;
-        box-shadow: 0 2px 6px rgba(16, 37, 56, 0.05);
-      }
-
-      .batch-table tbody tr.row-filled {
-        background: #f0fdf9;
-        border-color: var(--lotus-green);
-      }
-
-      .batch-table tbody td {
-        border: none;
-        padding: 5px 0;
-      }
-
-      .batch-table tbody td.row-num-cell {
-        text-align: left;
-        width: auto;
-        font-size: 13px;
-        font-weight: 800;
-        color: var(--lotus-green-dark);
-        padding-bottom: 7px;
-        margin-bottom: 5px;
-        padding-right: 36px;
-        border-bottom: 1px dashed var(--border-soft);
-      }
-
-      .batch-table tbody td.row-num-cell::before {
-        content: 'รายการที่ #';
-      }
-
-      .batch-table tbody td[data-label]::before {
-        content: attr(data-label);
-        display: block;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--text-muted);
-        margin-bottom: 3px;
-      }
-
-      .batch-table tbody td:last-child {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        width: auto;
-        padding: 0;
-      }
-
-      .del-row-btn {
-        min-width: 34px;
-        min-height: 34px;
-        font-size: 18px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .cell-input {
-        background: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 9px 11px;
-        font-size: 16px;
-        min-height: 42px;
-      }
-
-      .scan-mini-icon {
-        min-height: 42px;
-        min-width: 42px;
-        padding: 6px 10px;
-        font-size: 15px;
-        border-radius: 8px;
       }
     }
 
@@ -1388,9 +1224,7 @@
       min-height: 34px;
       white-space: nowrap;
     }
-    .cut-item-btn:hover {
-      background: #ffe4e6;
-    }
+    .cut-item-btn:hover { background: #ffe4e6; }
     .product-pick-card.cut-item {
       background: #fef2f2;
       border-color: #fca5a5;
@@ -1445,11 +1279,76 @@
       border-color: #f87171 !important;
       background: #fff5f5 !important;
     }
+
+    /* Added History Action Toolbar Styles matching order history page */
+    .history-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .history-select-all-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+    .history-btns-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-save-btn {
+      background: var(--lotus-green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .history-save-btn:hover { background: var(--lotus-green-dark); }
+    .history-clear-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .history-clear-btn:hover { background: #b42318; }
+    .order-card-checkbox {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      margin-top: 2px;
+      accent-color: var(--lotus-green);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-<!-- หน้าหลัก: รับออร์เดอร์ / จัดแล้ว -->
 <div id="pickingPageView">
   <header class="top-header">
     <div class="brand-group">
@@ -1485,7 +1384,6 @@
   </div>
 </div>
 
-<!-- หน้าแยก: แอดสินค้าเข้าระบบ -->
 <div id="addProductPageView" style="display:none;">
   <header class="top-header" style="background:var(--ink-dark); border-bottom-color:#0b1926;">
     <div class="brand-group">
@@ -1512,6 +1410,8 @@
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV-OU3V0eHblsXYXzFPgjIaVnI7JpHplmROFrmpgY_fRNUt-KYFPNHFt21nv9za1vH/exec';
   const LOCAL_COMPLETED_KEY = 'orders_web_locked_completed_ids_v1';
   const LOCAL_DELETED_KEY = 'orders_web_deleted_order_ids_v1';
+  const LOCAL_HISTORY_SAVED_KEY = 'orders_web_picking_history_saved_v1';
+  const LOCAL_DELIVERED_KEY = 'orders_web_delivered_order_ids_v1';
   const BATCH_LIMIT = 100;
 
   let allOrders = [];
@@ -1634,6 +1534,33 @@
     } catch (_) {}
   }
 
+  function getDeliveredOrderIds() {
+    try {
+      const raw = localStorage.getItem(LOCAL_DELIVERED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addDeliveredOrderId(orderId) {
+    const set = getDeliveredOrderIds();
+    set.add(String(orderId));
+    try {
+      localStorage.setItem(LOCAL_DELIVERED_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  function isOrderDelivered(order) {
+    const oid = String(order?.orderId || '').trim();
+    if (!oid) return false;
+    if (getDeliveredOrderIds().has(oid)) return true;
+    const statuses = [order?.status, order?.orderStatus, order?.pageStatus]
+      .map(s => String(s || '').trim());
+    return statuses.some(s => s === 'จัดส่ง' || s === 'จัดส่งแล้ว' || s === 'delivered' || s === 'shipped');
+  }
+
   function getDeletedOrderIds() {
     try {
       const raw = localStorage.getItem(LOCAL_DELETED_KEY);
@@ -1664,6 +1591,107 @@
     if (cardEl) {
       cardEl.classList.toggle('card-checked', Boolean(checked));
     }
+    syncSelectAllCheckboxState();
+  }
+
+  function syncSelectAllCheckboxState() {
+    const selectAllEl = document.getElementById('selectAllHistoryCheckbox');
+    if (!selectAllEl) return;
+    const completedList = allOrders.filter(o => isOrderCompleted(o));
+    if (completedList.length === 0) {
+      selectAllEl.checked = false;
+      selectAllEl.indeterminate = false;
+      return;
+    }
+    const allChecked = completedList.every(o => selectedOrderIds.has(String(o.orderId || '')));
+    const someChecked = completedList.some(o => selectedOrderIds.has(String(o.orderId || '')));
+    selectAllEl.checked = allChecked;
+    selectAllEl.indeterminate = !allChecked && someChecked;
+  }
+
+  function toggleSelectAllHistory(checked) {
+    const completedList = allOrders.filter(o => isOrderCompleted(o));
+    if (checked) {
+      completedList.forEach(o => {
+        const oid = String(o.orderId || '');
+        if (oid) selectedOrderIds.add(oid);
+      });
+    } else {
+      completedList.forEach(o => {
+        const oid = String(o.orderId || '');
+        if (oid) selectedOrderIds.delete(oid);
+      });
+    }
+    renderScreen({ keepSearchFocus: true });
+  }
+
+  function saveSelectedHistoryOrders() {
+    const completedList = allOrders.filter(o => isOrderCompleted(o));
+    const targets = selectedOrderIds.size > 0
+      ? completedList.filter(o => selectedOrderIds.has(String(o.orderId || '')))
+      : completedList;
+
+    if (targets.length === 0) {
+      playBeep(false);
+      alert('ไม่มีรายการประวัติการหยิบสินค้าให้เซฟ');
+      return;
+    }
+
+    try {
+      const existingRaw = localStorage.getItem(LOCAL_HISTORY_SAVED_KEY);
+      const existing = existingRaw ? JSON.parse(existingRaw) : [];
+      const snapshots = Array.isArray(existing) ? existing : [];
+      snapshots.unshift({
+        savedAt: new Date().toISOString(),
+        count: targets.length,
+        orders: targets
+      });
+      localStorage.setItem(LOCAL_HISTORY_SAVED_KEY, JSON.stringify(snapshots));
+    } catch (_) {}
+
+    playBeep(true);
+    alert(`เซฟประวัติการหยิบสินค้าเรียบร้อยแล้ว (${targets.length} ออร์เดอร์)`);
+  }
+
+  async function clearSelectedHistoryOrders() {
+    const completedList = allOrders.filter(o => isOrderCompleted(o));
+    const targets = selectedOrderIds.size > 0
+      ? completedList.filter(o => selectedOrderIds.has(String(o.orderId || '')))
+      : completedList;
+
+    if (targets.length === 0) {
+      playBeep(false);
+      alert('กรุณาติ๊กเลือกรายการประวัติการหยิบสินค้าที่ต้องการเคลียร์ก่อน');
+      return;
+    }
+
+    if (!confirm(`ต้องการเคลียร์ประวัติการหยิบสินค้าจำนวน ${targets.length} ออร์เดอร์ใช่หรือไม่?`)) {
+      return;
+    }
+
+    const targetIds = new Set(targets.map(o => String(o.orderId || '').trim()).filter(Boolean));
+    targetIds.forEach(oid => {
+      addDeletedOrderId(oid);
+      selectedOrderIds.delete(oid);
+    });
+
+    try {
+      const lockedSet = getLockedCompletedIds();
+      targetIds.forEach(oid => lockedSet.delete(oid));
+      localStorage.setItem(LOCAL_COMPLETED_KEY, JSON.stringify(Array.from(lockedSet)));
+    } catch (_) {}
+
+    if (expandedOrderId && targetIds.has(String(expandedOrderId))) {
+      expandedOrderId = null;
+    }
+
+    allOrders = allOrders.filter(o => !targetIds.has(String(o.orderId || '').trim()));
+    playBeep(true);
+    renderScreen({ keepSearchFocus: true });
+
+    for (const oid of targetIds) {
+      await pushOrderStatusUpdate(oid, 'ยกเลิก');
+    }
   }
 
   function isOrderCancelled(order) {
@@ -1675,6 +1703,7 @@
 
   function isOrderCompleted(order) {
     if (isOrderCancelled(order)) return false;
+    if (isOrderDelivered(order)) return false;
     const lockedSet = getLockedCompletedIds();
     if (lockedSet.has(String(order.orderId))) return true;
     const st = String(order.status || '').trim();
@@ -1887,8 +1916,9 @@
 
       const dedupMap = new Map();
       rawList.forEach(o => {
-        const oid = String(o?.orderId || '').trim();
+        const oid = String(o?.orderId || o?.order_id || '').trim();
         if (!oid || deletedSet.has(oid)) return;
+        o.orderId = oid;
         const existing = dedupMap.get(oid);
         if (!existing) {
           dedupMap.set(oid, o);
@@ -1910,6 +1940,10 @@
       activeRawList.forEach(o => {
         const oid = String(o.orderId || '').trim();
         if (!oid || isOrderCancelled(o)) return;
+        if (isOrderDelivered(o)) {
+          addDeliveredOrderId(oid);
+          return;
+        }
         if (isOrderCompleted(o)) {
           addLockedCompletedId(oid);
           return;
@@ -1924,7 +1958,7 @@
         }
       });
 
-      allOrders = activeRawList.filter(o => !isOrderCancelled(o) && !isExpiredAfterOneDay(o));
+      allOrders = activeRawList.filter(o => !isOrderCancelled(o) && !isOrderDelivered(o) && !isExpiredAfterOneDay(o));
       renderScreen();
     } catch (err) {
       if (activeTab !== 'addProduct') {
@@ -2648,6 +2682,45 @@
     await pushOrderStatusUpdate(targetId, 'ยกเลิก');
   }
 
+  async function deliverOrder(orderId, btnEl) {
+    const targetId = String(orderId || '').trim();
+    if (!targetId) return;
+    if (!confirm(`ยืนยันเปลี่ยนสถานะคำสั่งซื้อ ${targetId} เป็น "จัดส่ง" ใช่หรือไม่?`)) return;
+
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'กำลังจัดส่ง...';
+    }
+
+    addDeliveredOrderId(targetId);
+    selectedOrderIds.delete(targetId);
+    try {
+      const lockedSet = getLockedCompletedIds();
+      lockedSet.delete(targetId);
+      localStorage.setItem(LOCAL_COMPLETED_KEY, JSON.stringify(Array.from(lockedSet)));
+    } catch (_) {}
+
+    allOrders = allOrders.filter(o => String(o.orderId || '').trim() !== targetId);
+
+    await stopCameraScanner();
+    expandedOrderId = null;
+    activeTab = 'completed';
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('pickingPageView').style.display = 'block';
+    document.getElementById('tabPending').classList.remove('active');
+    document.getElementById('tabCompleted').classList.add('active');
+
+    renderScreen();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    playBeep(true);
+
+    await pushOrderStatusUpdate(targetId, 'จัดส่ง', {
+      orderStatus: 'จัดส่ง',
+      pageStatus: 'จัดส่ง',
+      shipped: true
+    });
+  }
+
   async function completeOrderPreparation(orderId) {
     const order = allOrders.find(o => o.orderId === orderId);
     if (!order || isOrderCompleted(order)) return;
@@ -2765,7 +2838,7 @@
             ก๊อปปี้แถวจาก Google Sheets / Excel (เรียงคอลัมน์: เลขบาร์โค้ด | รหัสสินค้า | ชื่อสินค้า | หน่วยขาย | รูปสินค้า | ราคาขาย | หมวดหมู่) แล้ววางด้านล่าง (สูงสุด 100 แถว)
           </div>
           <textarea
-            placeholder="8850545777552	000049301	S_ทิพรสน้ำปลา 700ซีซี.	ชิ้น	https://...	30	เครื่องปรุง"
+            placeholder="8850545777552\t000049301\tS_ทิพรสน้ำปลา 700ซีซี.\tชิ้น\thttps://...\t30\tเครื่องปรุง"
             oninput="pasteBufferText = this.value"
           >${escapeHtml(pasteBufferText)}</textarea>
           <div style="display:flex; gap:6px; justify-content:flex-end;">
@@ -2985,6 +3058,26 @@
       ? `<div class="summary-strip"><span>ออร์เดอร์ที่รอจัดเตรียม: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`
       : `<div class="summary-strip"><span>✓ ออร์เดอร์ที่จัดแล้วทั้งหมด: ${list.length} ออร์เดอร์</span><span>รวม ${totalUnits} หน่วย</span></div>`;
 
+    const allCompletedSelected = completedOrders.length > 0 && completedOrders.every(o => selectedOrderIds.has(String(o.orderId || '')));
+    const historyActionBarHtml = activeTab === 'completed' ? `
+      <div class="history-action-bar">
+        <label class="history-select-all-label">
+          <input
+            type="checkbox"
+            id="selectAllHistoryCheckbox"
+            class="order-card-checkbox"
+            ${allCompletedSelected ? 'checked' : ''}
+            onchange="toggleSelectAllHistory(this.checked)"
+          >
+          <span>ติ๊กทั้งหมด (${selectedOrderIds.size})</span>
+        </label>
+        <div class="history-btns-group">
+          <button type="button" class="history-save-btn" onclick="saveSelectedHistoryOrders()">💾 เซฟ</button>
+          <button type="button" class="history-clear-btn" onclick="clearSelectedHistoryOrders()">🗑 เคลียร์</button>
+        </div>
+      </div>
+    ` : '';
+
     const searchBarHtml = `
       <div class="order-search-bar">
         <input
@@ -3016,7 +3109,8 @@
       const emptyMsg = kw
         ? `ไม่พบออร์เดอร์ที่ตรงกับ "${escapeHtml(orderSearchQuery.trim())}"`
         : (activeTab === 'pending' ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว');
-      panel.innerHTML = headerStrip + searchBarHtml + `<div class="empty-box">${emptyMsg}</div>`;
+      panel.innerHTML = headerStrip + historyActionBarHtml + searchBarHtml + `<div class="empty-box">${emptyMsg}</div>`;
+      syncSelectAllCheckboxState();
       restoreFocus();
       return;
     }
@@ -3059,6 +3153,8 @@
         .sort((a, b) => Number(a.isCut) - Number(b.isCut) || Number(a.isScanned) - Number(b.isScanned));
       const activeItemsList = sortedWithIndex.filter(x => !x.isCut);
       const allScanned = activeItemsList.length > 0 && activeItemsList.every(x => x.isScanned);
+      // แสดงปุ่ม "จัดส่ง" เฉพาะเมื่อหยิบสินค้าและยืนยันจัดเสร็จแล้วเท่านั้น (completed === true)
+      const showDeliverButton = Boolean(completed);
       const isCamOpen = activeCameraOrderId === order.orderId;
 
       let detailHtml = '';
@@ -3165,6 +3261,14 @@
         <div id="orderCard_${oidEsc}" class="order-card ${isExpanded ? 'detail-focused-card' : ''} ${completed ? 'done-card' : ''} ${isCardChecked ? 'card-checked' : ''}">
           <div class="order-card-main-row">
             <div class="order-card-left">
+              ${completed ? `
+                <input
+                  type="checkbox"
+                  class="order-card-checkbox"
+                  ${isCardChecked ? 'checked' : ''}
+                  onchange="toggleCardSelection('${oidEsc}', this.checked)"
+                >
+              ` : ''}
               <div class="order-info-list">
                 <div class="order-info-line"><span class="lbl">เลขคำสั่งซื้อ :</span> <span class="val">${orderCodeTitle}</span></div>
                 <div class="order-info-line"><span class="lbl">ลูกค้า :</span> <span class="val">${customerDisplay}</span></div>
@@ -3183,10 +3287,17 @@
                 <span>${isExpanded ? 'Hide' : 'View'}</span>
               </button>
 
-              <button type="button" class="card-cancel-btn" onclick="cancelOrDeleteOrder('${oidEsc}', this)">
-                <span>✕</span>
-                <span>Cancel</span>
-              </button>
+              ${showDeliverButton ? `
+                <button type="button" class="card-deliver-btn" onclick="deliverOrder('${oidEsc}', this)">
+                  <span>✓</span>
+                  <span>จัดส่ง</span>
+                </button>
+              ` : `
+                <button type="button" class="card-cancel-btn" onclick="cancelOrDeleteOrder('${oidEsc}', this)">
+                  <span>✕</span>
+                  <span>Cancel</span>
+                </button>
+              `}
             </div>
           </div>
 
@@ -3195,7 +3306,8 @@
       `;
     }).join('');
 
-    panel.innerHTML = headerStrip + searchBarHtml + cardsHtml;
+    panel.innerHTML = headerStrip + historyActionBarHtml + searchBarHtml + cardsHtml;
+    syncSelectAllCheckboxState();
     restoreFocus();
   }
 
