@@ -1301,6 +1301,19 @@
     }
 
     
+    .order-meta-box.compact-meta.is-cancelled-card {
+      background-color: #fef2f2 !important;
+      border-color: #d92d20 !important;
+      color: #b91c1c !important;
+    }
+
+    .order-meta-box.compact-meta.is-cancelled-card .order-meta-row,
+    .order-meta-box.compact-meta.is-cancelled-card .order-meta-row strong,
+    .order-meta-box.compact-meta.is-cancelled-card .order-meta-row span {
+      text-decoration: line-through !important;
+      color: #b91c1c !important;
+    }
+
     .order-meta-box.compact-meta {
       padding: 6px 8px;
       font-size: 10.5px;
@@ -3452,8 +3465,9 @@
       const totalQtyVal = Number(record.totalQty || itemsArr.reduce((s, i) => s + Number(i.qty || 0), 0));
       const itemCountVal = Number(record.itemCount || itemsArr.length);
 
+      const isCancelledCard = isOrderCancelled(record);
       return `
-        <div class="order-meta-box compact-meta ${isSel ? 'selected' : ''}" onclick="selectHistoryRecord(${idx})" style="cursor:pointer; ${isSel ? 'border-color: var(--lotus-green); background-color: #f4fbf9;' : ''}">
+        <div class="order-meta-box compact-meta ${isCancelledCard ? 'is-cancelled-card' : ''} ${isSel ? 'selected' : ''}" onclick="selectHistoryRecord(${idx})" style="cursor:pointer; ${isCancelledCard ? '' : (isSel ? 'border-color: var(--lotus-green); background-color: #f4fbf9;' : '')}">
           <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
             <label style="display:inline-flex; align-items:center; padding-top:2px; cursor:pointer;" onclick="event.stopPropagation();">
               <input
@@ -4817,16 +4831,16 @@
 
   function mergeAndSaveOrders(serverOrders = [], custId = '') {
     const targetCust = String(custId || '').trim().toLowerCase();
-    const clearedSet = new Set([
-      ...getClearedOrderIdSet(targetCust),
-      ...getCancelledOrderIdSet(targetCust)
-    ]);
+    const clearedSet = getClearedOrderIdSet(targetCust);
+    const localCancelledSet = getCancelledOrderIdSet(targetCust);
     const localAll = getAllSavedOrders();
     const map = new Map();
 
     localAll.forEach(rec => {
       const key = String(rec.id || rec.orderId || '').trim();
-      if (key && !clearedSet.has(key)) map.set(key, rec);
+      if (!key || clearedSet.has(key)) return;
+      const isLocCancelled = localCancelledSet.has(key) || isOrderCancelled(rec);
+      map.set(key, { ...rec, cancelled: isLocCancelled });
     });
 
     if (Array.isArray(serverOrders)) {
@@ -4839,25 +4853,34 @@
         const itemsArr = Array.isArray(rec.items) ? rec.items : [];
         const totalQty = Number(rec.totalQty || itemsArr.reduce((sum, it) => sum + Number(it.qty || 0), 0));
         const stageFlags = parseOrderStageFlags(rec);
+        const rawStatusText = String(rec.status || rec.orderStatus || rec.stage || '').trim();
+        const isServerCancelled = rawStatusText.toLowerCase().includes('ยกเลิก') || rawStatusText.toLowerCase().includes('cancel') || rec.cancelled === true || rec.isCancelled === true;
+        if (isServerCancelled) {
+          recordCancelledOrderId(resolvedCustId, key);
+        }
 
+        const prevLocal = map.get(key) || {};
         const normalized = {
+          ...prevLocal,
           id: key,
-          orderDate: rec.orderDate || '-',
-          orderTime: rec.orderTime || '-',
+          orderDate: rec.orderDate || prevLocal.orderDate || '-',
+          orderTime: rec.orderTime || prevLocal.orderTime || '-',
           custId: resolvedCustId,
           custName: resolvedCustName,
-          pickupDate: rec.pickupDate || '-',
-          pickupTime: rec.pickupTime || '-',
-          deliveryType: rec.deliveryType || '-',
-          address: rec.address || '-',
-          remark: (rec.remark !== undefined ? rec.remark : (rec.note || '')),
-          totalAmount: formatMoney2(String(rec.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
-          totalQty,
-          itemCount: Number(rec.itemCount || itemsArr.length),
-          accepted: stageFlags.accepted,
-          billed: stageFlags.billed,
-          shipped: stageFlags.shipped,
-          items: itemsArr
+          pickupDate: rec.pickupDate || prevLocal.pickupDate || '-',
+          pickupTime: rec.pickupTime || prevLocal.pickupTime || '-',
+          deliveryType: rec.deliveryType || prevLocal.deliveryType || '-',
+          address: rec.address || prevLocal.address || '-',
+          remark: (rec.remark !== undefined ? rec.remark : (rec.note !== undefined ? rec.note : (prevLocal.remark || ''))),
+          totalAmount: formatMoney2(String(rec.totalAmount || prevLocal.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
+          totalQty: totalQty || prevLocal.totalQty || 0,
+          itemCount: itemsArr.length || prevLocal.itemCount || 0,
+          status: rawStatusText || prevLocal.status || '',
+          cancelled: Boolean(isServerCancelled || localCancelledSet.has(key)),
+          accepted: isServerCancelled ? false : Boolean(stageFlags.accepted || prevLocal.accepted),
+          billed: isServerCancelled ? false : Boolean(stageFlags.billed || prevLocal.billed),
+          shipped: isServerCancelled ? false : Boolean(stageFlags.shipped || prevLocal.shipped),
+          items: itemsArr.length > 0 ? itemsArr : (prevLocal.items || [])
         };
         map.set(key, normalized);
       });
@@ -4917,7 +4940,14 @@
       syncOrdersFromServer(getActiveCustomerId());
     }
   });
+
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && getActiveCustomerId()) {
+      syncOrdersFromServer(getActiveCustomerId());
+    }
+  }, 15000);
 </script>
 
 </body>
 </html>
+กำลังวิเคราะห์
