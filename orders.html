@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"></script>
   <style>
     :root {
       --lotus-green: #269984;
@@ -701,7 +702,7 @@
     .order-camera-feed {
       flex: 1 1 auto;
       min-width: 120px;
-      height: 54px;
+      height: 84px;
       border-radius: 6px;
       overflow: hidden;
       background: #000;
@@ -709,9 +710,23 @@
     }
     .order-camera-feed video {
       width: 100% !important;
-      height: 54px !important;
+      height: 84px !important;
       object-fit: cover !important;
       border-radius: 6px;
+      display: block;
+    }
+    .order-camera-feed::after,
+    .inline-barcode-cam-feed::after {
+      content: '';
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 2px;
+      background: rgba(239, 68, 68, 0.85);
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.9);
+      pointer-events: none;
+      transform: translateY(-50%);
     }
     .order-camera-feed > div {
       border: none !important;
@@ -730,7 +745,7 @@
     .inline-barcode-cam-feed {
       flex: 1 1 auto;
       min-width: 120px;
-      height: 64px;
+      height: 84px;
       border-radius: 5px;
       overflow: hidden;
       background: #000;
@@ -738,9 +753,10 @@
     }
     .inline-barcode-cam-feed video {
       width: 100% !important;
-      height: 64px !important;
+      height: 84px !important;
       object-fit: cover !important;
       border-radius: 5px;
+      display: block;
     }
     .inline-barcode-cam-feed > div {
       border: none !important;
@@ -1983,8 +1999,96 @@
     renderScreen({ keepSearchFocus: true });
   }
 
+  let activeMediaStream = null;
+  let scanLoopTimer = null;
+  let scanCanvas = null;
+  let scanCanvasCtx = null;
+  let zxingReader = null;
+  let lastScannedCode = '';
+  let lastScannedAt = 0;
+
+  function getZxingReader() {
+    if (zxingReader) return zxingReader;
+    if (typeof ZXing === 'undefined' || !ZXing.MultiFormatReader) return null;
+    try {
+      const hints = new Map();
+      const formats = [
+        ZXing.BarcodeFormat.EAN_13,
+        ZXing.BarcodeFormat.EAN_8,
+        ZXing.BarcodeFormat.UPC_A,
+        ZXing.BarcodeFormat.UPC_E,
+        ZXing.BarcodeFormat.CODE_128,
+        ZXing.BarcodeFormat.CODE_39,
+        ZXing.BarcodeFormat.ITF,
+        ZXing.BarcodeFormat.CODABAR,
+        ZXing.BarcodeFormat.QR_CODE
+      ];
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+      hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      const reader = new ZXing.MultiFormatReader();
+      reader.setHints(hints);
+      zxingReader = reader;
+      return zxingReader;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function decodeFrameWithZxing(video, cropCenterStrip = false) {
+    const reader = getZxingReader();
+    if (!reader || typeof ZXing === 'undefined') return null;
+    try {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return null;
+
+      if (!scanCanvas) {
+        scanCanvas = document.createElement('canvas');
+        scanCanvasCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+      }
+
+      const sx = cropCenterStrip ? Math.floor(vw * 0.05) : 0;
+      const sy = cropCenterStrip ? Math.floor(vh * 0.25) : 0;
+      const sw = cropCenterStrip ? Math.floor(vw * 0.90) : vw;
+      const sh = cropCenterStrip ? Math.floor(vh * 0.50) : vh;
+
+      const scale = sw > 960 ? (960 / sw) : 1;
+      const cw = Math.max(160, Math.floor(sw * scale));
+      const ch = Math.max(80, Math.floor(sh * scale));
+
+      scanCanvas.width = cw;
+      scanCanvas.height = ch;
+      scanCanvasCtx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+
+      const imgData = scanCanvasCtx.getImageData(0, 0, cw, ch);
+      const rgba = imgData.data;
+      const len = cw * ch;
+      const luminances = new Uint8ClampedArray(len);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j++) {
+        luminances[j] = (rgba[i] * 77 + rgba[i + 1] * 150 + rgba[i + 2] * 29) >> 8;
+      }
+
+      const source = new ZXing.PlanarYUVLuminanceSource(luminances, cw, ch, 0, 0, cw, ch, false);
+      const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source));
+      const result = reader.decode(bitmap);
+      if (result && result.getText) {
+        return String(result.getText() || '').trim();
+      }
+    } catch (_) {}
+    return null;
+  }
+
   async function stopCameraScanner() {
-    if (typeof stopNativeBarcodeLoop === 'function') stopNativeBarcodeLoop();
+    if (scanLoopTimer) {
+      clearTimeout(scanLoopTimer);
+      scanLoopTimer = null;
+    }
+    if (activeMediaStream) {
+      try {
+        activeMediaStream.getTracks().forEach(t => t.stop());
+      } catch (_) {}
+      activeMediaStream = null;
+    }
     if (html5QrScanner) {
       try {
         await html5QrScanner.stop();
@@ -1994,6 +2098,145 @@
     }
     activeCameraOrderId = null;
     activeBatchCamRowIdx = null;
+  }
+
+  async function startInlineBarcodeStream(containerId, onDetected, singleShot = true) {
+    const container = document.getElementById(containerId);
+    if (!container) return false;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาพิมพ์หรือยิงบาร์โค้ด');
+      return false;
+    }
+
+    let stream = null;
+    const constraintList = [
+      {
+        audio: false,
+        video: {
+          facingMode: { exact: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      },
+      {
+        audio: false,
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      },
+      {
+        audio: false,
+        video: true
+      }
+    ];
+
+    for (const c of constraintList) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(c);
+        if (stream) break;
+      } catch (_) {}
+    }
+
+    if (!stream) {
+      throw new Error('ไม่สามารถเข้าถึงกล้องได้ กรุณาอนุญาตสิทธิ์การใช้กล้องในเบราว์เซอร์');
+    }
+
+    activeMediaStream = stream;
+
+    try {
+      const track = stream.getVideoTracks()[0];
+      if (track && track.getCapabilities && track.applyConstraints) {
+        const caps = track.getCapabilities();
+        const adv = {};
+        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+          adv.focusMode = 'continuous';
+        }
+        if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+          const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.4));
+          if (z > 1) adv.zoom = z;
+        }
+        if (Object.keys(adv).length > 0) {
+          await track.applyConstraints({ advanced: [adv] });
+        }
+      }
+    } catch (_) {}
+
+    container.innerHTML = '';
+    const video = document.createElement('video');
+    video.setAttribute('playsinline', 'true');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.muted = true;
+    video.autoplay = true;
+    video.srcObject = stream;
+    container.appendChild(video);
+
+    try {
+      await video.play();
+    } catch (_) {}
+
+    let nativeDetector = null;
+    if (typeof window.BarcodeDetector !== 'undefined') {
+      try {
+        nativeDetector = new window.BarcodeDetector({
+          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar', 'qr_code']
+        });
+      } catch (_) {
+        try {
+          nativeDetector = new window.BarcodeDetector();
+        } catch (__) {}
+      }
+    }
+
+    let stopped = false;
+    let tickCount = 0;
+
+    const scanStep = async () => {
+      if (stopped || !activeMediaStream) return;
+      tickCount++;
+
+      try {
+        if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+          let foundCode = '';
+
+          if (nativeDetector) {
+            try {
+              const list = await nativeDetector.detect(video);
+              if (Array.isArray(list) && list.length > 0 && list[0].rawValue) {
+                foundCode = String(list[0].rawValue).trim();
+              }
+            } catch (_) {}
+          }
+
+          if (!foundCode) {
+            const zCode = decodeFrameWithZxing(video, tickCount % 2 === 0);
+            if (zCode) foundCode = zCode;
+          }
+
+          if (foundCode) {
+            const now = Date.now();
+            if (singleShot) {
+              stopped = true;
+              onDetected(foundCode);
+              return;
+            } else if (foundCode !== lastScannedCode || (now - lastScannedAt) > 1600) {
+              lastScannedCode = foundCode;
+              lastScannedAt = now;
+              onDetected(foundCode);
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (!stopped && activeMediaStream) {
+        scanLoopTimer = setTimeout(scanStep, 120);
+      }
+    };
+
+    scanLoopTimer = setTimeout(scanStep, 150);
+    return true;
   }
 
   function findNextAvailableBatchRow() {
@@ -2041,192 +2284,63 @@
     }, 60);
   }
 
-  function getSupportedBarcodeFormats() {
-    if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
-    return [
-      Html5QrcodeSupportedFormats.EAN_13,
-      Html5QrcodeSupportedFormats.EAN_8,
-      Html5QrcodeSupportedFormats.UPC_A,
-      Html5QrcodeSupportedFormats.UPC_E,
-      Html5QrcodeSupportedFormats.CODE_128,
-      Html5QrcodeSupportedFormats.CODE_39,
-      Html5QrcodeSupportedFormats.ITF,
-      Html5QrcodeSupportedFormats.CODABAR,
-      Html5QrcodeSupportedFormats.QR_CODE
-    ];
-  }
-
-  let nativeDetectorTimer = null;
-
-  function stopNativeBarcodeLoop() {
-    if (nativeDetectorTimer) {
-      clearInterval(nativeDetectorTimer);
-      nativeDetectorTimer = null;
-    }
-  }
-
-  function startNativeBarcodeLoop(readerId, onDetected) {
-    stopNativeBarcodeLoop();
-    if (typeof window.BarcodeDetector === 'undefined') return;
-    let detector = null;
-    try {
-      detector = new window.BarcodeDetector({
-        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar', 'qr_code']
-      });
-    } catch (_) {
-      try {
-        detector = new window.BarcodeDetector();
-      } catch (__) {
-        return;
-      }
-    }
-
-    nativeDetectorTimer = setInterval(async () => {
-      try {
-        const container = document.getElementById(readerId);
-        const video = container ? container.querySelector('video') : null;
-        if (!video || video.readyState < 2 || video.videoWidth === 0) return;
-        const barcodes = await detector.detect(video);
-        if (Array.isArray(barcodes) && barcodes.length > 0) {
-          const raw = String(barcodes[0].rawValue || '').trim();
-          if (raw) {
-            onDetected(raw);
-          }
-        }
-      } catch (_) {}
-    }, 180);
-  }
-
-  async function applyCameraFocusEnhancements(scannerInstance) {
-    try {
-      const caps = scannerInstance.getRunningTrackCapabilities ? scannerInstance.getRunningTrackCapabilities() : null;
-      if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous') && scannerInstance.applyVideoConstraints) {
-        await scannerInstance.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] });
-      }
-    } catch (_) {}
-  }
-
   async function toggleBatchRowCamera(rowIdx) {
-    if (typeof Html5Qrcode === 'undefined') {
-      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องเลขบาร์โค้ด');
-      return;
-    }
-
     if (activeBatchCamRowIdx === rowIdx) {
-      stopNativeBarcodeLoop();
       await stopCameraScanner();
       renderScreen();
       return;
     }
 
-    stopNativeBarcodeLoop();
     await stopCameraScanner();
     activeBatchCamRowIdx = rowIdx;
     renderScreen();
 
     setTimeout(async () => {
       const readerId = `batchBarcodeReader_${rowIdx}`;
-      const readerEl = document.getElementById(readerId);
-      if (!readerEl) return;
-
-      let handled = false;
-      const onSuccessCode = async (decodedText) => {
-        if (handled) return;
-        const cleanCode = String(decodedText || '').trim();
-        if (!cleanCode) return;
-        handled = true;
-        stopNativeBarcodeLoop();
-        if (batchRows[rowIdx]) {
-          batchRows[rowIdx].barcode = cleanCode;
-        }
-        playBeep(true);
-        await stopCameraScanner();
-        renderScreen();
-        setTimeout(() => {
-          const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
-          if (codeInp) codeInp.focus();
-        }, 60);
-      };
-
       try {
-        html5QrScanner = new Html5Qrcode(readerId, {
-          formatsToSupport: getSupportedBarcodeFormats(),
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-          verbose: false
-        });
-
-        await html5QrScanner.start(
-          { facingMode: 'environment' },
-          {
-            fps: 15,
-            disableFlip: false
-          },
-          onSuccessCode,
-          () => {}
-        );
-        startNativeBarcodeLoop(readerId, onSuccessCode);
-        await applyCameraFocusEnhancements(html5QrScanner);
+        await startInlineBarcodeStream(readerId, async (cleanCode) => {
+          if (batchRows[rowIdx]) {
+            batchRows[rowIdx].barcode = cleanCode;
+          }
+          playBeep(true);
+          await stopCameraScanner();
+          renderScreen();
+          setTimeout(() => {
+            const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
+            if (codeInp) codeInp.focus();
+          }, 60);
+        }, true);
       } catch (err) {
-        stopNativeBarcodeLoop();
-        activeBatchCamRowIdx = null;
+        await stopCameraScanner();
         renderScreen();
         alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
       }
-    }, 80);
+    }, 60);
   }
 
   async function startCameraScanner(orderId) {
-    if (typeof Html5Qrcode === 'undefined') {
-      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องค้นหา');
-      return;
-    }
-
     if (activeCameraOrderId === orderId) {
-      stopNativeBarcodeLoop();
       await stopCameraScanner();
       renderScreen();
       return;
     }
 
-    stopNativeBarcodeLoop();
     await stopCameraScanner();
     activeCameraOrderId = orderId;
     renderScreen();
 
     setTimeout(async () => {
       const readerId = `qrReader_${orderId}`;
-      const readerEl = document.getElementById(readerId);
-      if (!readerEl) return;
-
-      const onOrderScan = (decodedText) => {
-        processScanCode(orderId, decodedText);
-      };
-
       try {
-        html5QrScanner = new Html5Qrcode(readerId, {
-          formatsToSupport: getSupportedBarcodeFormats(),
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-          verbose: false
-        });
-
-        await html5QrScanner.start(
-          { facingMode: 'environment' },
-          {
-            fps: 15,
-            disableFlip: false
-          },
-          onOrderScan,
-          () => {}
-        );
-        startNativeBarcodeLoop(readerId, onOrderScan);
-        await applyCameraFocusEnhancements(html5QrScanner);
+        await startInlineBarcodeStream(readerId, (decodedText) => {
+          processScanCode(orderId, decodedText);
+        }, false);
       } catch (err) {
-        stopNativeBarcodeLoop();
-        activeCameraOrderId = null;
+        await stopCameraScanner();
         renderScreen();
         alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
       }
-    }, 80);
+    }, 60);
   }
 
   async function openAddProductPage(pushHistory = true) {
