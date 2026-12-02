@@ -289,14 +289,15 @@
       background: #fff;
       color: var(--ink-dark);
       border-radius: 7px;
-      padding: 6px 10px;
+      padding: 6px 12px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 13px;
       cursor: pointer;
-      min-height: 36px;
+      min-height: 40px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       white-space: nowrap;
     }
@@ -305,33 +306,6 @@
       background: var(--lotus-green-soft);
       border-color: var(--lotus-green);
       color: var(--lotus-green-dark);
-    }
-
-    .paste-drawer {
-      background: #f8fafc;
-      border: 1.5px solid var(--lotus-green);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .paste-drawer textarea {
-      width: 100%;
-      min-height: 110px;
-      border: 1.5px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
-      font-family: monospace;
-      resize: vertical;
-      background: #fff;
-      color: var(--ink-dark);
-      outline: none;
-    }
-    .paste-drawer textarea:focus {
-      border-color: var(--lotus-green);
     }
 
     .batch-table-wrap {
@@ -390,10 +364,12 @@
       background: transparent;
       border-radius: 5px;
       padding: 6px 7px;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--ink-dark);
       outline: none;
-      min-height: 36px;
+      min-height: 40px;
+      -webkit-appearance: none;
+      appearance: none;
     }
     .cell-input:focus {
       background: #fff;
@@ -403,29 +379,31 @@
     .barcode-cell-box {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
     .scan-mini-icon {
       border: 1px solid var(--lotus-yellow-dark);
       background: var(--lotus-yellow);
       color: var(--ink-dark);
-      border-radius: 5px;
-      padding: 4px 6px;
-      font-size: 12px;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      min-height: 32px;
+      min-height: 38px;
     }
     .del-row-btn {
       border: none;
       background: transparent;
       color: #94a3b8;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 18px;
       cursor: pointer;
-      padding: 4px 7px;
-      border-radius: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      min-width: 34px;
+      min-height: 34px;
     }
     .del-row-btn:hover {
       background: #fee2e2;
@@ -616,7 +594,7 @@
       font-size: 12.5px;
       cursor: pointer;
       white-space: nowrap;
-      min-height: 34px;
+      min-height: 40px;
     }
     .green-btn {
       background: var(--lotus-green);
@@ -628,7 +606,7 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
-      min-height: 42px;
+      min-height: 44px;
       width: 100%;
     }
     .green-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -655,7 +633,7 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      min-height: 34px;
+      min-height: 36px;
     }
 
     .detail-box {
@@ -685,7 +663,7 @@
       font-size: 16px;
       outline: none;
       background: #fff;
-      min-height: 40px;
+      min-height: 42px;
       -webkit-appearance: none;
       appearance: none;
     }
@@ -736,6 +714,35 @@
       border-radius: 6px;
     }
     .order-camera-feed > div {
+      border: none !important;
+    }
+    .inline-barcode-cam-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      background: #000;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 7px;
+      padding: 4px 6px;
+      overflow: hidden;
+    }
+    .inline-barcode-cam-feed {
+      flex: 1 1 auto;
+      min-width: 120px;
+      height: 64px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+    .inline-barcode-cam-feed video {
+      width: 100% !important;
+      height: 64px !important;
+      object-fit: cover !important;
+      border-radius: 5px;
+    }
+    .inline-barcode-cam-feed > div {
       border: none !important;
     }
     .order-camera-close-btn {
@@ -895,22 +902,23 @@
         width: 100%;
         justify-content: space-between;
       }
-      .batch-toolbar-left .yellow-btn,
       .batch-toolbar-left .mini-btn {
         flex: 1 1 auto;
         justify-content: center;
-        font-size: 11.5px;
-        padding: 6px 8px;
+        font-size: 13px;
+        padding: 8px 10px;
+        min-height: 42px;
       }
       .scan-input-bar input {
         flex: 1 1 100%;
         font-size: 16px;
+        min-height: 44px;
       }
       .scan-input-bar .dark-btn,
       .scan-input-bar .yellow-btn {
         flex: 1 1 48%;
-        min-height: 40px;
-        font-size: 12.5px;
+        min-height: 44px;
+        font-size: 13px;
       }
 
       .batch-table-wrap {
@@ -977,17 +985,17 @@
         border-radius: 7px;
         padding: 8px 10px;
         font-size: 16px;
-        min-height: 40px;
+        min-height: 42px;
       }
       .scan-mini-icon {
-        min-height: 40px;
-        padding: 6px 10px;
-        font-size: 14px;
+        min-height: 42px;
+        padding: 6px 12px;
+        font-size: 15px;
       }
       .dark-btn {
-        font-size: 11.5px;
-        padding: 5px 9px;
-        min-height: 34px;
+        font-size: 12.5px;
+        padding: 6px 10px;
+        min-height: 38px;
       }
       .detail-box {
         padding: 9px;
@@ -1423,9 +1431,6 @@
   let selectedOrderIds = new Set();
   let activeCameraOrderId = null;
   let activeBatchCamRowIdx = null;
-  let isContinuousBatchScan = false;
-  let lastBatchScanCode = '';
-  let lastBatchScanTime = 0;
   let html5QrScanner = null;
   let audioCtx = null;
   let orderSearchQuery = '';
@@ -1443,8 +1448,6 @@
   }
 
   let batchRows = createEmptyBatchRows(1);
-  let showPasteBox = false;
-  let pasteBufferText = '';
   let addProductFeedback = null;
   let isSavingProduct = false;
 
@@ -1981,6 +1984,7 @@
   }
 
   async function stopCameraScanner() {
+    if (typeof stopNativeBarcodeLoop === 'function') stopNativeBarcodeLoop();
     if (html5QrScanner) {
       try {
         await html5QrScanner.stop();
@@ -1990,7 +1994,6 @@
     }
     activeCameraOrderId = null;
     activeBatchCamRowIdx = null;
-    isContinuousBatchScan = false;
   }
 
   function findNextAvailableBatchRow() {
@@ -2038,78 +2041,69 @@
     }, 60);
   }
 
-  async function startContinuousBatchScan() {
-    if (typeof Html5Qrcode === 'undefined') {
-      alert('ไม่สามารถเปิดกล้องสแกนได้ กรุณาพิมพ์หรือยิงบาร์โค้ดในช่องด้านบน');
-      return;
+  function getSupportedBarcodeFormats() {
+    if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
+    return [
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.ITF,
+      Html5QrcodeSupportedFormats.CODABAR,
+      Html5QrcodeSupportedFormats.QR_CODE
+    ];
+  }
+
+  let nativeDetectorTimer = null;
+
+  function stopNativeBarcodeLoop() {
+    if (nativeDetectorTimer) {
+      clearInterval(nativeDetectorTimer);
+      nativeDetectorTimer = null;
     }
+  }
 
-    if (activeBatchCamRowIdx !== null && isContinuousBatchScan) {
-      await stopCameraScanner();
-      renderScreen();
-      return;
-    }
-
-    const nextIdx = findNextAvailableBatchRow();
-    if (nextIdx === -1) {
-      alert(`ครบโควต้าสูงสุด ${BATCH_LIMIT} ไอเทมในตารางแล้ว`);
-      return;
-    }
-
-    await stopCameraScanner();
-    activeBatchCamRowIdx = nextIdx;
-    isContinuousBatchScan = true;
-    renderScreen();
-
-    setTimeout(async () => {
-      const readerEl = document.getElementById('batchBarcodeReader');
-      if (!readerEl) return;
-
+  function startNativeBarcodeLoop(readerId, onDetected) {
+    stopNativeBarcodeLoop();
+    if (typeof window.BarcodeDetector === 'undefined') return;
+    let detector = null;
+    try {
+      detector = new window.BarcodeDetector({
+        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar', 'qr_code']
+      });
+    } catch (_) {
       try {
-        html5QrScanner = new Html5Qrcode('batchBarcodeReader');
-        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.max(140, Math.min(340, Math.floor(viewfinderWidth * 0.92)));
-          const h = Math.max(26, Math.min(44, Math.floor(viewfinderHeight * 0.65)));
-          return { width: w, height: h };
-        };
-        await html5QrScanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: qrboxFunction },
-          async (decodedText) => {
-            const code = String(decodedText || '').trim();
-            const now = Date.now();
-            if (!code || (code === lastBatchScanCode && now - lastBatchScanTime < 1500)) return;
-            lastBatchScanCode = code;
-            lastBatchScanTime = now;
-
-            const slot = activeBatchCamRowIdx;
-            if (slot !== null && batchRows[slot]) {
-              batchRows[slot].barcode = code;
-              playBeep(true);
-              const nextSlot = findNextAvailableBatchRow();
-              if (nextSlot === -1) {
-                addProductFeedback = { ok: true, text: `สแกนครบสูงสุด ${BATCH_LIMIT} รายการแล้ว` };
-                await stopCameraScanner();
-                renderScreen();
-                return;
-              }
-              activeBatchCamRowIdx = nextSlot;
-              addProductFeedback = {
-                ok: true,
-                text: `สแกน "${code}" ลงแถว #${slot + 1} แล้ว — พร้อมสแกนรายการถัดไป (แถว #${nextSlot + 1}/${BATCH_LIMIT})`
-              };
-              renderScreen();
-            }
-          },
-          () => {}
-        );
-      } catch (err) {
-        activeBatchCamRowIdx = null;
-        isContinuousBatchScan = false;
-        renderScreen();
-        alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
+        detector = new window.BarcodeDetector();
+      } catch (__) {
+        return;
       }
-    }, 60);
+    }
+
+    nativeDetectorTimer = setInterval(async () => {
+      try {
+        const container = document.getElementById(readerId);
+        const video = container ? container.querySelector('video') : null;
+        if (!video || video.readyState < 2 || video.videoWidth === 0) return;
+        const barcodes = await detector.detect(video);
+        if (Array.isArray(barcodes) && barcodes.length > 0) {
+          const raw = String(barcodes[0].rawValue || '').trim();
+          if (raw) {
+            onDetected(raw);
+          }
+        }
+      } catch (_) {}
+    }, 180);
+  }
+
+  async function applyCameraFocusEnhancements(scannerInstance) {
+    try {
+      const caps = scannerInstance.getRunningTrackCapabilities ? scannerInstance.getRunningTrackCapabilities() : null;
+      if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous') && scannerInstance.applyVideoConstraints) {
+        await scannerInstance.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      }
+    } catch (_) {}
   }
 
   async function toggleBatchRowCamera(rowIdx) {
@@ -2119,49 +2113,66 @@
     }
 
     if (activeBatchCamRowIdx === rowIdx) {
+      stopNativeBarcodeLoop();
       await stopCameraScanner();
       renderScreen();
       return;
     }
 
+    stopNativeBarcodeLoop();
     await stopCameraScanner();
     activeBatchCamRowIdx = rowIdx;
     renderScreen();
 
     setTimeout(async () => {
-      const readerEl = document.getElementById('batchBarcodeReader');
+      const readerId = `batchBarcodeReader_${rowIdx}`;
+      const readerEl = document.getElementById(readerId);
       if (!readerEl) return;
 
+      let handled = false;
+      const onSuccessCode = async (decodedText) => {
+        if (handled) return;
+        const cleanCode = String(decodedText || '').trim();
+        if (!cleanCode) return;
+        handled = true;
+        stopNativeBarcodeLoop();
+        if (batchRows[rowIdx]) {
+          batchRows[rowIdx].barcode = cleanCode;
+        }
+        playBeep(true);
+        await stopCameraScanner();
+        renderScreen();
+        setTimeout(() => {
+          const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
+          if (codeInp) codeInp.focus();
+        }, 60);
+      };
+
       try {
-        html5QrScanner = new Html5Qrcode('batchBarcodeReader');
-        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
-          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
-          return { width: w, height: h };
-        };
+        html5QrScanner = new Html5Qrcode(readerId, {
+          formatsToSupport: getSupportedBarcodeFormats(),
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false
+        });
+
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: qrboxFunction },
-          async (decodedText) => {
-            if (batchRows[rowIdx]) {
-              batchRows[rowIdx].barcode = String(decodedText || '').trim();
-            }
-            playBeep(true);
-            await stopCameraScanner();
-            renderScreen();
-            setTimeout(() => {
-              const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
-              if (codeInp) codeInp.focus();
-            }, 60);
+          {
+            fps: 15,
+            disableFlip: false
           },
+          onSuccessCode,
           () => {}
         );
+        startNativeBarcodeLoop(readerId, onSuccessCode);
+        await applyCameraFocusEnhancements(html5QrScanner);
       } catch (err) {
+        stopNativeBarcodeLoop();
         activeBatchCamRowIdx = null;
         renderScreen();
         alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
       }
-    }, 60);
+    }, 80);
   }
 
   async function startCameraScanner(orderId) {
@@ -2171,40 +2182,51 @@
     }
 
     if (activeCameraOrderId === orderId) {
+      stopNativeBarcodeLoop();
       await stopCameraScanner();
       renderScreen();
       return;
     }
 
+    stopNativeBarcodeLoop();
     await stopCameraScanner();
     activeCameraOrderId = orderId;
     renderScreen();
 
     setTimeout(async () => {
-      const readerEl = document.getElementById(`qrReader_${orderId}`);
+      const readerId = `qrReader_${orderId}`;
+      const readerEl = document.getElementById(readerId);
       if (!readerEl) return;
 
+      const onOrderScan = (decodedText) => {
+        processScanCode(orderId, decodedText);
+      };
+
       try {
-        html5QrScanner = new Html5Qrcode(`qrReader_${orderId}`);
-        const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.max(180, Math.min(280, Math.floor(viewfinderWidth * 0.78)));
-          const h = Math.max(110, Math.min(160, Math.floor(viewfinderHeight * 0.48)));
-          return { width: w, height: h };
-        };
+        html5QrScanner = new Html5Qrcode(readerId, {
+          formatsToSupport: getSupportedBarcodeFormats(),
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false
+        });
+
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: qrboxFunction },
-          (decodedText) => {
-            processScanCode(orderId, decodedText);
+          {
+            fps: 15,
+            disableFlip: false
           },
+          onOrderScan,
           () => {}
         );
+        startNativeBarcodeLoop(readerId, onOrderScan);
+        await applyCameraFocusEnhancements(html5QrScanner);
       } catch (err) {
+        stopNativeBarcodeLoop();
         activeCameraOrderId = null;
         renderScreen();
         alert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err));
       }
-    }, 60);
+    }, 80);
   }
 
   async function openAddProductPage(pushHistory = true) {
@@ -2222,8 +2244,8 @@
     renderScreen();
     window.scrollTo({ top: 0, behavior: 'instant' });
     setTimeout(() => {
-      const quickInp = document.getElementById('batchQuickScanInput');
-      if (quickInp) quickInp.focus();
+      const firstBarcodeInp = document.getElementById('batchBarcodeInput_0');
+      if (firstBarcodeInp) firstBarcodeInp.focus();
     }, 60);
   }
 
@@ -2348,10 +2370,6 @@
     renderScreen();
   }
 
-  function fillBatchTo100() {
-    addMoreBatchRows(BATCH_LIMIT - batchRows.length);
-  }
-
   function removeBatchRow(idx) {
     if (batchRows.length <= 1) {
       batchRows = createEmptyBatchRows(1);
@@ -2363,58 +2381,7 @@
 
   function clearAllBatchRows() {
     batchRows = createEmptyBatchRows(1);
-    pasteBufferText = '';
     addProductFeedback = null;
-    renderScreen();
-  }
-
-  function togglePasteDrawer() {
-    showPasteBox = !showPasteBox;
-    renderScreen();
-  }
-
-  function applyPastedBulkText() {
-    const raw = String(pasteBufferText || '').trim();
-    if (!raw) {
-      alert('กรุณาวางข้อมูลสินค้าก่อน');
-      return;
-    }
-
-    const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
-    const parsedRows = [];
-
-    lines.forEach(line => {
-      if (parsedRows.length >= BATCH_LIMIT) return;
-      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-      const c0 = (cols[0] || '').trim();
-      const c1 = (cols[1] || '').trim();
-      const c2 = (cols[2] || '').trim();
-
-      if (c0 === 'เลขบาร์โค้ด' || c1 === 'รหัสสินค้า' || c2 === 'ชื่อสินค้า') return;
-
-      parsedRows.push({
-        barcode: c0,
-        code: c1,
-        name: c2,
-        unit: (cols[3] || '').trim() || 'ชิ้น',
-        image: (cols[4] || '').trim(),
-        price: (cols[5] || '').trim(),
-        category: (cols[6] || '').trim() || 'เครื่องปรุง'
-      });
-    });
-
-    if (parsedRows.length === 0) {
-      alert('ไม่พบแถวข้อมูลสินค้าที่นำเข้าได้');
-      return;
-    }
-
-    batchRows = parsedRows;
-    showPasteBox = false;
-    pasteBufferText = '';
-    addProductFeedback = {
-      ok: true,
-      text: `นำเข้าข้อมูลเข้าตารางสำเร็จ ${parsedRows.length} รายการ (สูงสุด ${BATCH_LIMIT} รายการ/ครั้ง) ตรวจสอบแล้วกดบันทึกได้เลย`
-    };
     renderScreen();
   }
 
@@ -2808,55 +2775,13 @@
 
       <div class="batch-toolbar">
         <div class="batch-toolbar-left">
-          <button type="button" class="yellow-btn" style="min-height:36px; padding:6px 12px; font-size:12.5px;" onclick="startContinuousBatchScan()">
-            ${activeBatchCamRowIdx !== null ? '⏹ หยุดสแกน' : '📷 สแกนบาร์โค้ดรัว (1-100)'}
-          </button>
           <button type="button" class="mini-btn" onclick="addMoreBatchRows(1)" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>+ เพิ่มแถว</button>
-          <button type="button" class="mini-btn" onclick="fillBatchTo100()" ${batchRows.length >= BATCH_LIMIT ? 'disabled' : ''}>เปิดครบ 100 แถว</button>
-          <button type="button" class="mini-btn accent" onclick="togglePasteDrawer()">📋 วางจาก Excel / Sheet</button>
         </div>
         <div class="batch-toolbar-right">
           <span style="font-size:12px; color:var(--text-muted); font-weight:700;">แถวในตาราง: ${batchRows.length}/${BATCH_LIMIT}</span>
           <button type="button" class="mini-btn" onclick="clearAllBatchRows()">ล้างตาราง</button>
         </div>
       </div>
-
-      <div class="scan-input-bar" style="margin-bottom:10px;">
-        <input
-          type="text"
-          id="batchQuickScanInput"
-          placeholder="ยิงปืนบาร์โค้ด หรือพิมพ์เลขบาร์โค้ดแล้วกด Enter เพื่อเพิ่มลงแถวถัดไป (สูงสุด 100)..."
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleQuickBatchBarcode(this.value); this.value=''; }"
-        >
-        <button type="button" class="dark-btn" onclick="const el=document.getElementById('batchQuickScanInput'); handleQuickBatchBarcode(el.value); el.value=''; el.focus();">+ เพิ่มลงแถว</button>
-        <button type="button" class="yellow-btn" style="min-height:40px;" onclick="startContinuousBatchScan()">📷 สแกนกล้อง</button>
-      </div>
-
-      ${showPasteBox ? `
-        <div class="paste-drawer">
-          <div style="font-size:12.5px; font-weight:700; color:var(--ink-dark);">
-            ก๊อปปี้แถวจาก Google Sheets / Excel (เรียงคอลัมน์: เลขบาร์โค้ด | รหัสสินค้า | ชื่อสินค้า | หน่วยขาย | รูปสินค้า | ราคาขาย | หมวดหมู่) แล้ววางด้านล่าง (สูงสุด 100 แถว)
-          </div>
-          <textarea
-            placeholder="8850545777552\t000049301\tS_ทิพรสน้ำปลา 700ซีซี.\tชิ้น\thttps://...\t30\tเครื่องปรุง"
-            oninput="pasteBufferText = this.value"
-          >${escapeHtml(pasteBufferText)}</textarea>
-          <div style="display:flex; gap:6px; justify-content:flex-end;">
-            <button type="button" class="mini-btn" onclick="togglePasteDrawer()">ปิด</button>
-            <button type="button" class="dark-btn" onclick="applyPastedBulkText()">นำเข้าลงตาราง</button>
-          </div>
-        </div>
-      ` : ''}
-
-      ${activeBatchCamRowIdx !== null ? `
-        <div class="camera-box">
-          <div class="camera-head">
-            <span>${isContinuousBatchScan ? `โหมดสแกนต่อเนื่อง (ลงแถว #${activeBatchCamRowIdx + 1} / ${BATCH_LIMIT})` : `สแกนบาร์โค้ดสำหรับแถวที่ #${activeBatchCamRowIdx + 1}`}</span>
-            <button type="button" class="red-btn" onclick="stopCameraScanner().then(() => renderScreen())">ปิดกล้อง</button>
-          </div>
-          <div id="batchBarcodeReader" style="width:100%;"></div>
-        </div>
-      ` : ''}
 
       <div class="batch-table-wrap">
         <table class="batch-table">
@@ -2880,17 +2805,37 @@
                 <tr id="batchTr_${idx}" class="${isFilled ? 'row-filled' : ''}">
                   <td class="row-num-cell">${idx + 1}</td>
                   <td data-label="เลขบาร์โค้ด (สแกน)">
-                    <div class="barcode-cell-box">
-                      <input
-                        type="text"
-                        class="cell-input"
-                        inputmode="numeric"
-                        placeholder="บาร์โค้ด"
-                        value="${escapeHtml(row.barcode)}"
-                        oninput="updateBatchCell(${idx}, 'barcode', this.value)"
-                        onpaste="handleCellMultiPaste(event, ${idx}, 'barcode')"
-                      >
-                      <button type="button" class="scan-mini-icon" title="สแกนกล้อง" onclick="toggleBatchRowCamera(${idx})">📷</button>
+                    <div class="barcode-cell-box" style="width:100%;">
+                      ${activeBatchCamRowIdx === idx ? `
+                        <div class="inline-barcode-cam-wrap">
+                          <div id="batchBarcodeReader_${idx}" class="inline-barcode-cam-feed"></div>
+                          <button
+                            type="button"
+                            class="order-camera-close-btn"
+                            title="ปิดกล้อง"
+                            onclick="toggleBatchRowCamera(${idx})"
+                          >✕ ปิด</button>
+                        </div>
+                      ` : `
+                        <div style="display:flex; align-items:center; gap:5px; width:100%;">
+                          <input
+                            type="text"
+                            id="batchBarcodeInput_${idx}"
+                            class="cell-input"
+                            inputmode="numeric"
+                            placeholder="สแกนหรือพิมพ์เลขบาร์โค้ด"
+                            value="${escapeHtml(row.barcode)}"
+                            oninput="updateBatchCell(${idx}, 'barcode', this.value)"
+                            onpaste="handleCellMultiPaste(event, ${idx}, 'barcode')"
+                          >
+                          <button
+                            type="button"
+                            class="scan-mini-icon"
+                            title="เปิดกล้องสแกนบาร์โค้ด"
+                            onclick="toggleBatchRowCamera(${idx})"
+                          >📷</button>
+                        </div>
+                      `}
                     </div>
                   </td>
                   <td data-label="รหัสสินค้า *">
@@ -3153,7 +3098,6 @@
         .sort((a, b) => Number(a.isCut) - Number(b.isCut) || Number(a.isScanned) - Number(b.isScanned));
       const activeItemsList = sortedWithIndex.filter(x => !x.isCut);
       const allScanned = activeItemsList.length > 0 && activeItemsList.every(x => x.isScanned);
-      // แสดงปุ่ม "จัดส่ง" เฉพาะเมื่อหยิบสินค้าและยืนยันจัดเสร็จแล้วเท่านั้น (completed === true)
       const showDeliverButton = Boolean(completed);
       const isCamOpen = activeCameraOrderId === order.orderId;
 
