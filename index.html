@@ -2932,12 +2932,11 @@
       }
 
       const now = audioCtx.currentTime;
-      // เสียงที่ 1: Classic Sad Trombone / Fail (โน้ตไล่ระดับเสียงต่ำลง 4 จังหวะแบบเฟล)
       const failNotes = [
-        { freq: 311.13, start: 0.00, duration: 0.24, slideTo: 293.66, peak: 0.16 }, // D#4 -> D4
-        { freq: 293.66, start: 0.26, duration: 0.24, slideTo: 277.18, peak: 0.16 }, // D4 -> C#4
-        { freq: 277.18, start: 0.52, duration: 0.24, slideTo: 261.63, peak: 0.16 }, // C#4 -> C4
-        { freq: 261.63, start: 0.78, duration: 0.58, slideTo: 220.00, peak: 0.18 }  // C4 -> A3 (ลากหางเสียงตก)
+        { freq: 311.13, start: 0.00, duration: 0.24, slideTo: 293.66, peak: 0.16 },
+        { freq: 293.66, start: 0.26, duration: 0.24, slideTo: 277.18, peak: 0.16 },
+        { freq: 277.18, start: 0.52, duration: 0.24, slideTo: 261.63, peak: 0.16 },
+        { freq: 261.63, start: 0.78, duration: 0.58, slideTo: 220.00, peak: 0.18 }
       ];
 
       failNotes.forEach(n => {
@@ -3246,6 +3245,7 @@
 
   let selectedHistoryRecord = null;
   let selectedHistoryIndex = 0;
+  let activeInvoiceOrderId = '';
   let checkedHistoryOrderIds = new Set();
 
   function escapeHtml(str) {
@@ -3276,6 +3276,80 @@
       }
     }
     return str;
+  }
+
+  function isTruthyItemCutFlag(val) {
+    if (val === true || val === 1) return true;
+    const s = String(val ?? '').trim().toLowerCase();
+    return ['true', '1', 'yes', 'y', 'cut', 'ตัด', 'ตัดรายการ', 'ตัดสินค้า', 'หมด', 'out'].includes(s);
+  }
+
+  function resolveItemPickMetrics(item = {}) {
+    const orderedQty = Math.max(0, Number(item.qty ?? item.orderedQty ?? item.orderQty ?? 0) || 0);
+    const explicitCut = isTruthyItemCutFlag(item.cut ?? item.isCut ?? item.cutItem ?? item.ตัดรายการ);
+    const rawPickedCandidate = item.pickedQty ?? item.picked ?? item.actualQty ?? item.receivedQty ?? item.pickQty ?? item.หยิบจริง ?? item.ได้จริง;
+    const hasExplicitPicked = rawPickedCandidate !== undefined && rawPickedCandidate !== null && String(rawPickedCandidate).trim() !== '';
+
+    let pickedQty = orderedQty;
+    if (explicitCut) {
+      pickedQty = 0;
+    } else if (hasExplicitPicked) {
+      const parsedPicked = Number(String(rawPickedCandidate).replace(/[^0-9.-]+/g, ''));
+      if (Number.isFinite(parsedPicked)) {
+        pickedQty = Math.min(orderedQty, Math.max(0, parsedPicked));
+      }
+    }
+
+    const shortQty = Math.max(0, orderedQty - pickedQty);
+    const isCut = explicitCut || (orderedQty > 0 && pickedQty === 0 && hasExplicitPicked);
+
+    const origSub = Number(item.subtotal) || (orderedQty * Number(item.price || 0));
+    const unitPrice = Number(item.price) > 0
+      ? Number(item.price)
+      : (orderedQty > 0 ? origSub / orderedQty : 0);
+    const lineSubtotal = pickedQty * unitPrice;
+
+    return {
+      orderedQty,
+      pickedQty,
+      shortQty,
+      isCut,
+      unitPrice,
+      lineSubtotal
+    };
+  }
+
+  function computeRecordTotals(record = {}) {
+    const items = Array.isArray(record.items) ? record.items : [];
+    let totalOrderedQty = 0;
+    let totalPickedQty = 0;
+    let totalShortQty = 0;
+    let hasAnyShortOrCut = false;
+    let computedSubtotal = 0;
+
+    items.forEach(item => {
+      const m = resolveItemPickMetrics(item);
+      totalOrderedQty += m.orderedQty;
+      totalPickedQty += m.pickedQty;
+      totalShortQty += m.shortQty;
+      if (m.isCut || m.shortQty > 0) hasAnyShortOrCut = true;
+      computedSubtotal += m.lineSubtotal;
+    });
+
+    const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
+    const grandTotal = items.length > 0
+      ? computedSubtotal
+      : (Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : 0);
+
+    return {
+      items,
+      totalOrderedQty,
+      totalPickedQty,
+      totalShortQty,
+      hasAnyShortOrCut,
+      computedSubtotal,
+      grandTotal
+    };
   }
 
   function toggleHistoryCheckbox(orderId, checked) {
@@ -3413,7 +3487,8 @@
       const recId = String(record.id || record.orderId || '').trim();
       const isChecked = checkedHistoryOrderIds.has(recId);
       const isSel = idx === safeIdx;
-      const formattedTotal = formatMoney2(String(record.totalAmount || '0').replace(/[^0-9.-]+/g, ''));
+      const totals = computeRecordTotals(record);
+      const formattedTotal = formatMoney2(totals.grandTotal);
       const dateStr = cleanDisplayText(record.orderDate);
       const timeStr = cleanDisplayText(record.orderTime);
       const orderDateTimeText = [dateStr, timeStr].filter(v => v && v !== '-').join(' ') || '-';
@@ -3428,7 +3503,6 @@
         ? pickupTimeRawClean
         : (parsedTimeFromRemark || '');
 
-      // แยกหมายเหตุจริงที่บางระบบต่อท้ายเวลารับด้วย ' | ' เช่น "14:00-17:00น. | 11111"
       let trailingRemarkFromTime = '';
       if (pickupTimeStr && pickupTimeStr.includes('|')) {
         const parts = pickupTimeStr.split('|').map(s => s.trim()).filter(Boolean);
@@ -3463,9 +3537,12 @@
         : (trailingRemarkFromTime && trailingRemarkFromTime !== '-' ? trailingRemarkFromTime : '');
       const remarkDisplayText = combinedRemark && combinedRemark !== '-' ? combinedRemark : '';
 
-      const itemsArr = Array.isArray(record.items) ? record.items : [];
-      const totalQtyVal = Number(record.totalQty || itemsArr.reduce((s, i) => s + Number(i.qty || 0), 0));
+      const itemsArr = totals.items;
+      const totalQtyVal = itemsArr.length > 0 ? totals.totalOrderedQty : Number(record.totalQty || 0);
       const itemCountVal = Number(record.itemCount || itemsArr.length);
+      const qtySummaryHtml = totals.hasAnyShortOrCut
+        ? `สั่ง ${totals.totalOrderedQty} ได้ ${totals.totalPickedQty} ชิ้น <span style="color:#d92d20;font-weight:700;">(ขาด ${totals.totalShortQty})</span> | ${itemCountVal} รายการ`
+        : `${totalQtyVal} ชิ้น | ${itemCountVal} รายการ`;
 
       const isCancelledCard = isOrderCancelled(record);
       return `
@@ -3487,7 +3564,7 @@
               ${hasPickupSlot ? `<div class="order-meta-row"><strong>เวลารับ :</strong> ${escapeHtml(pickupSlotText)}</div>` : ''}
               ${hasDeliveryChannel ? `<div class="order-meta-row"><strong>ประเภทการจัดส่ง :</strong> ${escapeHtml(deliveryChannelText)}</div>` : ''}
               <div class="order-meta-row"><strong>หมายเหตุ :</strong> ${escapeHtml(remarkDisplayText)}</div>
-              <div class="order-meta-row"><strong>จำนวนสินค้าทั้งหมด :</strong> ${totalQtyVal} ชิ้น | ${itemCountVal} รายการ</div>
+              <div class="order-meta-row"><strong>จำนวนสินค้าทั้งหมด :</strong> ${qtySummaryHtml}</div>
               <div class="order-meta-row"><strong>ยอดรวม :</strong> <span style="color:#d92d20;font-weight:800;">${formattedTotal}</span></div>
             </div>
             <div class="order-right-rail">
@@ -3689,45 +3766,21 @@
     } catch (_) {}
   }
 
-  function openInvoiceScreen(recordIdx = 0) {
-    const custId = getActiveCustomerId();
-    const records = getCustomerSavedOrders(custId);
-    const safeIdx = Math.min(Math.max(recordIdx, 0), Math.max(records.length - 1, 0));
-    const record = records[safeIdx] || selectedHistoryRecord;
+  function renderInvoiceContent(record) {
     if (!record) return;
-
     selectedHistoryRecord = record;
-    const items = Array.isArray(record.items) ? record.items : [];
+    activeInvoiceOrderId = String(record.id || record.orderId || '').trim();
 
-    let totalOrderedQty = 0;
-    let totalPickedQty = 0;
-    let totalShortQty = 0;
-    let hasAnyShortOrCut = false;
-
-    const computedSubtotal = items.reduce((sum, i) => {
-      const orderedQty = Math.max(0, Number(i.qty || 0));
-      const isCut = Boolean(i.cut);
-      const pickedQty = isCut
-        ? 0
-        : (i.pickedQty !== undefined && i.pickedQty !== null && i.pickedQty !== ''
-            ? Math.min(orderedQty, Math.max(0, Number(i.pickedQty)))
-            : orderedQty);
-      const shortQty = Math.max(0, orderedQty - pickedQty);
-
-      totalOrderedQty += orderedQty;
-      totalPickedQty += pickedQty;
-      totalShortQty += shortQty;
-      if (isCut || shortQty > 0) hasAnyShortOrCut = true;
-
-      const origSub = Number(i.subtotal) || (orderedQty * Number(i.price || 0));
-      const unitPrice = Number(i.price) > 0 ? Number(i.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
-      return sum + (pickedQty * unitPrice);
-    }, 0);
-
-    const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
-    const grandTotal = hasAnyShortOrCut
-      ? computedSubtotal
-      : (Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal);
+    const totals = computeRecordTotals(record);
+    const {
+      items,
+      totalOrderedQty,
+      totalPickedQty,
+      totalShortQty,
+      hasAnyShortOrCut,
+      computedSubtotal,
+      grandTotal
+    } = totals;
 
     const titleEl = document.getElementById('invoiceScreenTitle');
     if (titleEl) {
@@ -3736,18 +3789,14 @@
 
     const rowsHtml = items.length > 0
       ? items.map((item, idx) => {
-          const orderedQty = Math.max(0, Number(item.qty || 0));
-          const isCut = Boolean(item.cut);
-          const pickedQty = isCut
-            ? 0
-            : (item.pickedQty !== undefined && item.pickedQty !== null && item.pickedQty !== ''
-                ? Math.min(orderedQty, Math.max(0, Number(item.pickedQty)))
-                : orderedQty);
-          const shortQty = Math.max(0, orderedQty - pickedQty);
-
-          const origSub = Number(item.subtotal) || (orderedQty * Number(item.price || 0));
-          const unitPrice = Number(item.price) > 0 ? Number(item.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
-          const lineSubtotal = pickedQty * unitPrice;
+          const {
+            orderedQty,
+            pickedQty,
+            shortQty,
+            isCut,
+            unitPrice,
+            lineSubtotal
+          } = resolveItemPickMetrics(item);
 
           const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
           const barcodeText = item.barcode || productMatch.barcode || '-';
@@ -3771,7 +3820,7 @@
           }
 
           return `
-            <tr>
+            <tr style="${(isCut || shortQty > 0) ? 'background-color:#fff5f5;' : ''}">
               <td>
                 <div><strong>${escapeHtml(item.name || '-')}</strong></div>
                 <div style="color:#6b7280;font-size:10px;">#${idx + 1} | รหัส: ${escapeHtml(item.code || '-')} | บาร์โค้ด: ${escapeHtml(barcodeText)}</div>
@@ -3779,7 +3828,7 @@
               </td>
               <td class="num">${formatMoney2(unitPrice)}</td>
               <td class="center">${qtyCellHtml}</td>
-              <td class="num"><strong>${formatMoney2(lineSubtotal)}</strong></td>
+              <td class="num" style="${(isCut || shortQty > 0) ? 'color:#d92d20;' : ''}"><strong>${formatMoney2(lineSubtotal)}</strong></td>
             </tr>
           `;
         }).join('')
@@ -3882,13 +3931,25 @@
         </div>
       `;
     }
+  }
+
+  function openInvoiceScreen(recordIdx = 0) {
+    const custId = getActiveCustomerId();
+    const records = getCustomerSavedOrders(custId);
+    const safeIdx = Math.min(Math.max(recordIdx, 0), Math.max(records.length - 1, 0));
+    const record = records[safeIdx] || selectedHistoryRecord;
+    if (!record) return;
+
+    renderInvoiceContent(record);
 
     document.getElementById('historyScreen').classList.remove('active');
     document.getElementById('invoiceScreen').classList.add('active');
     window.scrollTo(0, 0);
+    syncOrdersFromServer(custId);
   }
 
   function closeInvoiceScreen() {
+    activeInvoiceOrderId = '';
     document.getElementById('invoiceScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.add('active');
     window.scrollTo(0, 0);
@@ -3896,7 +3957,17 @@
 
   function buildReceiptImageDataUrl(record) {
     if (!record) return '';
-    const items = Array.isArray(record.items) ? record.items : [];
+    const totals = computeRecordTotals(record);
+    const {
+      items,
+      totalOrderedQty,
+      totalPickedQty,
+      totalShortQty,
+      hasAnyShortOrCut,
+      computedSubtotal,
+      grandTotal
+    } = totals;
+
     const width = 1240;
     const minHeight = 1754;
     const rowHeight = 76;
@@ -3918,36 +3989,6 @@
     const orderTimeText = cleanDisplayText(record.orderTime);
     const pickupDateText = cleanDisplayText(record.pickupDate);
     const pickupTimeText = cleanDisplayText(record.pickupTime);
-
-    let totalOrderedQty = 0;
-    let totalPickedQty = 0;
-    let totalShortQty = 0;
-    let hasAnyShortOrCut = false;
-
-    const computedSubtotal = items.reduce((sum, i) => {
-      const orderedQty = Math.max(0, Number(i.qty || 0));
-      const isCut = Boolean(i.cut);
-      const pickedQty = isCut
-        ? 0
-        : (i.pickedQty !== undefined && i.pickedQty !== null && i.pickedQty !== ''
-            ? Math.min(orderedQty, Math.max(0, Number(i.pickedQty)))
-            : orderedQty);
-      const shortQty = Math.max(0, orderedQty - pickedQty);
-
-      totalOrderedQty += orderedQty;
-      totalPickedQty += pickedQty;
-      totalShortQty += shortQty;
-      if (isCut || shortQty > 0) hasAnyShortOrCut = true;
-
-      const origSub = Number(i.subtotal) || (orderedQty * Number(i.price || 0));
-      const unitPrice = Number(i.price) > 0 ? Number(i.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
-      return sum + (pickedQty * unitPrice);
-    }, 0);
-
-    const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
-    const grandTotal = hasAnyShortOrCut
-      ? computedSubtotal
-      : (Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal);
 
     ctx.fillStyle = '#111827';
     ctx.textAlign = 'left';
@@ -4021,18 +4062,14 @@
       curY += rowHeight;
     } else {
       items.forEach((item, idx) => {
-        const orderedQty = Math.max(0, Number(item.qty || 0));
-        const isCut = Boolean(item.cut);
-        const pickedQty = isCut
-          ? 0
-          : (item.pickedQty !== undefined && item.pickedQty !== null && item.pickedQty !== ''
-              ? Math.min(orderedQty, Math.max(0, Number(item.pickedQty)))
-              : orderedQty);
-        const shortQty = Math.max(0, orderedQty - pickedQty);
-
-        const origSub = Number(item.subtotal) || (orderedQty * Number(item.price || 0));
-        const unitPrice = Number(item.price) > 0 ? Number(item.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
-        const lineSubtotal = pickedQty * unitPrice;
+        const {
+          orderedQty,
+          pickedQty,
+          shortQty,
+          isCut,
+          unitPrice,
+          lineSubtotal
+        } = resolveItemPickMetrics(item);
 
         const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
         const barcodeText = item.barcode || productMatch.barcode || '-';
@@ -4076,7 +4113,7 @@
         }
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#111827';
+        ctx.fillStyle = (isCut || shortQty > 0) ? '#d92d20' : '#111827';
         ctx.font = 'bold 22px Sarabun, Tahoma, sans-serif';
         ctx.fillText(formatMoney2(lineSubtotal), rightX, curY + 8);
 
@@ -4339,10 +4376,12 @@
 
   function logoutToLogin() {
     activeLoggedInCustId = '';
+    activeInvoiceOrderId = '';
     setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'summaryValidationNote');
     document.getElementById('summaryScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('invoiceScreen')?.classList.remove('active');
     document.getElementById('orderScreen').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
     window.scrollTo(0, 0);
@@ -5030,8 +5069,25 @@
         const custParts = String(rec.customer || '').split('|').map(s => s.trim());
         const resolvedCustId = String(rec.custId || custParts[0] || targetCust || '-').trim();
         const resolvedCustName = String(rec.custName || custParts[1] || '-').trim();
-        const itemsArr = Array.isArray(rec.items) ? rec.items : [];
-        const totalQty = Number(rec.totalQty || itemsArr.reduce((sum, it) => sum + Number(it.qty || 0), 0));
+        const rawItems = Array.isArray(rec.items) ? rec.items : [];
+        const prevLocal = map.get(key) || {};
+        const prevItems = Array.isArray(prevLocal.items) ? prevLocal.items : [];
+
+        // รวมสถานะ cut / pickedQty ระหว่างข้อมูลจากเซิร์ฟเวอร์กับข้อมูลเดิมในเครื่อง
+        const mergedItems = (rawItems.length > 0 ? rawItems : prevItems).map((srvItem, idx) => {
+          const locItem = prevItems.find(p => String(p.code || '') === String(srvItem.code || '')) || prevItems[idx] || {};
+          const mergedRaw = { ...locItem, ...srvItem };
+          const metrics = resolveItemPickMetrics(mergedRaw);
+          return {
+            ...mergedRaw,
+            qty: metrics.orderedQty,
+            pickedQty: metrics.pickedQty,
+            cut: metrics.isCut,
+            price: metrics.unitPrice,
+            subtotal: metrics.lineSubtotal
+          };
+        });
+
         const stageFlags = parseOrderStageFlags(rec);
         const rawStatusText = String(rec.status || rec.orderStatus || rec.stage || '').trim();
         const isServerCancelled = rawStatusText.toLowerCase().includes('ยกเลิก') || rawStatusText.toLowerCase().includes('cancel') || rec.cancelled === true || rec.isCancelled === true;
@@ -5039,11 +5095,11 @@
           recordCancelledOrderId(resolvedCustId, key);
         }
 
-        const prevLocal = map.get(key) || {};
         const isServerBilled = Boolean(stageFlags.billed || prevLocal.billed);
         const isServerShipped = Boolean(stageFlags.shipped || prevLocal.shipped);
         const resolvedStatusText = rawStatusText || (isServerShipped ? 'จัดส่ง' : (isServerBilled ? 'เปิดบิล' : (prevLocal.status || 'รับออร์เดอร์')));
-        const normalized = {
+
+        const tempRec = {
           ...prevLocal,
           id: key,
           orderDate: rec.orderDate || prevLocal.orderDate || '-',
@@ -5055,15 +5111,21 @@
           deliveryType: rec.deliveryType || prevLocal.deliveryType || '-',
           address: rec.address || prevLocal.address || '-',
           remark: (rec.remark !== undefined ? rec.remark : (rec.note !== undefined ? rec.note : (prevLocal.remark || ''))),
-          totalAmount: formatMoney2(String(rec.totalAmount || prevLocal.totalAmount || '0').replace(/[^0-9.-]+/g, '')),
-          totalQty: totalQty || prevLocal.totalQty || 0,
-          itemCount: itemsArr.length || prevLocal.itemCount || 0,
+          totalAmount: rec.totalAmount ?? prevLocal.totalAmount ?? 0,
+          items: mergedItems
+        };
+        const totals = computeRecordTotals(tempRec);
+
+        const normalized = {
+          ...tempRec,
+          totalAmount: formatMoney2(totals.grandTotal),
+          totalQty: mergedItems.length > 0 ? totals.totalPickedQty : Number(rec.totalQty || prevLocal.totalQty || 0),
+          itemCount: mergedItems.length || prevLocal.itemCount || 0,
           status: resolvedStatusText,
           cancelled: Boolean(isServerCancelled || localCancelledSet.has(key)),
           accepted: isServerCancelled ? false : Boolean(stageFlags.accepted || isServerBilled || isServerShipped || prevLocal.accepted),
           billed: isServerCancelled ? false : isServerBilled,
-          shipped: isServerCancelled ? false : isServerShipped,
-          items: itemsArr.length > 0 ? itemsArr : (prevLocal.items || [])
+          shipped: isServerCancelled ? false : isServerShipped
         };
         map.set(key, normalized);
       });
@@ -5101,9 +5163,15 @@
       if (!data) return;
       const list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
       if (list.length > 0) {
-        mergeAndSaveOrders(list, cleanCust);
+        const merged = mergeAndSaveOrders(list, cleanCust);
         if (document.getElementById('historyScreen')?.classList.contains('active')) {
-          renderSavedHistoryList(0);
+          renderSavedHistoryList(selectedHistoryIndex);
+        }
+        if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
+          const updatedInvRec = merged.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
+          if (updatedInvRec) {
+            renderInvoiceContent(updatedInvRec);
+          }
         }
       }
     } catch (_) {}
@@ -5113,7 +5181,14 @@
     if (event.key === SAVED_ORDERS_KEY || event.key === REMEMBER_CUST_KEY) {
       updateSavedCountBadge();
       if (document.getElementById('historyScreen')?.classList.contains('active')) {
-        renderSavedHistoryList(0);
+        renderSavedHistoryList(selectedHistoryIndex);
+      }
+      if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
+        const records = getCustomerSavedOrders(getActiveCustomerId());
+        const updatedInvRec = records.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
+        if (updatedInvRec) {
+          renderInvoiceContent(updatedInvRec);
+        }
       }
     }
   });
