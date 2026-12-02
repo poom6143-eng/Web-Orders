@@ -4243,9 +4243,10 @@
     setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
   }
 
-  function formatOrderedStatus(qty, unit) {
+  function formatOrderedStatus(qty, unit, price = 0) {
     if (!qty || qty <= 0) return '';
-    return `${qty} | ${unit || 'ชิ้น'}`;
+    const lineTotal = Number(qty) * Number(price || 0);
+    return `${qty} | ${unit || 'ชิ้น'} : ${formatMoney2(lineTotal)}`;
   }
 
   function fetchViaJsonp(url, action = 'getAll') {
@@ -4469,7 +4470,7 @@
           <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="qty-input" value="${inputQty}" oninput="handleQtyInput(this)" onblur="formatQtyOnBlur(this)">
           <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeQty(this, 1)">+</button>
           <div class="confirmed-status-box ${confirmedQty > 0 ? 'has-qty' : ''}">
-            ${escapeHtml(formatOrderedStatus(confirmedQty, unit))}
+            ${escapeHtml(formatOrderedStatus(confirmedQty, unit, price))}
           </div>
         </div>
       </div>
@@ -4551,6 +4552,7 @@
 
     const product = productsData.find(p => p._cardKey === cardKey || getItemCode(p) === cardKey);
     const unit = (product && product.unit) || (cardEl?.querySelector('.unit-badge')?.textContent.trim()) || 'ชิ้น';
+    const price = product ? Number(product.price || 0) : Number(String(cardEl?.querySelector('.price-tag')?.textContent || '0').replace(/[^0-9.-]+/g, ''));
     const safeQty = qty > 0 ? Math.floor(qty) : 0;
 
     if (safeQty > 0) {
@@ -4561,7 +4563,7 @@
 
     const statusBox = cardEl ? cardEl.querySelector('.confirmed-status-box') : null;
     if (statusBox) {
-      const nextText = formatOrderedStatus(safeQty, unit);
+      const nextText = formatOrderedStatus(safeQty, unit, price);
       if (statusBox.textContent !== nextText) {
         statusBox.textContent = nextText;
       }
