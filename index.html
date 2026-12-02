@@ -3698,13 +3698,36 @@
 
     selectedHistoryRecord = record;
     const items = Array.isArray(record.items) ? record.items : [];
-    const totalQty = items.reduce((sum, i) => sum + Number(i.qty || 0), 0);
+
+    let totalOrderedQty = 0;
+    let totalPickedQty = 0;
+    let totalShortQty = 0;
+    let hasAnyShortOrCut = false;
+
     const computedSubtotal = items.reduce((sum, i) => {
-      const lineSub = Number(i.subtotal) || (Number(i.qty || 0) * Number(i.price || 0));
-      return sum + lineSub;
+      const orderedQty = Math.max(0, Number(i.qty || 0));
+      const isCut = Boolean(i.cut);
+      const pickedQty = isCut
+        ? 0
+        : (i.pickedQty !== undefined && i.pickedQty !== null && i.pickedQty !== ''
+            ? Math.min(orderedQty, Math.max(0, Number(i.pickedQty)))
+            : orderedQty);
+      const shortQty = Math.max(0, orderedQty - pickedQty);
+
+      totalOrderedQty += orderedQty;
+      totalPickedQty += pickedQty;
+      totalShortQty += shortQty;
+      if (isCut || shortQty > 0) hasAnyShortOrCut = true;
+
+      const origSub = Number(i.subtotal) || (orderedQty * Number(i.price || 0));
+      const unitPrice = Number(i.price) > 0 ? Number(i.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
+      return sum + (pickedQty * unitPrice);
     }, 0);
+
     const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
-    const grandTotal = Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal;
+    const grandTotal = hasAnyShortOrCut
+      ? computedSubtotal
+      : (Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal);
 
     const titleEl = document.getElementById('invoiceScreenTitle');
     if (titleEl) {
@@ -3713,20 +3736,49 @@
 
     const rowsHtml = items.length > 0
       ? items.map((item, idx) => {
-          const lineSubtotal = Number(item.subtotal) || (Number(item.qty || 0) * Number(item.price || 0));
-          const unitPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.qty) > 0 ? lineSubtotal / Number(item.qty) : 0);
+          const orderedQty = Math.max(0, Number(item.qty || 0));
+          const isCut = Boolean(item.cut);
+          const pickedQty = isCut
+            ? 0
+            : (item.pickedQty !== undefined && item.pickedQty !== null && item.pickedQty !== ''
+                ? Math.min(orderedQty, Math.max(0, Number(item.pickedQty)))
+                : orderedQty);
+          const shortQty = Math.max(0, orderedQty - pickedQty);
+
+          const origSub = Number(item.subtotal) || (orderedQty * Number(item.price || 0));
+          const unitPrice = Number(item.price) > 0 ? Number(item.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
+          const lineSubtotal = pickedQty * unitPrice;
+
           const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
           const barcodeText = item.barcode || productMatch.barcode || '-';
           const unitText = item.unit || productMatch.unit || 'ชิ้น';
+
+          let statusBadgeHtml = '';
+          let qtyCellHtml = `${orderedQty} ${escapeHtml(unitText)}`;
+
+          if (isCut || pickedQty === 0) {
+            statusBadgeHtml = `<div style="color:#d92d20;font-size:11px;font-weight:700;margin-top:2px;">ตัดสินค้า (ได้ 0 / ขาด ${orderedQty} ${escapeHtml(unitText)})</div>`;
+            qtyCellHtml = `
+              <div style="color:#d92d20;font-weight:700;">0 ${escapeHtml(unitText)}</div>
+              <div style="color:#6b7280;font-size:10px;text-decoration:line-through;">สั่ง ${orderedQty}</div>
+            `;
+          } else if (shortQty > 0) {
+            statusBadgeHtml = `<div style="color:#d92d20;font-size:11px;font-weight:700;margin-top:2px;">ไม่ครบ: ได้ ${pickedQty} ${escapeHtml(unitText)} | ขาด ${shortQty} ${escapeHtml(unitText)}</div>`;
+            qtyCellHtml = `
+              <div style="color:#d92d20;font-weight:700;">${pickedQty} / ${orderedQty} ${escapeHtml(unitText)}</div>
+              <div style="color:#d92d20;font-size:10px;">ขาด ${shortQty}</div>
+            `;
+          }
 
           return `
             <tr>
               <td>
                 <div><strong>${escapeHtml(item.name || '-')}</strong></div>
                 <div style="color:#6b7280;font-size:10px;">#${idx + 1} | รหัส: ${escapeHtml(item.code || '-')} | บาร์โค้ด: ${escapeHtml(barcodeText)}</div>
+                ${statusBadgeHtml}
               </td>
               <td class="num">${formatMoney2(unitPrice)}</td>
-              <td class="center">${Number(item.qty || 0)} ${escapeHtml(unitText)}</td>
+              <td class="center">${qtyCellHtml}</td>
               <td class="num"><strong>${formatMoney2(lineSubtotal)}</strong></td>
             </tr>
           `;
@@ -3774,6 +3826,10 @@
       ? baseRemark
       : (trailingRemarkFromTime && trailingRemarkFromTime !== '-' ? trailingRemarkFromTime : '-');
 
+    const summaryQtyText = hasAnyShortOrCut
+      ? `${items.length} รายการ | สั่ง ${totalOrderedQty} ได้ ${totalPickedQty} <span style="color:#d92d20;font-weight:700;">(ขาด ${totalShortQty})</span>`
+      : `${items.length} รายการ | ${totalOrderedQty} ชิ้น`;
+
     const bodyEl = document.getElementById('invoiceBodyView');
     if (bodyEl) {
       bodyEl.innerHTML = `
@@ -3812,7 +3868,7 @@
           <div class="inv-summary-box">
             <div class="inv-summary-row">
               <span>จำนวนรายการสินค้า:</span>
-              <span>${items.length} รายการ | ${totalQty} ชิ้น</span>
+              <span>${summaryQtyText}</span>
             </div>
             <div class="inv-summary-row">
               <span>ราคามูลค่าสินค้า:</span>
@@ -3843,8 +3899,8 @@
     const items = Array.isArray(record.items) ? record.items : [];
     const width = 1240;
     const minHeight = 1754;
-    const rowHeight = 64;
-    const contentHeight = 460 + Math.max(items.length, 1) * rowHeight + 210;
+    const rowHeight = 76;
+    const contentHeight = 460 + Math.max(items.length, 1) * rowHeight + 220;
     const height = Math.max(minHeight, contentHeight);
 
     const canvas = document.createElement('canvas');
@@ -3857,20 +3913,41 @@
 
     const leftX = 64;
     const rightX = width - 64;
-    const contentW = rightX - leftX;
 
     const orderDateText = cleanDisplayText(record.orderDate);
     const orderTimeText = cleanDisplayText(record.orderTime);
     const pickupDateText = cleanDisplayText(record.pickupDate);
     const pickupTimeText = cleanDisplayText(record.pickupTime);
 
-    const totalQty = items.reduce((sum, i) => sum + Number(i.qty || 0), 0);
+    let totalOrderedQty = 0;
+    let totalPickedQty = 0;
+    let totalShortQty = 0;
+    let hasAnyShortOrCut = false;
+
     const computedSubtotal = items.reduce((sum, i) => {
-      const lineSub = Number(i.subtotal) || (Number(i.qty || 0) * Number(i.price || 0));
-      return sum + lineSub;
+      const orderedQty = Math.max(0, Number(i.qty || 0));
+      const isCut = Boolean(i.cut);
+      const pickedQty = isCut
+        ? 0
+        : (i.pickedQty !== undefined && i.pickedQty !== null && i.pickedQty !== ''
+            ? Math.min(orderedQty, Math.max(0, Number(i.pickedQty)))
+            : orderedQty);
+      const shortQty = Math.max(0, orderedQty - pickedQty);
+
+      totalOrderedQty += orderedQty;
+      totalPickedQty += pickedQty;
+      totalShortQty += shortQty;
+      if (isCut || shortQty > 0) hasAnyShortOrCut = true;
+
+      const origSub = Number(i.subtotal) || (orderedQty * Number(i.price || 0));
+      const unitPrice = Number(i.price) > 0 ? Number(i.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
+      return sum + (pickedQty * unitPrice);
     }, 0);
+
     const rawTotal = Number(String(record.totalAmount || '').replace(/[^0-9.-]+/g, ''));
-    const grandTotal = Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal;
+    const grandTotal = hasAnyShortOrCut
+      ? computedSubtotal
+      : (Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : computedSubtotal);
 
     ctx.fillStyle = '#111827';
     ctx.textAlign = 'left';
@@ -3923,7 +4000,7 @@
     ctx.textAlign = 'left';
     ctx.fillText('คำอธิบายสินค้า', leftX, tableHeaderY);
     ctx.textAlign = 'right';
-    ctx.fillText('ราคา/หน่วย', 820, tableHeaderY);
+    ctx.fillText('ราคา/หน่วย', 800, tableHeaderY);
     ctx.textAlign = 'center';
     ctx.fillText('จำนวน', 935, tableHeaderY);
     ctx.textAlign = 'right';
@@ -3944,8 +4021,19 @@
       curY += rowHeight;
     } else {
       items.forEach((item, idx) => {
-        const lineSubtotal = Number(item.subtotal) || (Number(item.qty || 0) * Number(item.price || 0));
-        const unitPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.qty) > 0 ? lineSubtotal / Number(item.qty) : 0);
+        const orderedQty = Math.max(0, Number(item.qty || 0));
+        const isCut = Boolean(item.cut);
+        const pickedQty = isCut
+          ? 0
+          : (item.pickedQty !== undefined && item.pickedQty !== null && item.pickedQty !== ''
+              ? Math.min(orderedQty, Math.max(0, Number(item.pickedQty)))
+              : orderedQty);
+        const shortQty = Math.max(0, orderedQty - pickedQty);
+
+        const origSub = Number(item.subtotal) || (orderedQty * Number(item.price || 0));
+        const unitPrice = Number(item.price) > 0 ? Number(item.price) : (orderedQty > 0 ? origSub / orderedQty : 0);
+        const lineSubtotal = pickedQty * unitPrice;
+
         const productMatch = productsData.find(p => String(p.code) === String(item.code)) || {};
         const barcodeText = item.barcode || productMatch.barcode || '-';
         const unitText = item.unit || productMatch.unit || 'ชิ้น';
@@ -3957,39 +4045,63 @@
 
         ctx.fillStyle = '#6b7280';
         ctx.font = '18px Sarabun, Tahoma, sans-serif';
-        ctx.fillText(`#${idx + 1} | รหัส: ${item.code || '-'} | บาร์โค้ด: ${barcodeText}`, leftX, curY + 24);
+        ctx.fillText(`#${idx + 1} | รหัส: ${item.code || '-'} | บาร์โค้ด: ${barcodeText}`, leftX, curY + 23);
+
+        if (isCut || pickedQty === 0) {
+          ctx.fillStyle = '#d92d20';
+          ctx.font = 'bold 18px Sarabun, Tahoma, sans-serif';
+          ctx.fillText(`ตัดสินค้า (ได้ 0 / ขาด ${orderedQty} ${unitText})`, leftX, curY + 45);
+        } else if (shortQty > 0) {
+          ctx.fillStyle = '#d92d20';
+          ctx.font = 'bold 18px Sarabun, Tahoma, sans-serif';
+          ctx.fillText(`ไม่ครบ: ได้ ${pickedQty} ${unitText} | ขาด ${shortQty} ${unitText}`, leftX, curY + 45);
+        }
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#111827';
         ctx.font = '22px Sarabun, Tahoma, sans-serif';
-        ctx.fillText(formatMoney2(unitPrice), 820, curY + 6);
+        ctx.fillText(formatMoney2(unitPrice), 800, curY + 8);
 
         ctx.textAlign = 'center';
-        ctx.fillText(`${Number(item.qty || 0)} ${unitText}`, 935, curY + 6);
+        if (isCut || shortQty > 0) {
+          ctx.fillStyle = '#d92d20';
+          ctx.font = 'bold 21px Sarabun, Tahoma, sans-serif';
+          ctx.fillText(`${pickedQty}/${orderedQty} ${unitText}`, 935, curY + 6);
+          ctx.font = '17px Sarabun, Tahoma, sans-serif';
+          ctx.fillText(`ขาด ${shortQty}`, 935, curY + 28);
+        } else {
+          ctx.fillStyle = '#111827';
+          ctx.font = '22px Sarabun, Tahoma, sans-serif';
+          ctx.fillText(`${orderedQty} ${unitText}`, 935, curY + 8);
+        }
 
         ctx.textAlign = 'right';
+        ctx.fillStyle = '#111827';
         ctx.font = 'bold 22px Sarabun, Tahoma, sans-serif';
-        ctx.fillText(formatMoney2(lineSubtotal), rightX, curY + 6);
+        ctx.fillText(formatMoney2(lineSubtotal), rightX, curY + 8);
 
         ctx.strokeStyle = '#e5e7eb';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(leftX, curY + rowHeight - 24);
-        ctx.lineTo(rightX, curY + rowHeight - 24);
+        ctx.moveTo(leftX, curY + rowHeight - 18);
+        ctx.lineTo(rightX, curY + rowHeight - 18);
         ctx.stroke();
 
         curY += rowHeight;
       });
     }
 
-    const sumXLabel = 720;
+    const sumXLabel = 640;
     const sumYStart = curY + 28;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#111827';
     ctx.font = '22px Sarabun, Tahoma, sans-serif';
     ctx.fillText('จำนวนรายการสินค้า:', sumXLabel, sumYStart);
     ctx.textAlign = 'right';
-    ctx.fillText(`${items.length} รายการ | ${totalQty} ชิ้น`, rightX, sumYStart);
+    const summaryRightText = hasAnyShortOrCut
+      ? `${items.length} รายการ | สั่ง ${totalOrderedQty} ได้ ${totalPickedQty} (ขาด ${totalShortQty})`
+      : `${items.length} รายการ | ${totalOrderedQty} ชิ้น`;
+    ctx.fillText(summaryRightText, rightX, sumYStart);
 
     ctx.textAlign = 'left';
     ctx.fillText('ราคามูลค่าสินค้า:', sumXLabel, sumYStart + 38);
