@@ -674,6 +674,33 @@
       background-color: #ffffff;
     }
 
+    /* โหมด "สินค้าทั้งหมด": แสดงสูงสุด 5 แถว และแต่ละแถวเลื่อนแนวนอนแยกกันอิสระ */
+    .all-products-rows-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 2px 2px 10px 2px;
+      background-color: #ffffff;
+    }
+
+    .all-products-independent-row {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .all-products-independent-row .product-card {
+      flex: 0 0 182px;
+      width: 182px;
+    }
+
     .category-sections-wrap {
       display: flex;
       flex-direction: column;
@@ -2239,6 +2266,21 @@
         gap: 7px;
       }
 
+      .all-products-rows-wrap {
+        gap: 8px;
+        padding-bottom: 10px;
+      }
+
+      .all-products-independent-row {
+        gap: 8px;
+        padding-bottom: 4px;
+      }
+
+      .all-products-independent-row .product-card {
+        flex: 0 0 clamp(142px, 42vw, 172px);
+        width: clamp(142px, 42vw, 172px);
+      }
+
       .category-sections-wrap {
         gap: 10px;
         padding-bottom: 12px;
@@ -2618,7 +2660,7 @@
         </div>
         <div class="category-group">
           <select id="categorySelect" class="category-select" onchange="onCategoryChange()" title="เลือกหมวดหมู่">
-            <option value="">หมวดหมู่</option>
+            <option value="__ALL__" selected>สินค้าทั้งหมด</option>
           </select>
         </div>
         <div class="field-box total-field-box">
@@ -2798,6 +2840,7 @@
   const CACHE_TTL_MS = 30 * 60 * 1000;
   const SELF_PICKUP_ADDRESS_TEXT = 'มารับสินค้าเองที่สาขา';
   const STORE_DELIVERY_ADDRESS_TEXT = 'จัดส่งที่ร้าน';
+  const ALL_PRODUCTS_CAT_VALUE = '__ALL__';
 
   const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -2821,7 +2864,7 @@
   function clearValue() {
     const searchEl = document.getElementById('searchProduct');
     const catEl = document.getElementById('categorySelect');
-    const hadFilter = Boolean((searchEl && searchEl.value) || (catEl && catEl.value));
+    const hadFilter = Boolean((searchEl && searchEl.value) || (catEl && catEl.value && catEl.value !== ALL_PRODUCTS_CAT_VALUE));
 
     if (document.activeElement && (document.activeElement === searchEl || document.activeElement === catEl)) {
       document.activeElement.blur();
@@ -2831,17 +2874,17 @@
       searchEl.value = '';
     }
     if (catEl) {
-      catEl.value = '';
+      catEl.value = ALL_PRODUCTS_CAT_VALUE;
       catEl.classList.remove('has-filter');
     }
 
-    const prevCodes = Object.keys(cartQuantities);
     cartQuantities = {};
     setValidationNote('', 'orderValidationNote');
     calculateTotal();
 
     const wrapperEl = document.querySelector('.product-wrapper');
     const prevScrollTop = wrapperEl ? wrapperEl.scrollTop : 0;
+    const prevIndependentRowScrolls = Array.from(document.querySelectorAll('.all-products-independent-row')).map(el => el.scrollLeft);
     const prevRowMap = new Map();
     document.querySelectorAll('.category-section-block').forEach(sec => {
       const titleEl = sec.querySelector('.category-section-header span');
@@ -2868,6 +2911,11 @@
 
     const restorePositions = () => {
       if (wrapperEl) wrapperEl.scrollTop = prevScrollTop;
+      document.querySelectorAll('.all-products-independent-row').forEach((rowEl, idx) => {
+        if (prevIndependentRowScrolls[idx] !== undefined) {
+          rowEl.scrollLeft = prevIndependentRowScrolls[idx];
+        }
+      });
       document.querySelectorAll('.category-section-block').forEach(sec => {
         const titleEl = sec.querySelector('.category-section-header span');
         const rowEl = sec.querySelector('.category-horizontal-row');
@@ -4550,18 +4598,25 @@
   function populateCategories() {
     const select = document.getElementById('categorySelect');
     if (!select) return;
-    const currentVal = select.value;
+    const prevVal = select.value;
     const categories = [...new Set(productsData.map(p => p.category).filter(Boolean))];
 
-    select.innerHTML = `<option value="">หมวดหมู่</option>` +
+    select.innerHTML = `<option value="${ALL_PRODUCTS_CAT_VALUE}">สินค้าทั้งหมด</option>` +
+      `<option value="">หมวดหมู่</option>` +
       categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
-    select.value = currentVal;
+
+    if (prevVal === '' || prevVal === ALL_PRODUCTS_CAT_VALUE || categories.includes(prevVal)) {
+      select.value = prevVal !== undefined ? prevVal : ALL_PRODUCTS_CAT_VALUE;
+    } else {
+      select.value = ALL_PRODUCTS_CAT_VALUE;
+    }
+    select.classList.toggle('has-filter', select.value !== '' && select.value !== ALL_PRODUCTS_CAT_VALUE);
   }
 
   function onCategoryChange() {
     const select = document.getElementById('categorySelect');
     if (!select) return;
-    select.classList.toggle('has-filter', select.value !== '');
+    select.classList.toggle('has-filter', select.value !== '' && select.value !== ALL_PRODUCTS_CAT_VALUE);
     renderProducts();
   }
 
@@ -4635,11 +4690,12 @@
     ensureProductKeys();
 
     const keyword = (document.getElementById('searchProduct')?.value || '').trim().toLowerCase();
-    const selectedCat = document.getElementById('categorySelect')?.value || '';
+    const selectedCat = document.getElementById('categorySelect')?.value ?? ALL_PRODUCTS_CAT_VALUE;
+    const isAllProductsMode = selectedCat === ALL_PRODUCTS_CAT_VALUE;
 
     const filtered = productsData.filter(item => {
       const code = getItemCode(item);
-      const matchCat = !selectedCat || item.category === selectedCat;
+      const matchCat = isAllProductsMode || !selectedCat || item.category === selectedCat;
       const matchKey = !keyword ||
         String(item.name || '').toLowerCase().includes(keyword) ||
         code.toLowerCase().includes(keyword) ||
@@ -4650,6 +4706,24 @@
     if (filtered.length === 0) {
       grid.className = 'product-grid';
       grid.innerHTML = `<div class="status-text">ไม่พบรายการสินค้า</div>`;
+      return;
+    }
+
+    // โหมด "สินค้าทั้งหมด": แสดงสูงสุด 5 แถว และแต่ละแถวเลื่อนแนวนอนได้อิสระเฉพาะแถวนั้น
+    if (isAllProductsMode) {
+      const maxRows = 5;
+      const rowCount = Math.min(maxRows, filtered.length);
+      const rows = Array.from({ length: rowCount }, () => []);
+      filtered.forEach((item, idx) => {
+        rows[idx % rowCount].push({ item, idx });
+      });
+
+      grid.className = 'all-products-rows-wrap';
+      grid.innerHTML = rows.map((rowItems, rowIndex) => `
+        <div class="all-products-independent-row" data-row-index="${rowIndex}">
+          ${rowItems.map(({ item, idx }) => buildProductCardHtml(item, idx)).join('')}
+        </div>
+      `).join('');
       return;
     }
 
@@ -4955,13 +5029,18 @@
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
-    ['pickupTime', 'deliveryType', 'categorySelect'].forEach(id => {
+    ['pickupTime', 'deliveryType'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
         el.classList.remove('has-filter');
       }
     });
+    const catSelectEl = document.getElementById('categorySelect');
+    if (catSelectEl) {
+      catSelectEl.value = ALL_PRODUCTS_CAT_VALUE;
+      catSelectEl.classList.remove('has-filter');
+    }
 
     const custIdEl = document.getElementById('custId');
     if (custIdEl && activeLoggedInCustId) {
