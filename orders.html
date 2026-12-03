@@ -1,9 +1,8 @@
-BETA TEST 1.0
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f4c534">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2125,6 +2124,76 @@ BETA TEST 1.0
         padding-bottom: 5px;
       }
     }
+
+    /* Uniform & proportional SVG icon sizing across all views */
+    svg {
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .login-submit-btn svg,
+    .login-refresh-btn svg {
+      width: 16px !important;
+      height: 16px !important;
+      stroke-width: 2 !important;
+    }
+    .yellow-logout-btn svg {
+      width: 14px !important;
+      height: 14px !important;
+      stroke-width: 2 !important;
+    }
+    .user-icon-svg {
+      width: 15px !important;
+      height: 15px !important;
+    }
+    .scan-mini-icon svg {
+      width: 15px !important;
+      height: 15px !important;
+      stroke-width: 2 !important;
+    }
+    .history-save-btn svg,
+    .history-clear-btn svg {
+      width: 14px !important;
+      height: 14px !important;
+      stroke-width: 2 !important;
+    }
+    .card-view-btn svg,
+    .card-deliver-btn svg,
+    .yellow-btn svg {
+      width: 13px !important;
+      height: 13px !important;
+      stroke-width: 2 !important;
+    }
+    .custom-modal-icon svg {
+      width: 20px !important;
+      height: 20px !important;
+      stroke-width: 2 !important;
+    }
+    .item-check-btn {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--lotus-green);
+      background: #ffffff;
+      color: var(--lotus-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+    .item-check-btn.is-checked,
+    .item-check-btn:hover {
+      background: var(--lotus-green);
+      color: #ffffff;
+    }
+    .item-check-btn svg {
+      width: 14px !important;
+      height: 14px !important;
+      stroke-width: 2.5 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2165,12 +2234,12 @@ BETA TEST 1.0
       <div id="loginErrorBox" class="login-error"></div>
 
       <button type="submit" class="login-submit-btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
         <span>SIGN IN</span>
       </button>
 
       <button type="button" class="login-refresh-btn" onclick="handleLoginAddProduct()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         <span>เพิ่มสินค้า</span>
       </button>
     </form>
@@ -2182,7 +2251,7 @@ BETA TEST 1.0
     <header class="top-header">
       <div class="brand-group">
         <button type="button" class="yellow-logout-btn" onclick="handleUserLogout()" title="Log Out" aria-label="Log Out">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           <span>Log Out</span>
         </button>
       </div>
@@ -2306,10 +2375,7 @@ BETA TEST 1.0
       }
     }
 
-    setTimeout(() => {
-      const inp = document.getElementById('loginUserInput');
-      if (inp) inp.focus();
-    }, 50);
+    
   }
 
   function enterAuthenticatedApp(userId) {
@@ -2443,8 +2509,8 @@ BETA TEST 1.0
       titleEl.textContent = title;
       msgEl.textContent = String(message || '');
       iconEl.innerHTML = danger
-        ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
       actionsEl.innerHTML = `
         <button type="button" id="customModalOkBtn" class="custom-modal-btn confirm">${escapeHtml(okText)}</button>
@@ -2481,8 +2547,8 @@ BETA TEST 1.0
       titleEl.textContent = title;
       msgEl.textContent = String(message || '');
       iconEl.innerHTML = danger
-        ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
 
       actionsEl.innerHTML = `
         <button type="button" id="customModalCancelBtn" class="custom-modal-btn cancel">${escapeHtml(cancelText)}</button>
@@ -3374,8 +3440,7 @@ BETA TEST 1.0
       const tr = document.getElementById(`batchTr_${targetIdx}`);
       if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const codeInp = document.getElementById(`batchCodeInput_${targetIdx}`);
-      if (codeInp) codeInp.focus();
-    }, 60);
+          }, 60);
   }
 
   async function toggleBatchRowCamera(rowIdx) {
@@ -3401,8 +3466,7 @@ BETA TEST 1.0
           renderScreen();
           setTimeout(() => {
             const codeInp = document.getElementById(`batchCodeInput_${rowIdx}`);
-            if (codeInp) codeInp.focus();
-          }, 60);
+                      }, 60);
         }, true);
       } catch (err) {
         await stopCameraScanner();
@@ -3459,10 +3523,7 @@ BETA TEST 1.0
     }
     renderScreen();
     window.scrollTo({ top: 0, behavior: 'instant' });
-    setTimeout(() => {
-      const firstBarcodeInp = document.getElementById('batchBarcodeInput_0');
-      if (firstBarcodeInp) firstBarcodeInp.focus();
-    }, 60);
+    
   }
 
   async function closeAddProductPage(pushHistory = true) {
@@ -3828,10 +3889,7 @@ BETA TEST 1.0
       renderScreen();
       setTimeout(() => {
         const inp = document.getElementById(`scanInput_${orderId}`);
-        if (inp) {
-          inp.value = '';
-          inp.focus();
-        }
+        if (inp) inp.value = '';
       }, 30);
     } else {
       playBeep(false);
@@ -3844,8 +3902,7 @@ BETA TEST 1.0
     const val = input.value;
     input.value = '';
     processScanCode(orderId, val);
-    input.focus();
-  }
+      }
 
   async function cancelOrDeleteOrder(orderId, btnEl) {
     const targetId = String(orderId || '').trim();
@@ -4065,7 +4122,7 @@ BETA TEST 1.0
                             class="scan-mini-icon"
                             title="เปิดกล้องสแกนบาร์โค้ด"
                             onclick="toggleBatchRowCamera(${idx})"
-                          ><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
                         </div>
                       `}
                     </div>
@@ -4238,8 +4295,8 @@ BETA TEST 1.0
           <span id="selectAllCountText">ติ๊กทั้งหมด (${selectedOrderIds.size})</span>
         </label>
         <div class="history-btns-group">
-          <button type="button" class="history-save-btn" onclick="saveSelectedHistoryOrders()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>เซฟ</span></button>
-          <button type="button" class="history-clear-btn" onclick="deliverSelectedHistoryOrders()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg><span>จัดส่ง</span></button>
+          <button type="button" class="history-save-btn" onclick="saveSelectedHistoryOrders()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>เซฟ</span></button>
+          <button type="button" class="history-clear-btn" onclick="deliverSelectedHistoryOrders()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg><span>จัดส่ง</span></button>
         </div>
       </div>
     ` : '';
@@ -4478,16 +4535,13 @@ BETA TEST 1.0
                           <span>${unitLabel}</span>
                         </div>
                         <div class="card-item-actions">
+                          ${isCut
+                            ? `<span class="cut-badge">✂ ตัดรายการแล้ว</span>`
+                            : `<button type="button" class="item-check-btn ${isScanned ? 'is-checked' : ''}" title="${isScanned ? 'ติ๊กเช็กสินค้าแล้ว' : 'เช็กสินค้า'}" aria-label="${isScanned ? 'ติ๊กเช็กสินค้าแล้ว' : 'เช็กสินค้า'}" onclick="toggleItemTick('${oidEsc}', ${origIdx}, ${!isScanned})"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>`
+                          }
                           <button type="button" class="cut-item-btn" onclick="toggleCutOrderItem('${oidEsc}', ${origIdx})">
                             ${isCut ? '↩ คืนรายการ' : '✂ ตัดรายการสินค้า'}
                           </button>
-                          ${isCut
-                            ? `<span class="cut-badge">✂ ตัดรายการแล้ว</span>`
-                            : (isScanned
-                                ? `<span class="status-pill-done">✓ สแกนแล้ว</span>`
-                                : `<button type="button" class="dark-btn" onclick="markItemScanned('${oidEsc}', ${origIdx})">เช็กสินค้า</button>`
-                              )
-                          }
                         </div>
                       </div>
                     </div>
@@ -4528,7 +4582,7 @@ BETA TEST 1.0
                 ${isExpanded
                   ? '<span>▴ ปิด</span>'
                   : (completed
-                      ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>รายละเอียด</span>'
+                      ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>รายละเอียด</span>'
                       : '<span>Pick</span>'
                     )
                 }
@@ -4536,7 +4590,7 @@ BETA TEST 1.0
 
               ${isExpanded && !completed ? `
                 <button type="button" class="yellow-btn" style="width:100%; min-height:29px; height:29px; padding:3px 6px; font-size:11px; gap:3px;" onclick="startCameraScanner('${oidEsc}')">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                   <span>${isCamOpen ? 'ปิดกล้อง' : 'สแกน'}</span>
                 </button>
                 ${allScanned ? `
@@ -4546,14 +4600,14 @@ BETA TEST 1.0
                 ` : ''}
                 ${completed ? `
                   <button type="button" class="card-deliver-btn" onclick="deliverOrder('${oidEsc}', this)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                     <span>จัดส่ง</span>
                   </button>
                 ` : ''}
               ` : `
                 ${completed ? `
                   <button type="button" class="card-deliver-btn" onclick="deliverOrder('${oidEsc}', this)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                     <span>จัดส่ง</span>
                   </button>
                 ` : ''}
