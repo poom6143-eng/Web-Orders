@@ -1,3 +1,8 @@
+
+
+
+ไอคอน HTML
+orders-v2
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -110,6 +115,13 @@
       border-radius: 16px;
       padding: 26px 22px 24px;
       box-shadow: 0 10px 28px rgba(16, 37, 56, 0.1);
+      transform: none !important;
+      animation: none !important;
+    }
+    .login-screen,
+    .login-screen * {
+      transform: none !important;
+      skew: 0deg !important;
     }
     .login-brand {
       display: flex;
@@ -186,10 +198,11 @@
       color: #102538;
       background: #fffef9;
       outline: none;
-      text-transform: uppercase;
       min-height: 46px;
       -webkit-appearance: none;
       appearance: none;
+      transform: none !important;
+      animation: none !important;
     }
     .login-input::placeholder {
       color: #a89f84;
@@ -2277,7 +2290,7 @@
       </div>
 
       <div class="panel-card" id="mainPanel">
-        <div class="empty-box">กำลังโหลดรายการออร์เดอร์จาก Google Sheet...</div>
+        <div class="empty-box">Loading...</div>
       </div>
     </div>
   </div>
@@ -4536,11 +4549,11 @@
                         </div>
                         <div class="card-item-actions">
                           ${isCut
-                            ? `<span class="cut-badge">✂ ตัดรายการแล้ว</span>`
+                            ? `<span class="cut-badge">✂</span>`
                             : `<button type="button" class="item-check-btn ${isScanned ? 'is-checked' : ''}" title="${isScanned ? 'ติ๊กเช็กสินค้าแล้ว' : 'เช็กสินค้า'}" aria-label="${isScanned ? 'ติ๊กเช็กสินค้าแล้ว' : 'เช็กสินค้า'}" onclick="toggleItemTick('${oidEsc}', ${origIdx}, ${!isScanned})"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>`
                           }
-                          <button type="button" class="cut-item-btn" onclick="toggleCutOrderItem('${oidEsc}', ${origIdx})">
-                            ${isCut ? '↩ คืนรายการ' : '✂ ตัดรายการสินค้า'}
+                          <button type="button" class="cut-item-btn" title="${isCut ? 'คืนรายการ' : 'ตัดรายการสินค้า'}" aria-label="${isCut ? 'คืนรายการ' : 'ตัดรายการสินค้า'}" onclick="toggleCutOrderItem('${oidEsc}', ${origIdx})">
+                            ${isCut ? '↩' : '✂'}
                           </button>
                         </div>
                       </div>
