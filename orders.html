@@ -792,27 +792,91 @@
       box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.15);
     }
 
-    /* Compact dropdown for หน่วยขาย */
-    .unit-compact-select {
+    /* Compact custom dropdown for หน่วยขาย (works consistently across all mobile browsers) */
+    .unit-dropdown-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+    .unit-compact-trigger {
       width: 100%;
       height: 36px;
       min-height: 36px;
-      padding: 3px 22px 3px 7px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23102538' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 6px center;
+      padding: 3px 8px 3px 9px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
       font-family: 'Prompt', sans-serif;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--ink-dark);
       outline: none;
       cursor: pointer;
-      -webkit-appearance: none;
-      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .unit-compact-select:focus {
+    .unit-compact-trigger:focus,
+    .unit-dropdown-wrap.open .unit-compact-trigger {
       border-color: var(--lotus-green);
       box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.16);
+    }
+    .unit-compact-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .unit-compact-caret {
+      font-size: 10px;
+      line-height: 1;
+      color: var(--ink-dark);
+      flex-shrink: 0;
+    }
+    .unit-compact-menu {
+      display: none;
+      position: fixed;
+      z-index: 9990;
+      min-width: 96px;
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      border: 1.5px solid var(--lotus-green);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(16, 37, 56, 0.22);
+      padding: 3px;
+    }
+    .unit-compact-menu.open {
+      display: block;
+    }
+    .unit-compact-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink-dark);
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .unit-compact-option:hover {
+      background: var(--lotus-green-soft);
+      color: var(--lotus-green-dark);
+    }
+    .unit-compact-option.is-selected {
+      background: #2563eb;
+      color: #ffffff;
     }
 
     /* Slide-right category strip inside หมวดหมู่ box with green active state */
@@ -2227,12 +2291,8 @@
       input[type="text"],
       input[type="number"],
       input[type="search"],
-      select,
       textarea {
         font-size: 16px !important;
-      }
-      .unit-compact-select {
-        font-size: 14px !important;
       }
       .order-search-input {
         height: 32px !important;
@@ -2545,6 +2605,7 @@
   let selectedOrderIds = new Set();
   let activeCameraOrderId = null;
   let activeBatchCamRowIdx = null;
+  let openUnitDropdownRowIdx = null;
   let html5QrScanner = null;
   let audioCtx = null;
   let orderSearchQuery = '';
@@ -2817,6 +2878,102 @@
     if (e.key === 'Escape' && activeModalResolver) {
       playTickSound();
       closeCenterModal(false);
+    } else if (e.key === 'Escape' && openUnitDropdownRowIdx !== null) {
+      closeUnitDropdown();
+    }
+  });
+
+  function positionUnitDropdownMenu(idx) {
+    const trigger = document.getElementById(`unitTrigger_${idx}`);
+    const menu = document.getElementById(`unitMenu_${idx}`);
+    if (!trigger || !menu) return;
+    const rect = trigger.getBoundingClientRect();
+    const menuWidth = Math.max(rect.width, 96);
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 375;
+    const viewportH = window.innerHeight || document.documentElement.clientHeight || 667;
+    let left = rect.left;
+    if (left + menuWidth > viewportW - 8) {
+      left = Math.max(8, viewportW - menuWidth - 8);
+    }
+    const estHeight = Math.min(220, menu.scrollHeight || 190);
+    let top = rect.bottom + 4;
+    if (top + estHeight > viewportH - 8 && rect.top - estHeight - 4 >= 8) {
+      top = rect.top - estHeight - 4;
+    }
+    menu.style.width = `${menuWidth}px`;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+  }
+
+  function closeUnitDropdown() {
+    if (openUnitDropdownRowIdx === null) return;
+    const prevIdx = openUnitDropdownRowIdx;
+    openUnitDropdownRowIdx = null;
+    const wrap = document.getElementById(`unitWrap_${prevIdx}`);
+    const menu = document.getElementById(`unitMenu_${prevIdx}`);
+    if (wrap) wrap.classList.remove('open');
+    if (menu) menu.classList.remove('open');
+  }
+
+  function toggleUnitDropdown(event, idx) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    if (openUnitDropdownRowIdx === idx) {
+      closeUnitDropdown();
+      return;
+    }
+    closeUnitDropdown();
+    openUnitDropdownRowIdx = idx;
+    const wrap = document.getElementById(`unitWrap_${idx}`);
+    const menu = document.getElementById(`unitMenu_${idx}`);
+    if (wrap) wrap.classList.add('open');
+    if (menu) {
+      menu.classList.add('open');
+      positionUnitDropdownMenu(idx);
+    }
+    playTickSound();
+  }
+
+  function selectRowUnit(event, idx, unitVal) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    updateBatchCell(idx, 'unit', unitVal);
+    const labelEl = document.getElementById(`unitLabel_${idx}`);
+    if (labelEl) labelEl.textContent = unitVal;
+    const menu = document.getElementById(`unitMenu_${idx}`);
+    if (menu) {
+      menu.querySelectorAll('.unit-compact-option').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.unit === unitVal);
+      });
+    }
+    playTickSound();
+    closeUnitDropdown();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (openUnitDropdownRowIdx === null) return;
+    const wrap = document.getElementById(`unitWrap_${openUnitDropdownRowIdx}`);
+    const menu = document.getElementById(`unitMenu_${openUnitDropdownRowIdx}`);
+    const insideWrap = wrap && wrap.contains(e.target);
+    const insideMenu = menu && menu.contains(e.target);
+    if (!insideWrap && !insideMenu) {
+      closeUnitDropdown();
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    if (openUnitDropdownRowIdx !== null) {
+      positionUnitDropdownMenu(openUnitDropdownRowIdx);
+    }
+  }, true);
+
+  window.addEventListener('resize', () => {
+    if (openUnitDropdownRowIdx !== null) {
+      positionUnitDropdownMenu(openUnitDropdownRowIdx);
     }
   });
 
@@ -3739,6 +3896,7 @@
 
   async function openAddProductPage(pushHistory = true) {
     await stopCameraScanner();
+    closeUnitDropdown();
     activeTab = 'addProduct';
     expandedOrderId = null;
     document.getElementById('loginPageView').style.display = 'none';
@@ -3763,6 +3921,7 @@
 
   async function closeAddProductPage(pushHistory = true) {
     await stopCameraScanner();
+    closeUnitDropdown();
     activeTab = 'pending';
     expandedOrderId = null;
     document.getElementById('addProductPageView').style.display = 'none';
@@ -3791,6 +3950,7 @@
       return openAddProductPage();
     }
     await stopCameraScanner();
+    closeUnitDropdown();
     activeTab = tabName;
     expandedOrderId = null;
     document.getElementById('addProductPageView').style.display = 'none';
@@ -4318,6 +4478,7 @@
   }
 
   function renderAddProductPanel(panel) {
+    openUnitDropdownRowIdx = null;
     const validCount = getValidBatchItems().length;
     const headerBadgeEl = document.getElementById('headerBatchBadge');
     if (headerBadgeEl) {
@@ -4352,7 +4513,7 @@
               <th style="text-align:center; width:36px;">#</th>
               <th style="min-width:155px;">เลขบาร์โค้ด</th>
               <th style="min-width:115px;">รหัสสินค้า *</th>
-              <th style="min-width:85px;">หน่วยขาย</th>
+              <th style="min-width:96px;">หน่วยขาย</th>
               <th style="min-width:95px;">ราคาขาย</th>
               <th style="min-width:210px;">หมวดหมู่</th>
               <th style="min-width:210px;">ชื่อสินค้า *</th>
@@ -4422,13 +4583,31 @@
                     >
                   </td>
                   <td class="inline-unit-col" data-label="หน่วยขาย">
-                    <select
-                      class="unit-compact-select"
-                      aria-label="หน่วยขาย"
-                      onchange="updateBatchCell(${idx}, 'unit', this.value)"
-                    >
-                      ${unitList.map(u => `<option value="${escapeHtml(u)}" ${u === currentUnit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
-                    </select>
+                    <div id="unitWrap_${idx}" class="unit-dropdown-wrap">
+                      <button
+                        type="button"
+                        id="unitTrigger_${idx}"
+                        class="unit-compact-trigger"
+                        aria-haspopup="listbox"
+                        aria-label="หน่วยขาย"
+                        onclick="toggleUnitDropdown(event, ${idx})"
+                      >
+                        <span id="unitLabel_${idx}" class="unit-compact-label">${escapeHtml(currentUnit)}</span>
+                        <span class="unit-compact-caret" aria-hidden="true">▾</span>
+                      </button>
+                      <div id="unitMenu_${idx}" class="unit-compact-menu" role="listbox" aria-label="ตัวเลือกหน่วยขาย">
+                        ${unitList.map(u => `
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected="${u === currentUnit ? 'true' : 'false'}"
+                            data-unit="${escapeHtml(u)}"
+                            class="unit-compact-option ${u === currentUnit ? 'is-selected' : ''}"
+                            onclick="selectRowUnit(event, ${idx}, '${escapeHtml(u)}')"
+                          ><span>${escapeHtml(u)}</span></button>
+                        `).join('')}
+                      </div>
+                    </div>
                   </td>
                   <td class="inline-price-col" data-label="ราคาขาย">
                     <input
