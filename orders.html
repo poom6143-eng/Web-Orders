@@ -17,6 +17,16 @@
   <link id="dynamicAppManifest" rel="manifest">
   <script>
     (function() {
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
       function createBrandLogoPng(size) {
         try {
           var canvas = document.createElement("canvas");
@@ -25,32 +35,39 @@
           var ctx = canvas.getContext("2d");
           if (!ctx) return "";
 
-          var pad = Math.round(size * 0.06);
-          var x = pad;
-          var y = pad;
-          var w = size - pad * 2;
-          var h = size - pad * 2;
-          var r = Math.round(size * 0.22);
-          var bw = Math.max(2, Math.round(size * 0.045));
-
           ctx.clearRect(0, 0, size, size);
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.arcTo(x + w, y, x + w, y + h, r);
-          ctx.arcTo(x + w, y + h, x, y + h, r);
-          ctx.arcTo(x, y + h, x, y, r);
-          ctx.arcTo(x, y, x + w, y, r);
-          ctx.closePath();
 
-          ctx.fillStyle = "#fffdf5";
+          /* พื้นหลังสีขาวล้วนเต็มกรอบไอคอน */
+          var outerPad = Math.round(size * 0.02);
+          var outerX = outerPad;
+          var outerY = outerPad;
+          var outerW = size - outerPad * 2;
+          var outerH = size - outerPad * 2;
+          var outerR = Math.round(size * 0.22);
+
+          drawRoundedRectPath(ctx, outerX, outerY, outerW, outerH, outerR);
+          ctx.fillStyle = "#ffffff";
           ctx.fill();
-          ctx.lineWidth = bw;
+
+          /* ขอบในสีเหลืองด้านในพื้นหลังสีขาว */
+          var innerInset = Math.max(4, Math.round(size * 0.10));
+          var innerX = outerX + innerInset;
+          var innerY = outerY + innerInset;
+          var innerW = outerW - innerInset * 2;
+          var innerH = outerH - innerInset * 2;
+          var innerR = Math.max(4, Math.round(outerR * 0.72));
+          var innerBorderWidth = Math.max(2.5, Math.round(size * 0.036));
+
+          drawRoundedRectPath(ctx, innerX, innerY, innerW, innerH, innerR);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = innerBorderWidth;
           ctx.strokeStyle = "#f4c534";
           ctx.stroke();
 
-          var fontSize = Math.round(size * 0.21);
-          var lineGap = Math.round(size * 0.235);
-          var centerY = size * 0.52;
+          var fontSize = Math.round(size * 0.175);
+          var lineGap = Math.round(size * 0.195);
+          var centerY = size * 0.505;
 
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -72,6 +89,7 @@
       }
 
       try {
+        var ver = "v2_" + Date.now();
         var icon64 = createBrandLogoPng(64);
         var icon180 = createBrandLogoPng(180);
         var icon192 = createBrandLogoPng(192);
@@ -90,7 +108,7 @@
           scope: "./",
           display: "standalone",
           orientation: "portrait",
-          background_color: "#fffdf5",
+          background_color: "#ffffff",
           theme_color: "#f4c534",
           icons: [
             { src: icon192 || icon180, sizes: "192x192", type: "image/png", purpose: "any maskable" },
@@ -191,8 +209,8 @@
       margin-bottom: 18px;
     }
     .login-logo-badge {
-      background: #fffdf5;
-      border: 2px solid var(--lotus-yellow);
+      background: #ffffff;
+      border: 2.5px solid var(--lotus-yellow);
       border-radius: 14px;
       padding: 10px 28px;
       line-height: 1.15;
@@ -1940,7 +1958,6 @@
       background: #fff5f5 !important;
     }
 
-    /* Added History Action Toolbar Styles matching order history page */
     .history-action-bar {
       display: flex;
       flex-wrap: wrap;
@@ -2018,7 +2035,6 @@
       cursor: pointer;
     }
 
-    /* Custom Centered Modal Popup */
     .custom-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -2126,7 +2142,6 @@
       to { opacity: 1; transform: scale(1); }
     }
 
-    /* Universal Mobile Compatibility (All iOS, Android, Foldable, Small & Large Screens) */
     @supports (height: 100svh) {
       body, .login-screen {
         min-height: 100svh;
@@ -2142,7 +2157,6 @@
       max-width: 100%;
     }
 
-    /* Prevent iOS Safari auto-zoom on focus (requires >=16px on inputs) while keeping compact visuals */
     @supports (-webkit-touch-callout: none) {
       input[type="text"],
       input[type="number"],
@@ -2168,7 +2182,6 @@
       }
     }
 
-    /* Extra-small screens (iPhone SE 1st Gen, Galaxy Fold cover 280px-340px) */
     @media (max-width: 350px) {
       .top-header {
         padding-left: 5px;
@@ -2219,7 +2232,6 @@
       }
     }
 
-    /* Landscape mobile phones */
     @media (max-height: 500px) and (orientation: landscape) {
       .login-screen {
         padding: 10px 16px;
@@ -2239,7 +2251,6 @@
       }
     }
 
-    /* Uniform & proportional SVG icon sizing across all views */
     svg {
       width: 15px;
       height: 15px;
@@ -2312,7 +2323,6 @@
       height: 14px !important;
       stroke-width: 2.5 !important;
     }
-
   </style>
 </head>
 <body>
@@ -4683,7 +4693,7 @@
                 ${isExpanded
                   ? '<span>▴ ปิด</span>'
                   : (completed
-                      ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>รายละเอียด</span>'
+                      ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>View</span>'
                       : '<span>Pick</span>'
                     )
                 }
