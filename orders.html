@@ -879,7 +879,7 @@
       color: #ffffff;
     }
 
-    /* Slide-right category strip inside หมวดหมู่ box with green active state */
+    /* Slide-right category strip inside หมวดหมู่ box with green active state & square cut buttons */
     .cat-slide-strip {
       display: flex;
       align-items: center;
@@ -900,7 +900,7 @@
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: var(--ink-dark);
-      border-radius: 999px;
+      border-radius: 0px;
       padding: 4px 10px;
       font-family: 'Prompt', sans-serif;
       font-size: 11.5px;
@@ -2751,10 +2751,10 @@
       barcode: '',
       code: '',
       name: '',
-      unit: 'ชิ้น',
+      unit: '',
       image: '',
       price: '',
-      category: 'เครื่องปรุง'
+      category: ''
     }));
   }
 
@@ -3804,10 +3804,10 @@
         barcode: '',
         code: '',
         name: '',
-        unit: 'ชิ้น',
+        unit: '',
         image: '',
         price: '',
-        category: 'เครื่องปรุง'
+        category: ''
       });
       return batchRows.length - 1;
     }
@@ -4048,10 +4048,10 @@
           barcode: '',
           code: '',
           name: '',
-          unit: 'ชิ้น',
+          unit: '',
           image: '',
           price: '',
-          category: 'เครื่องปรุง'
+          category: ''
         });
       }
       const cols = line.includes('\t') ? line.split('\t') : line.split(',');
@@ -4080,10 +4080,10 @@
         barcode: '',
         code: '',
         name: '',
-        unit: 'ชิ้น',
+        unit: '',
         image: '',
         price: '',
-        category: 'เครื่องปรุง'
+        category: ''
       });
     }
     renderScreen();
@@ -4523,8 +4523,8 @@
           <tbody>
             ${batchRows.map((row, idx) => {
               const isFilled = Boolean(String(row.code || '').trim() && String(row.name || '').trim());
-              const currentUnit = String(row.unit || 'ชิ้น');
-              const unitList = UNIT_OPTIONS.includes(currentUnit) ? UNIT_OPTIONS : [currentUnit, ...UNIT_OPTIONS];
+              const currentUnit = String(row.unit || '');
+              const unitList = currentUnit && !UNIT_OPTIONS.includes(currentUnit) ? [currentUnit, ...UNIT_OPTIONS] : UNIT_OPTIONS;
               const currentCat = String(row.category || '');
               return `
                 <tr id="batchTr_${idx}" class="${isFilled ? 'row-filled' : ''}">
