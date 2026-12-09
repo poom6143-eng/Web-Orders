@@ -13,7 +13,7 @@
   <link id="favicon64" rel="icon" type="image/png" sizes="64x64" href="">
   <link id="favicon192" rel="icon" type="image/png" sizes="192x192" href="">
   <link id="shortcutIcon" rel="shortcut icon" type="image/png" href="">
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="appleTouchIcon" rel="apple-mobile-web-app-capable" sizes="180x180" href="">
   <link id="dynamicAppManifest" rel="manifest">
   <script>
     (function() {
@@ -1050,7 +1050,7 @@
     }
     .ocr-cam-feed {
       width: 100%;
-      height: 112px;
+      height: 150px;
       border-radius: 6px;
       overflow: hidden;
       background: #000;
@@ -1058,22 +1058,31 @@
     }
     .ocr-cam-feed video {
       width: 100% !important;
-      height: 112px !important;
+      height: 150px !important;
       object-fit: cover !important;
       border-radius: 6px;
       display: block;
     }
     .ocr-cam-feed::after {
-      content: '';
+      content: 'วางชื่อสินค้าให้อยู่ในกรอบสีเหลือง';
       position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 22%;
-      bottom: 22%;
-      border: 2px dashed rgba(244, 197, 52, 0.92);
+      left: 5%;
+      right: 5%;
+      top: 18%;
+      bottom: 18%;
+      border: 2px dashed rgba(244, 197, 52, 0.95);
       border-radius: 6px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
       pointer-events: none;
+      color: #fef08a;
+      font-family: 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
     .ocr-cam-actions {
       display: flex;
@@ -1087,11 +1096,11 @@
       color: #ffffff;
       border: none;
       border-radius: 6px;
-      height: 34px;
+      height: 36px;
       padding: 0 10px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1608,7 +1617,7 @@
       border: none;
       border-radius: 6px;
       padding: 0 10px;
-      height: 34px;
+      height: 36px;
       font-family: 'Prompt', sans-serif;
       font-weight: 700;
       font-size: 11.5px;
@@ -2775,6 +2784,7 @@
   let activeOcrStream = null;
   let isCapturingOcr = false;
   let tesseractWorkerInstance = null;
+  let tesseractWorkerPromise = null;
   let openUnitDropdownRowIdx = null;
   let html5QrScanner = null;
   let audioCtx = null;
@@ -3860,9 +3870,9 @@
         audio: false,
         video: {
           facingMode: { exact: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          frameRate: { ideal: 60, min: 30 }
+          width: { ideal: 1920, min: 1280 },
+          height: { ideal: 1080, min: 720 },
+          frameRate: { ideal: 60, min: 24 }
         }
       },
       {
@@ -4066,6 +4076,35 @@
     }, 20);
   }
 
+  // โหลด Tesseract Worker ล่วงหน้าทันทีที่เข้าหน้าเพิ่มสินค้า หรือเปิดกล้อง OCR เพื่อให้อ่านเร็วขึ้นทันที
+  function warmupOcrWorker() {
+    if (tesseractWorkerInstance) return Promise.resolve(tesseractWorkerInstance);
+    if (tesseractWorkerPromise) return tesseractWorkerPromise;
+    if (typeof Tesseract === 'undefined' || !Tesseract.createWorker) {
+      return Promise.reject(new Error('ระบบอ่านตัวอักษรจากภาพยังโหลดไม่เสร็จ'));
+    }
+
+    tesseractWorkerPromise = (async () => {
+      try {
+        // โหลดเฉพาะภาษาไทยและอังกฤษ พร้อมปรับโหมดอ่านบรรทัดข้อความสินค้าให้แม่นยำและเร็วขึ้น
+        const worker = await Tesseract.createWorker(['tha', 'eng'], 1, {
+          logger: () => {}
+        });
+        await worker.setParameters({
+          tessedit_pageseg_mode: Tesseract.PSM ? Tesseract.PSM.SINGLE_BLOCK : '6',
+          preserve_interword_spaces: '1'
+        });
+        tesseractWorkerInstance = worker;
+        return worker;
+      } catch (err) {
+        tesseractWorkerPromise = null;
+        throw err;
+      }
+    })();
+
+    return tesseractWorkerPromise;
+  }
+
   async function toggleBatchNameOcrCamera(rowIdx) {
     if (activeBatchOcrRowIdx === rowIdx) {
       await stopCameraScanner();
@@ -4077,6 +4116,11 @@
     activeBatchOcrRowIdx = rowIdx;
     isCapturingOcr = false;
     renderScreen();
+
+    // อุ่นเครื่อง OCR Worker รอไว้ล่วงหน้าในพื้นหลังทันทีที่เปิดกล้อง
+    if (typeof window.TextDetector === 'undefined') {
+      warmupOcrWorker().catch(() => {});
+    }
 
     setTimeout(async () => {
       const container = document.getElementById(`batchOcrReader_${rowIdx}`);
@@ -4107,28 +4151,98 @@
   }
 
   async function getOcrWorker() {
-    if (tesseractWorkerInstance) return tesseractWorkerInstance;
-    if (typeof Tesseract === 'undefined' || !Tesseract.createWorker) {
-      throw new Error('ระบบอ่านตัวอักษรจากภาพยังโหลดไม่เสร็จ กรุณาลองใหม่อีกครั้ง');
-    }
-    tesseractWorkerInstance = await Tesseract.createWorker(['tha', 'eng']);
-    return tesseractWorkerInstance;
+    return await warmupOcrWorker();
   }
 
+  // ปรับปรุงภาพก่อนส่งเข้า OCR: เพิ่มความคมชัด + ทำ Adaptive Thresholding ตัดพื้นหลังรบกวนออก
+  function preprocessOcrCanvas(video) {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+
+    // ตัดเฉพาะพื้นที่ในกรอบสีเหลือง (ตรงกับ ::after ใน CSS)
+    const sx = Math.floor(vw * 0.05);
+    const sy = Math.floor(vh * 0.18);
+    const sw = Math.floor(vw * 0.90);
+    const sh = Math.floor(vh * 0.64);
+
+    // จำกัดความกว้างที่ 960px เพื่อความคมชัดสูงแต่ประมวลผลเร็วมาก (ไม่ช้าเหมือนภาพใหญ่เกิน)
+    const targetW = Math.min(960, Math.max(480, sw));
+    const scale = targetW / sw;
+    const cw = Math.floor(sw * scale);
+    const ch = Math.floor(sh * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+
+    const imgData = ctx.getImageData(0, 0, cw, ch);
+    const data = imgData.data;
+    const len = cw * ch;
+    const gray = new Uint8Array(len);
+
+    // 1. แปลงเป็น Grayscale และหาค่าเฉลี่ยความสว่าง (Otsu / Mean Threshold)
+    let sum = 0;
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      const g = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+      gray[p] = g;
+      sum += g;
+    }
+    const avgLuma = sum / len;
+
+    // 2. เพิ่ม Contrast และดึงตัวอักษรให้คมชัด (รองรับทั้งตัวอักษรเข้มบนพื้นสว่าง และตัวอักษรสว่างบนพื้นเข้ม)
+    const isDarkBg = avgLuma < 110;
+    const contrast = 1.65;
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      let val = gray[p];
+      if (isDarkBg) {
+        val = 255 - val; // กลับสีให้เป็นตัวอักษรดำบนพื้นขาวเสมอ (Tesseract อ่านได้แม่นที่สุด)
+      }
+      val = (val - 128) * contrast + 128;
+      // ดันพื้นหลังให้ขาวสะอาด และตัวอักษรให้ดำเข้ม
+      if (val > 175) val = 255;
+      else if (val < 85) val = 0;
+      else val = Math.min(255, Math.max(0, val));
+
+      data[i] = val;
+      data[i + 1] = val;
+      data[i + 2] = val;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas;
+  }
+
+  // กรองขยะและตัวอักษรอ่านมั่วออกจากผลลัพธ์ OCR
   function cleanOcrExtractedText(rawText) {
     const lines = String(rawText || '')
       .split(/\r?\n/)
       .map(line => line
-        .replace(/[|¦~`^_*<>[\]{}]/g, ' ')
+        // ลบสัญลักษณ์แปลกปลอมที่มักเกิดจากลายกราฟิกบนซองสินค้า
+        .replace(/[|¦~`^_*<>[\]{}\\©®™•●▪■◆◇○□△▽☆✦✧※§¶†‡°±×÷=]+/g, ' ')
+        // ลบสระลอยที่ไม่มีพยัญชนะนำหน้า
+        .replace(/(^|\s)[ัิีึืุู็่้๊๋์]+/g, ' ')
+        // ลบตัวอักษรเดี่ยวที่ลอยโดดๆ (ยกเว้นตัวเลข หรือ ก/มล/ซม)
+        .replace(/(?:^|\s)[a-zA-Z](?=\s|$)/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
       )
       .filter(line => {
         if (!line) return false;
-        const validChars = line.match(/[ก-๙a-zA-Z0-9]/g) || [];
-        return validChars.length >= 2;
+        const thaiChars = line.match(/[ก-ฮ]/g) || [];
+        const engChars = line.match(/[a-zA-Z]/g) || [];
+        const numChars = line.match(/[0-9]/g) || [];
+        const validCount = thaiChars.length + engChars.length + numChars.length;
+        // ต้องมีพยัญชนะไทย/อังกฤษ หรือตัวเลขอย่างน้อย 2 ตัว และสัดส่วนอักขระจริงต้องเกิน 55% ของบรรทัด
+        return validCount >= 2 && (validCount / line.length) >= 0.55;
       });
-    return lines.join(' ').replace(/\s+/g, ' ').trim();
+
+    return lines
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   async function captureBatchNameFromOcr(rowIdx) {
@@ -4147,51 +4261,43 @@
     }
 
     try {
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
-
-      const sx = Math.floor(vw * 0.05);
-      const sy = Math.floor(vh * 0.18);
-      const sw = Math.floor(vw * 0.90);
-      const sh = Math.floor(vh * 0.64);
-
-      const scale = Math.min(2, Math.max(1, 1100 / sw));
-      const cw = Math.max(240, Math.floor(sw * scale));
-      const ch = Math.max(120, Math.floor(sh * scale));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = cw;
-      canvas.height = ch;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
-
-      const imgData = ctx.getImageData(0, 0, cw, ch);
-      const data = imgData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-        const enhanced = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
-        data[i] = enhanced;
-        data[i + 1] = enhanced;
-        data[i + 2] = enhanced;
-      }
-      ctx.putImageData(imgData, 0, 0);
-
+      const processedCanvas = preprocessOcrCanvas(video);
       let recognizedText = '';
 
+      // 1. ลองใช้ Native TextDetector ของเบราว์เซอร์ก่อน (เร็วระดับเสี้ยววินาที)
       if (typeof window.TextDetector !== 'undefined') {
         try {
           const detector = new window.TextDetector();
-          const blocks = await detector.detect(canvas);
+          const blocks = await detector.detect(processedCanvas);
           if (Array.isArray(blocks) && blocks.length > 0) {
+            // เรียงลำดับข้อความจากบนลงล่าง ซ้ายไปขวา
+            blocks.sort((a, b) => {
+              const ay = a.boundingBox?.y || 0;
+              const by = b.boundingBox?.y || 0;
+              if (Math.abs(ay - by) > 15) return ay - by;
+              return (a.boundingBox?.x || 0) - (b.boundingBox?.x || 0);
+            });
             recognizedText = blocks.map(b => b.rawValue || '').join(' ');
           }
         } catch (_) {}
       }
 
+      // 2. หากเบราว์เซอร์ไม่รองรับ TextDetector ให้ใช้ Tesseract Worker ที่อุ่นเครื่องไว้แล้ว
       if (!cleanOcrExtractedText(recognizedText)) {
         const worker = await getOcrWorker();
-        const ret = await worker.recognize(canvas);
-        recognizedText = ret?.data?.text || '';
+        const ret = await worker.recognize(processedCanvas);
+        const words = ret?.data?.words || [];
+        if (Array.isArray(words) && words.length > 0) {
+          // คัดเฉพาะคำที่ OCR มั่นใจเกิน 45% เพื่อตัดคำอ่านมั่วทิ้ง
+          const confidentWords = words
+            .filter(w => Number(w.confidence || 0) >= 45 && String(w.text || '').trim().length > 0)
+            .map(w => String(w.text || '').trim());
+          recognizedText = confidentWords.length > 0
+            ? confidentWords.join(' ')
+            : (ret?.data?.text || '');
+        } else {
+          recognizedText = ret?.data?.text || '';
+        }
       }
 
       const cleaned = cleanOcrExtractedText(recognizedText);
@@ -4200,9 +4306,9 @@
         isCapturingOcr = false;
         if (capBtn) {
           capBtn.disabled = false;
-          capBtn.textContent = 'อ่านข้อความ';
+          capBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>อ่านข้อความ</span>`;
         }
-        await showCenterAlert('ไม่พบข้อความที่ชัดเจน กรุณาขยับกล้องให้ตรงป้ายชื่อสินค้าและมีแสงสว่างเพียงพอ', { title: 'อ่านตัวหนังสือไม่สำเร็จ', danger: true });
+        await showCenterAlert('ไม่พบข้อความที่ชัดเจน กรุณาขยับกล้องให้ตัวหนังสืออยู่ตรงกลางกรอบสีเหลืองและนิ่งสักครู่', { title: 'อ่านตัวหนังสือไม่สำเร็จ', danger: true });
         return;
       }
 
@@ -4270,6 +4376,10 @@
       try {
         window.history.pushState({ page: 'addProduct' }, '', '#addProduct');
       } catch (_) {}
+    }
+    // โหลด OCR Engine ล่วงหน้าทันทีที่เข้าหน้าเพิ่มสินค้า เพื่อให้กดถ่ายรูปอ่านข้อความได้เร็วทันที
+    if (typeof window.TextDetector === 'undefined') {
+      warmupOcrWorker().catch(() => {});
     }
     renderScreen();
     window.scrollTo({ top: 0, behavior: 'instant' });
