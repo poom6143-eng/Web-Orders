@@ -792,7 +792,44 @@
       box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.15);
     }
 
-    /* Compact custom dropdown for หน่วยขาย (works consistently across all mobile browsers) */
+    /* Missing field highlight */
+    .cell-input.field-missing,
+    .unit-compact-trigger.field-missing,
+    .cat-slide-strip.field-missing {
+      border: 1.5px solid var(--danger) !important;
+      background: #fff5f5 !important;
+      box-shadow: 0 0 0 2px rgba(217, 45, 32, 0.14) !important;
+    }
+    .row-header-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding-right: 34px;
+    }
+    .row-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .row-status-pill.is-complete {
+      background: var(--lotus-green);
+      color: #ffffff;
+    }
+    .row-status-pill.is-incomplete {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* Compact custom dropdown for หน่วยขาย (matched height/size to ราคาขาย) */
     .unit-dropdown-wrap {
       position: relative;
       width: 100%;
@@ -800,15 +837,15 @@
     }
     .unit-compact-trigger {
       width: 100%;
-      height: 36px;
-      min-height: 36px;
-      padding: 3px 8px 3px 9px;
-      border: 1.5px solid #cbd5e1;
+      height: 40px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
       border-radius: 7px;
-      background: #ffffff;
+      background: #f8fafc;
       font-family: 'Prompt', sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 600;
       color: var(--ink-dark);
       outline: none;
       cursor: pointer;
@@ -817,10 +854,11 @@
       justify-content: space-between;
       gap: 4px;
       text-align: left;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
     }
     .unit-compact-trigger:focus,
     .unit-dropdown-wrap.open .unit-compact-trigger {
+      background: #ffffff;
       border-color: var(--lotus-green);
       box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.16);
     }
@@ -829,8 +867,12 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .unit-compact-label.is-placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+    }
     .unit-compact-caret {
-      font-size: 10px;
+      font-size: 11px;
       line-height: 1;
       color: var(--ink-dark);
       flex-shrink: 0;
@@ -1682,14 +1724,14 @@
         min-width: 100px;
       }
       .batch-table tbody td.inline-unit-col {
-        flex: 0 1 24%;
+        flex: 1 1 28%;
         width: auto;
-        min-width: 82px;
+        min-width: 90px;
       }
       .batch-table tbody td.inline-price-col {
-        flex: 1 1 26%;
+        flex: 1 1 28%;
         width: auto;
-        min-width: 86px;
+        min-width: 90px;
       }
       .batch-table tbody td.inline-cat-col {
         flex: 1 1 100%;
@@ -1697,16 +1739,13 @@
       }
       .batch-table tbody td.row-num-cell {
         text-align: left;
-        width: auto;
+        width: 100%;
         font-size: 12.5px;
         font-weight: 800;
         color: var(--lotus-green-dark);
         padding-bottom: 6px;
         margin-bottom: 4px;
         border-bottom: 1px dashed var(--border-soft);
-      }
-      .batch-table tbody td.row-num-cell::before {
-        content: 'รายการที่ #';
       }
       .batch-table tbody td[data-label]::before {
         content: attr(data-label);
@@ -1730,6 +1769,13 @@
         padding: 8px 10px;
         font-size: 16px;
         min-height: 42px;
+        height: 42px;
+      }
+      .unit-compact-trigger {
+        min-height: 42px;
+        height: 42px;
+        padding: 8px 10px;
+        font-size: 16px;
       }
       .scan-mini-icon {
         width: 42px;
@@ -2754,7 +2800,9 @@
       unit: '',
       image: '',
       price: '',
-      category: ''
+      category: '',
+      autoExpanded: false,
+      invalidFields: []
     }));
   }
 
@@ -2941,9 +2989,11 @@
       event.preventDefault();
       event.stopPropagation();
     }
-    updateBatchCell(idx, 'unit', unitVal);
     const labelEl = document.getElementById(`unitLabel_${idx}`);
-    if (labelEl) labelEl.textContent = unitVal;
+    if (labelEl) {
+      labelEl.textContent = unitVal;
+      labelEl.classList.remove('is-placeholder');
+    }
     const menu = document.getElementById(`unitMenu_${idx}`);
     if (menu) {
       menu.querySelectorAll('.unit-compact-option').forEach(btn => {
@@ -2952,6 +3002,7 @@
     }
     playTickSound();
     closeUnitDropdown();
+    updateBatchCell(idx, 'unit', unitVal);
   }
 
   document.addEventListener('click', (e) => {
@@ -3807,7 +3858,9 @@
         unit: '',
         image: '',
         price: '',
-        category: ''
+        category: '',
+        autoExpanded: false,
+        invalidFields: []
       });
       return batchRows.length - 1;
     }
@@ -3854,12 +3907,12 @@
       const readerId = `batchBarcodeReader_${rowIdx}`;
       try {
         await startInlineBarcodeStream(readerId, async (cleanCode) => {
-          if (batchRows[rowIdx]) {
-            batchRows[rowIdx].barcode = cleanCode;
-          }
           playBeep(true);
           await stopCameraScanner();
           renderScreen();
+          updateBatchCell(rowIdx, 'barcode', cleanCode);
+          const inpEl = document.getElementById(`batchBarcodeInput_${rowIdx}`);
+          if (inpEl) inpEl.value = cleanCode;
         }, true);
       } catch (err) {
         await stopCameraScanner();
@@ -3995,13 +4048,70 @@
 
   function selectRowCategory(idx, catName) {
     if (!batchRows[idx]) return;
-    batchRows[idx].category = catName;
     playTickSound();
     const stripEl = document.getElementById(`catSlideStrip_${idx}`);
     if (stripEl) {
       stripEl.querySelectorAll('.cat-slide-chip').forEach(chip => {
         chip.classList.toggle('is-selected', chip.dataset.cat === catName);
       });
+    }
+    updateBatchCell(idx, 'category', catName);
+  }
+
+  const BATCH_FIELD_LABELS = {
+    barcode: 'เลขบาร์โค้ด',
+    code: 'รหัสสินค้า',
+    unit: 'หน่วยขาย',
+    price: 'ราคาขาย',
+    category: 'หมวดหมู่',
+    name: 'ชื่อสินค้า'
+  };
+
+  function isBatchRowStarted(row) {
+    if (!row) return false;
+    return Boolean(
+      String(row.barcode || '').trim() ||
+      String(row.code || '').trim() ||
+      String(row.unit || '').trim() ||
+      String(row.price || '').trim() ||
+      String(row.category || '').trim() ||
+      String(row.name || '').trim()
+    );
+  }
+
+  function getMissingFieldsForRow(row) {
+    if (!row) return [];
+    const missing = [];
+    if (!String(row.barcode || '').trim()) missing.push('barcode');
+    if (!String(row.code || '').trim()) missing.push('code');
+    if (!String(row.unit || '').trim()) missing.push('unit');
+    if (String(row.price || '').trim() === '') missing.push('price');
+    if (!String(row.category || '').trim()) missing.push('category');
+    if (!String(row.name || '').trim()) missing.push('name');
+    return missing;
+  }
+
+  function isBatchRowComplete(row) {
+    return getMissingFieldsForRow(row).length === 0;
+  }
+
+  function refreshBatchSummaryUI() {
+    const completeCount = getValidBatchItems().length;
+    const badgeEl = document.getElementById('headerBatchBadge');
+    if (badgeEl) {
+      badgeEl.textContent = `${completeCount}/${BATCH_LIMIT}`;
+    }
+    const confirmWrap = document.getElementById('confirmBatchProductWrap');
+    if (confirmWrap) {
+      if (completeCount > 0) {
+        confirmWrap.style.display = 'block';
+        const btn = document.getElementById('submitBatchBtn');
+        if (btn && !isSavingProduct) {
+          btn.textContent = `✓ ยืนยันสินค้า (${completeCount} รายการ)`;
+        }
+      } else {
+        confirmWrap.style.display = 'none';
+      }
     }
   }
 
@@ -4010,24 +4120,81 @@
     const cleanVal = field === 'code' ? String(val || '').replace(/[^0-9]/g, '') : val;
     batchRows[idx][field] = cleanVal;
 
-    const tr = document.getElementById(`batchTr_${idx}`);
-    if (tr) {
-      const filled = Boolean(String(batchRows[idx].code || '').trim() && String(batchRows[idx].name || '').trim());
-      tr.classList.toggle('row-filled', filled);
+    if (Array.isArray(batchRows[idx].invalidFields) && batchRows[idx].invalidFields.length > 0) {
+      batchRows[idx].invalidFields = batchRows[idx].invalidFields.filter(f => f !== field);
+      const fieldElMap = {
+        barcode: `batchBarcodeInput_${idx}`,
+        code: `batchCodeInput_${idx}`,
+        unit: `unitTrigger_${idx}`,
+        price: `batchPriceInput_${idx}`,
+        category: `catSlideStrip_${idx}`,
+        name: `batchNameInput_${idx}`
+      };
+      const targetEl = document.getElementById(fieldElMap[field]);
+      if (targetEl) targetEl.classList.remove('field-missing');
     }
 
-    const validCount = getValidBatchItems().length;
-    const badgeEl = document.getElementById('validBatchCountLabel');
-    if (badgeEl) {
-      badgeEl.textContent = `พร้อมบันทึก ${validCount} / ${BATCH_LIMIT} รายการ`;
+    const rowComplete = isBatchRowComplete(batchRows[idx]);
+    const tr = document.getElementById(`batchTr_${idx}`);
+    if (tr) {
+      tr.classList.toggle('row-filled', rowComplete);
     }
-    const headerBadgeEl = document.getElementById('headerBatchBadge');
-    if (headerBadgeEl) {
-      headerBadgeEl.textContent = `${validCount}/${BATCH_LIMIT}`;
+
+    const statusPill = document.getElementById(`rowStatusPill_${idx}`);
+    if (statusPill) {
+      if (rowComplete) {
+        statusPill.className = 'row-status-pill is-complete';
+        statusPill.textContent = '✓ กรอกครบแล้ว';
+      } else if (isBatchRowStarted(batchRows[idx])) {
+        const missCount = getMissingFieldsForRow(batchRows[idx]).length;
+        statusPill.className = 'row-status-pill is-incomplete';
+        statusPill.textContent = `ยังขาด ${missCount} ช่อง`;
+      } else {
+        statusPill.className = 'row-status-pill';
+        statusPill.textContent = '';
+      }
     }
-    const submitBtn = document.getElementById('submitBatchBtn');
-    if (submitBtn && !isSavingProduct) {
-      submitBtn.textContent = `✓ บันทึกสินค้าทั้งหมด (${validCount} รายการ)`;
+
+    refreshBatchSummaryUI();
+
+    if (rowComplete && !batchRows[idx].autoExpanded) {
+      batchRows[idx].autoExpanded = true;
+      playBeep(true);
+
+      const isLastRow = idx === batchRows.length - 1;
+      if (isLastRow && batchRows.length < BATCH_LIMIT) {
+        batchRows.push({
+          barcode: '',
+          code: '',
+          name: '',
+          unit: '',
+          image: '',
+          price: '',
+          category: '',
+          autoExpanded: false,
+          invalidFields: []
+        });
+        renderScreen();
+        setTimeout(() => {
+          const nextIdx = batchRows.length - 1;
+          const nextTr = document.getElementById(`batchTr_${nextIdx}`);
+          if (nextTr) {
+            nextTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          const nextBarcodeInput = document.getElementById(`batchBarcodeInput_${nextIdx}`);
+          if (nextBarcodeInput) {
+            nextBarcodeInput.focus({ preventScroll: true });
+          }
+        }, 80);
+      } else {
+        const nextIdx = Math.min(idx + 1, batchRows.length - 1);
+        setTimeout(() => {
+          const nextTr = document.getElementById(`batchTr_${nextIdx}`);
+          if (nextTr) {
+            nextTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 60);
+      }
     }
   }
 
@@ -4051,7 +4218,9 @@
           unit: '',
           image: '',
           price: '',
-          category: ''
+          category: '',
+          autoExpanded: false,
+          invalidFields: []
         });
       }
       const cols = line.includes('\t') ? line.split('\t') : line.split(',');
@@ -4083,10 +4252,17 @@
         unit: '',
         image: '',
         price: '',
-        category: ''
+        category: '',
+        autoExpanded: false,
+        invalidFields: []
       });
     }
     renderScreen();
+    setTimeout(() => {
+      const lastIdx = batchRows.length - 1;
+      const tr = document.getElementById(`batchTr_${lastIdx}`);
+      if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
   }
 
   function removeBatchRow(idx) {
@@ -4106,29 +4282,62 @@
 
   function getValidBatchItems() {
     return batchRows
+      .filter(r => isBatchRowComplete(r))
       .map(r => ({
-        barcode: String(r.barcode || '').trim() || '-',
+        barcode: String(r.barcode || '').trim(),
         code: String(r.code || '').replace(/[^0-9]/g, '').trim(),
         name: String(r.name || '').trim(),
-        unit: String(r.unit || '').trim() || 'ชิ้น',
+        unit: String(r.unit || '').trim(),
         image: String(r.image || '').trim(),
-        price: String(r.price || '').trim() || '0',
-        category: String(r.category || '').trim() || 'ทั่วไป'
+        price: String(r.price || '').trim(),
+        category: String(r.category || '').trim()
       }))
-      .filter(r => r.code && r.name)
       .slice(0, BATCH_LIMIT);
   }
 
   async function submitBatchProducts() {
     if (isSavingProduct) return;
 
+    const incompleteDetails = [];
+    batchRows.forEach((row, idx) => {
+      row.invalidFields = [];
+      if (!isBatchRowStarted(row)) return;
+      const missing = getMissingFieldsForRow(row);
+      if (missing.length > 0) {
+        row.invalidFields = missing;
+        const labels = missing.map(f => BATCH_FIELD_LABELS[f] || f).join(', ');
+        incompleteDetails.push(`รายการที่ #${idx + 1}: ยังไม่ได้กรอก ${labels}`);
+      }
+    });
+
+    if (incompleteDetails.length > 0) {
+      playBeep(false);
+      renderScreen();
+      const firstIncompleteIdx = batchRows.findIndex(r => Array.isArray(r.invalidFields) && r.invalidFields.length > 0);
+      if (firstIncompleteIdx !== -1) {
+        setTimeout(() => {
+          const tr = document.getElementById(`batchTr_${firstIncompleteIdx}`);
+          if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+      await showCenterAlert(
+        `กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยัน:\n${incompleteDetails.join('\n')}`,
+        { title: 'กรอกข้อมูลยังไม่ครบ', danger: true }
+      );
+      return;
+    }
+
     const validItems = getValidBatchItems();
     if (validItems.length === 0) {
-      addProductFeedback = {
-        ok: false,
-        text: 'กรุณากรอกอย่างน้อย 1 รายการ (ต้องระบุ รหัสสินค้า และ ชื่อสินค้า)'
-      };
+      if (batchRows[0]) {
+        batchRows[0].invalidFields = getMissingFieldsForRow(batchRows[0]);
+      }
+      playBeep(false);
       renderScreen();
+      await showCenterAlert(
+        'กรุณากรอกข้อมูลสินค้าให้ครบทุกช่อง (เลขบาร์โค้ด, รหัสสินค้า, หน่วยขาย, ราคาขาย, หมวดหมู่, ชื่อสินค้า)',
+        { title: 'ยังไม่มีรายการสินค้า', danger: true }
+      );
       return;
     }
 
@@ -4173,7 +4382,7 @@
       batchRows = createEmptyBatchRows(1);
       addProductFeedback = {
         ok: true,
-        text: `บันทึกสินค้าเข้าระบบเรียบร้อย ${validItems.length} รายการ (เพิ่มใหม่ ${totalAdded} รายการ, อัปเดตรหัสเดิม ${totalUpdated} รายการ)`
+        text: `ยืนยันและบันทึกสินค้าเข้าระบบเรียบร้อย ${validItems.length} รายการ (เพิ่มใหม่ ${totalAdded} รายการ, อัปเดตรหัสเดิม ${totalUpdated} รายการ)`
       };
     } catch (err) {
       playBeep(false);
@@ -4513,23 +4722,31 @@
               <th style="text-align:center; width:36px;">#</th>
               <th style="min-width:155px;">เลขบาร์โค้ด</th>
               <th style="min-width:115px;">รหัสสินค้า *</th>
-              <th style="min-width:96px;">หน่วยขาย</th>
-              <th style="min-width:95px;">ราคาขาย</th>
-              <th style="min-width:210px;">หมวดหมู่</th>
+              <th style="min-width:105px;">หน่วยขาย *</th>
+              <th style="min-width:105px;">ราคาขาย *</th>
+              <th style="min-width:210px;">หมวดหมู่ *</th>
               <th style="min-width:210px;">ชื่อสินค้า *</th>
               <th style="width:36px;"></th>
             </tr>
           </thead>
           <tbody>
             ${batchRows.map((row, idx) => {
-              const isFilled = Boolean(String(row.code || '').trim() && String(row.name || '').trim());
+              const isFilled = isBatchRowComplete(row);
+              const isStarted = isBatchRowStarted(row);
+              const missCount = getMissingFieldsForRow(row).length;
+              const invalidSet = new Set(Array.isArray(row.invalidFields) ? row.invalidFields : []);
               const currentUnit = String(row.unit || '');
               const unitList = currentUnit && !UNIT_OPTIONS.includes(currentUnit) ? [currentUnit, ...UNIT_OPTIONS] : UNIT_OPTIONS;
               const currentCat = String(row.category || '');
               return `
                 <tr id="batchTr_${idx}" class="${isFilled ? 'row-filled' : ''}">
-                  <td class="row-num-cell">${idx + 1}</td>
-                  <td data-label="เลขบาร์โค้ด (สแกน)">
+                  <td class="row-num-cell">
+                    <div class="row-header-flex">
+                      <span>รายการที่ #${idx + 1}</span>
+                      <span id="rowStatusPill_${idx}" class="row-status-pill ${isFilled ? 'is-complete' : (isStarted ? 'is-incomplete' : '')}">${isFilled ? '✓ กรอกครบแล้ว' : (isStarted ? `ยังขาด ${missCount} ช่อง` : '')}</span>
+                    </div>
+                  </td>
+                  <td data-label="เลขบาร์โค้ด (สแกน) *">
                     <div class="barcode-cell-box" style="width:100%;">
                       ${activeBatchCamRowIdx === idx ? `
                         <div class="inline-barcode-cam-wrap">
@@ -4546,7 +4763,7 @@
                           <input
                             type="text"
                             id="batchBarcodeInput_${idx}"
-                            class="cell-input"
+                            class="cell-input ${invalidSet.has('barcode') ? 'field-missing' : ''}"
                             inputmode="numeric"
                             placeholder="สแกนหรือพิมพ์เลขบาร์โค้ด"
                             value="${escapeHtml(row.barcode)}"
@@ -4567,7 +4784,7 @@
                     <input
                       type="text"
                       id="batchCodeInput_${idx}"
-                      class="cell-input"
+                      class="cell-input ${invalidSet.has('code') ? 'field-missing' : ''}"
                       inputmode="numeric"
                       pattern="[0-9]*"
                       enterkeyhint="done"
@@ -4575,24 +4792,24 @@
                       autocorrect="off"
                       autocapitalize="off"
                       spellcheck="false"
-                      placeholder="รหัสสินค้า (ตัวเลข)"
+                      placeholder="รหัสสินค้า"
                       value="${escapeHtml(row.code)}"
                       onkeydown="handleNumericCodeKeyDown(event)"
                       oninput="sanitizeNumericCodeInput(this, ${idx})"
                       onpaste="handleCellMultiPaste(event, ${idx}, 'code')"
                     >
                   </td>
-                  <td class="inline-unit-col" data-label="หน่วยขาย">
+                  <td class="inline-unit-col" data-label="หน่วยขาย *">
                     <div id="unitWrap_${idx}" class="unit-dropdown-wrap">
                       <button
                         type="button"
                         id="unitTrigger_${idx}"
-                        class="unit-compact-trigger"
+                        class="unit-compact-trigger ${invalidSet.has('unit') ? 'field-missing' : ''}"
                         aria-haspopup="listbox"
                         aria-label="หน่วยขาย"
                         onclick="toggleUnitDropdown(event, ${idx})"
                       >
-                        <span id="unitLabel_${idx}" class="unit-compact-label">${escapeHtml(currentUnit)}</span>
+                        <span id="unitLabel_${idx}" class="unit-compact-label ${currentUnit ? '' : 'is-placeholder'}">${escapeHtml(currentUnit || 'เลือก')}</span>
                         <span class="unit-compact-caret" aria-hidden="true">▾</span>
                       </button>
                       <div id="unitMenu_${idx}" class="unit-compact-menu" role="listbox" aria-label="ตัวเลือกหน่วยขาย">
@@ -4609,21 +4826,22 @@
                       </div>
                     </div>
                   </td>
-                  <td class="inline-price-col" data-label="ราคาขาย">
+                  <td class="inline-price-col" data-label="ราคาขาย *">
                     <input
                       type="number"
+                      id="batchPriceInput_${idx}"
                       step="0.01"
                       min="0"
                       inputmode="decimal"
-                      class="cell-input"
+                      class="cell-input ${invalidSet.has('price') ? 'field-missing' : ''}"
                       placeholder="0.00"
                       value="${escapeHtml(row.price)}"
                       oninput="updateBatchCell(${idx}, 'price', this.value)"
                       onpaste="handleCellMultiPaste(event, ${idx}, 'price')"
                     >
                   </td>
-                  <td class="inline-cat-col" data-label="หมวดหมู่ (เลื่อนขวาเพื่อเลือก)">
-                    <div id="catSlideStrip_${idx}" class="cat-slide-strip" role="listbox" aria-label="เลือกหมวดหมู่">
+                  <td class="inline-cat-col" data-label="หมวดหมู่ (เลื่อนขวาเพื่อเลือก) *">
+                    <div id="catSlideStrip_${idx}" class="cat-slide-strip ${invalidSet.has('category') ? 'field-missing' : ''}" role="listbox" aria-label="เลือกหมวดหมู่">
                       ${CATEGORY_OPTIONS.map(cat => {
                         const selected = currentCat === cat;
                         return `<button type="button" class="cat-slide-chip ${selected ? 'is-selected' : ''}" data-cat="${escapeHtml(cat)}" onclick="selectRowCategory(${idx}, '${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
@@ -4633,7 +4851,8 @@
                   <td data-label="ชื่อสินค้า *">
                     <input
                       type="text"
-                      class="cell-input"
+                      id="batchNameInput_${idx}"
+                      class="cell-input ${invalidSet.has('name') ? 'field-missing' : ''}"
                       placeholder="ชื่อสินค้า"
                       value="${escapeHtml(row.name)}"
                       oninput="updateBatchCell(${idx}, 'name', this.value)"
@@ -4650,9 +4869,11 @@
         </table>
       </div>
 
-      <button type="button" class="green-btn" id="submitBatchBtn" onclick="submitBatchProducts()" ${isSavingProduct ? 'disabled' : ''}>
-        ${isSavingProduct ? 'กำลังบันทึกสินค้าเข้าระบบ...' : `✓ บันทึกสินค้าทั้งหมด (${validCount} รายการ)`}
-      </button>
+      <div id="confirmBatchProductWrap" style="display:${validCount > 0 ? 'block' : 'none'}; margin-top:4px;">
+        <button type="button" class="green-btn" id="submitBatchBtn" onclick="submitBatchProducts()" ${isSavingProduct ? 'disabled' : ''}>
+          ${isSavingProduct ? 'กำลังบันทึกสินค้าเข้าระบบ...' : `✓ ยืนยันสินค้า (${validCount} รายการ)`}
+        </button>
+      </div>
     `;
   }
 
