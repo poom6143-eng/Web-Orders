@@ -124,9 +124,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"><\/script>
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"><\/script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" type="text/javascript"><\/script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" type="text/javascript"></script>
   <style>
     :root {
       --lotus-green: #269984;
@@ -2390,6 +2390,7 @@
       line-height: 1.45;
       margin: 0 0 16px;
       word-break: break-word;
+      white-space: pre-line;
     }
     .custom-modal-actions {
       display: flex;
@@ -4116,9 +4117,7 @@
 
   function cleanOcrExtractedText(rawText) {
     const lines = String(rawText || '')
-      .split(/
-?
-/)
+      .split(/\r?\n/)
       .map(line => line
         .replace(/[|¦~`^_*<>[\]{}]/g, ' ')
         .replace(/\s+/g, ' ')
@@ -4493,18 +4492,12 @@
 
   function handleCellMultiPaste(event, startRowIdx, startField) {
     const clip = (event.clipboardData || window.clipboardData)?.getData('text');
-    if (!clip || (!clip.includes('
-') && !clip.includes('	'))) return;
+    if (!clip || (!clip.includes('\n') && !clip.includes('\t'))) return;
 
     event.preventDefault();
     const fieldOrder = ['barcode', 'code', 'unit', 'price', 'category', 'name'];
     const startColIdx = Math.max(0, fieldOrder.indexOf(startField));
-    const lines = clip.replace(/
-/g, '
-').replace(/
-/g, '
-').split('
-').filter(l => l.trim() !== '');
+    const lines = clip.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
 
     lines.forEach((line, rOffset) => {
       const targetRow = startRowIdx + rOffset;
@@ -4512,7 +4505,7 @@
       while (batchRows.length <= targetRow) {
         batchRows.push(createSingleBatchRow());
       }
-      const cols = line.includes('	') ? line.split('	') : line.split(',');
+      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
       cols.forEach((cellVal, cOffset) => {
         const targetCol = startColIdx + cOffset;
         if (targetCol < fieldOrder.length) {
@@ -4605,9 +4598,7 @@
         }, 60);
       }
       await showCenterAlert(
-        `กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยัน:
-${incompleteDetails.join('
-')}`,
+        `กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยัน:\n${incompleteDetails.join('\n')}`,
         { title: 'กรอกข้อมูลยังไม่ครบ', danger: true }
       );
       return;
@@ -5617,6 +5608,6 @@ ${incompleteDetails.join('
       }
     }
   });
-<\/script>
+</script>
 </body>
 </html>
