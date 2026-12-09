@@ -563,7 +563,7 @@
       font-weight: bold;
     }
 
-    /* ================= Custom Dropdown List (เหมือนภาพที่ 2 บนมือถือทุกรุ่น) ================= */
+    /* ================= Custom Dropdown List ================= */
     .custom-dd-wrap {
       position: relative;
       display: inline-flex;
@@ -810,6 +810,7 @@
       cursor: pointer;
     }
 
+    /* ================= พื้นที่การ์ดสินค้า (เลื่อนด้านข้างรายแถวได้ & ขนาดการ์ดสมส่วน) ================= */
     .product-wrapper {
       border: none;
       padding: 4px;
@@ -821,49 +822,66 @@
     }
 
     .product-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background-color: #ffffff;
+      padding-bottom: 10px;
     }
 
-    /* โหมด "สินค้าทั้งหมด": แสดงสูงสุด 5 แถว และแต่ละแถวเลื่อนแนวนอนแยกกันอิสระ */
     .all-products-rows-wrap {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 2px 2px 10px 2px;
+      gap: 10px;
+      padding: 2px 2px 12px 2px;
       background-color: #ffffff;
     }
 
     .all-products-independent-row {
       display: flex;
       flex-direction: row;
+      flex-wrap: nowrap;
       gap: 8px;
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
       overscroll-behavior-x: contain;
-      padding-bottom: 4px;
+      scroll-snap-type: x proximity;
+      padding-bottom: 6px;
       scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .all-products-independent-row::-webkit-scrollbar,
+    .category-horizontal-row::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .all-products-independent-row::-webkit-scrollbar-thumb,
+    .category-horizontal-row::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
     }
 
     .all-products-independent-row .product-card {
-      flex: 0 0 182px;
-      width: 182px;
+      flex: 0 0 156px;
+      width: 156px;
+      min-width: 156px;
+      scroll-snap-align: start;
     }
 
     .category-sections-wrap {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      padding-bottom: 12px;
     }
 
     .category-section-block {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .category-section-header {
@@ -871,8 +889,8 @@
       background-color: var(--lotus-yellow);
       color: var(--ink-dark);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 12.5px;
       font-weight: bold;
       display: flex;
       align-items: center;
@@ -882,40 +900,49 @@
     .category-horizontal-row {
       display: flex;
       flex-direction: row;
-      gap: 6px;
+      flex-wrap: nowrap;
+      gap: 8px;
       overflow-x: auto;
       overflow-y: hidden;
-      overscroll-behavior-x: contain;
-      padding-bottom: 4px;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
     }
 
     .category-horizontal-row .product-card {
-      flex: 0 0 112px;
-      width: 112px;
+      flex: 0 0 156px;
+      width: 156px;
+      min-width: 156px;
+      scroll-snap-align: start;
     }
 
     .product-card {
       border: 1.5px solid #2c3e50;
-      border-radius: 8px;
-      padding: 5px;
+      border-radius: 9px;
+      padding: 6px;
       background-color: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 5px;
-      min-height: 292px;
+      min-height: 256px;
+      box-shadow: 0 2px 6px rgba(16, 37, 56, 0.05);
     }
 
     .card-img-box {
       border: none;
-      height: 170px;
+      height: 122px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       background-color: #ffffff;
       overflow: hidden;
+      border-radius: 6px;
     }
 
     .card-img-box img {
@@ -927,32 +954,33 @@
 
     .price-tag {
       position: absolute;
-      top: 4px;
-      right: 4px;
+      top: 3px;
+      right: 3px;
       background-color: #d92d20;
       color: #ffffff;
       border: none;
-      border-radius: 4px;
-      font-size: 13px;
+      border-radius: 5px;
+      font-size: 11.5px;
       font-weight: bold;
       padding: 2px 6px;
-      line-height: 1.2;
+      line-height: 1.15;
       z-index: 2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     }
 
     .card-meta-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
+      gap: 3px;
       min-height: 18px;
       background-color: #ffffff;
     }
 
     .code-barcode-text {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 600;
-      color: #333;
+      color: #475467;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -962,72 +990,83 @@
     }
 
     .code-sep {
-      color: #666;
-      margin: 0 1.5px;
+      color: #98a2b3;
+      margin: 0 2px;
     }
 
     .unit-badge {
       border: none;
-      border-radius: 3px;
+      border-radius: 4px;
       padding: 1px 5px;
       text-align: center;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: bold;
       white-space: nowrap;
       flex-shrink: 0;
-      background-color: #000000;
+      background-color: #102538;
       color: #ffffff;
     }
 
     .card-name-box {
       border: none;
-      padding: 4px;
+      padding: 2px 3px;
       text-align: center;
-      font-size: 11px;
-      font-weight: bold;
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.25;
+      font-size: 11.5px;
+      font-weight: 700;
+      min-height: 36px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.28;
       background-color: #ffffff;
-      color: #000000;
+      color: #102538;
     }
 
     .card-action-row {
       display: grid;
-      grid-template-columns: 20px 30px 20px 1fr;
-      gap: 2px;
+      grid-template-columns: 28px 1fr 28px;
+      grid-template-rows: 28px 22px;
+      gap: 3px;
       align-items: stretch;
-      min-height: 28px;
       background-color: #ffffff;
     }
 
     .qty-btn {
       border: none;
-      border-radius: 4px;
-      background: #f4f6f8;
-      font-size: 14px;
+      border-radius: 5px;
+      background: #eef2f6;
+      color: #102538;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
+      min-height: 28px;
       touch-action: manipulation;
     }
 
     .qty-btn:hover {
-      background-color: #e4e7ec;
+      background-color: #dce3ec;
+    }
+
+    .qty-btn:first-of-type {
+      grid-column: 1 / 2;
+      grid-row: 1 / 2;
     }
 
     .qty-input {
-      border: none;
-      border-radius: 4px;
-      background-color: #f4f6f8;
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+      border: 1px solid #dce3ec;
+      border-radius: 5px;
+      background-color: #f8fafc;
       width: 100%;
+      min-height: 28px;
       text-align: center;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: bold;
       outline: none;
       padding: 0 2px;
@@ -1042,20 +1081,28 @@
       margin: 0;
     }
 
+    .qty-btn:last-of-type {
+      grid-column: 3 / 4;
+      grid-row: 1 / 2;
+    }
+
     .confirmed-status-box {
+      grid-column: 1 / 4;
+      grid-row: 2 / 3;
       border: none;
-      border-radius: 4px;
-      padding: 1px 3px;
+      border-radius: 5px;
+      padding: 2px 4px;
       text-align: center;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: bold;
       display: flex;
       align-items: center;
       justify-content: center;
       line-height: 1.1;
-      background-color: #ffffff;
+      background-color: #f8fafc;
       color: var(--ink-dark);
       min-width: 0;
+      min-height: 22px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1067,7 +1114,6 @@
     }
 
     .status-text {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 40px 0;
       font-weight: bold;
@@ -1685,7 +1731,7 @@
     }
 
     .qty-input {
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .category-select {
@@ -1746,18 +1792,6 @@
         grid-template-columns: 1fr;
         gap: 2px;
         padding: 3px 6px;
-      }
-
-      .category-horizontal-row .product-card {
-        flex: 0 0 128px;
-        width: 128px;
-      }
-    }
-
-    @media (min-width: 391px) and (max-width: 650px) {
-      .category-horizontal-row .product-card {
-        flex: 0 0 144px;
-        width: 144px;
       }
     }
 
@@ -1918,9 +1952,6 @@
     }
 
     @media (max-width: 900px) {
-      .product-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
       .summary-action-bar {
         grid-template-columns: 1fr;
       }
@@ -2100,90 +2131,6 @@
         padding: 4px;
       }
 
-      .category-sections-wrap {
-        gap: 10px;
-      }
-
-      .category-section-header {
-        border: none;
-        font-size: 12px;
-        padding: 4px 8px;
-      }
-
-      .category-horizontal-row {
-        gap: 8px;
-        padding-bottom: 6px;
-      }
-
-      .category-horizontal-row .product-card {
-        flex: 0 0 142px;
-        width: 142px;
-      }
-
-      .product-card {
-        min-height: auto;
-        padding: 6px;
-        gap: 5px;
-      }
-
-      .card-img-box {
-        border: none;
-        height: 118px;
-      }
-
-      .price-tag {
-        font-size: 10px;
-        padding: 1px 5px;
-      }
-
-      .code-barcode-text,
-      .unit-badge {
-        font-size: 9.5px;
-      }
-
-      .card-name-box {
-        font-size: 11px;
-        min-height: 36px;
-        padding: 4px;
-      }
-
-      .card-action-row {
-        grid-template-columns: 28px 1fr 28px;
-        grid-template-rows: 28px 26px;
-        gap: 3px;
-        min-height: auto;
-      }
-
-      .qty-btn {
-        min-height: 28px;
-        font-size: 15px;
-        font-weight: bold;
-      }
-
-      .qty-btn:first-of-type {
-        grid-column: 1 / 2;
-        grid-row: 1 / 2;
-      }
-
-      .qty-input {
-        grid-column: 2 / 3;
-        grid-row: 1 / 2;
-        font-size: 16px;
-        min-height: 30px;
-      }
-
-      .qty-btn:last-of-type {
-        grid-column: 3 / 4;
-        grid-row: 1 / 2;
-      }
-
-      .confirmed-status-box {
-        grid-column: 1 / 4;
-        grid-row: 2 / 3;
-        font-size: 10px;
-        min-height: 26px;
-      }
-
       .summary-panel,
       .history-body {
         overflow-y: auto;
@@ -2259,6 +2206,7 @@
       overscroll-behavior-y: contain;
     }
 
+    .all-products-independent-row,
     .category-horizontal-row {
       overflow-x: auto !important;
       overflow-y: hidden !important;
@@ -2404,91 +2352,58 @@
         font-size: 12.5px !important;
       }
 
-      .product-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-      }
-
-      .all-products-rows-wrap {
-        gap: 8px;
-        padding-bottom: 10px;
-      }
-
-      .all-products-independent-row {
-        gap: 8px;
-        padding-bottom: 4px;
-      }
-
-      .all-products-independent-row .product-card {
-        flex: 0 0 clamp(142px, 42vw, 172px);
-        width: clamp(142px, 42vw, 172px);
-      }
-
-      .category-sections-wrap {
-        gap: 10px;
-        padding-bottom: 12px;
-      }
-
-      .category-horizontal-row {
-        gap: 8px;
-        padding-bottom: 6px;
-      }
-
+      .all-products-independent-row .product-card,
       .category-horizontal-row .product-card {
-        flex: 0 0 clamp(142px, 42vw, 172px);
-        width: clamp(142px, 42vw, 172px);
+        flex: 0 0 clamp(144px, 41vw, 166px);
+        width: clamp(144px, 41vw, 166px);
+        min-width: clamp(144px, 41vw, 166px);
       }
 
       .product-card {
-        min-height: auto;
+        min-height: 242px;
         padding: 6px;
-        gap: 5px;
+        gap: 4px;
       }
 
       .card-img-box {
-        height: clamp(108px, 28vw, 142px);
+        height: clamp(104px, 26vw, 126px);
       }
 
       .price-tag {
-        font-size: 11px;
-        padding: 2px 6px;
+        font-size: 10.5px;
+        padding: 2px 5px;
       }
 
       .code-barcode-text,
       .unit-badge {
-        font-size: 9.5px;
+        font-size: 9px;
       }
 
       .card-name-box {
-        font-size: 11.5px;
+        font-size: 11px;
         min-height: 34px;
-        padding: 3px 4px;
+        padding: 2px;
       }
 
       .card-action-row {
-        grid-template-columns: 32px 1fr 32px;
-        grid-template-rows: 32px 24px;
-        gap: 4px;
-        min-height: auto;
+        grid-template-columns: 30px 1fr 30px;
+        grid-template-rows: 30px 22px;
+        gap: 3px;
       }
 
       .qty-btn {
-        min-height: 32px;
+        min-height: 30px;
         font-size: 16px;
-        border-radius: 6px;
       }
 
       .qty-input {
-        min-height: 32px;
+        min-height: 30px;
         font-size: 16px;
-        border-radius: 6px;
       }
 
       .confirmed-status-box {
-        grid-column: 1 / 4;
-        grid-row: 2 / 3;
         min-height: 22px;
-        font-size: 10.5px;
+        font-size: 10px;
       }
 
       .summary-header-bar {
@@ -2985,6 +2900,7 @@
   const SELF_PICKUP_ADDRESS_TEXT = 'มารับสินค้าเองที่สาขา';
   const STORE_DELIVERY_ADDRESS_TEXT = 'จัดส่งที่ร้าน';
   const ALL_PRODUCTS_CAT_VALUE = '__ALL__';
+  const ITEMS_PER_ROW = 7;
 
   const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -3002,10 +2918,17 @@
   let previousActiveScreen = 'orderScreen';
   let currentReceiptDataUrl = '';
   let currentReceiptFilename = 'order-form.png';
-  let lastIsMobileLayout = window.innerWidth <= 768;
   let audioCtx = null;
 
-  /* ================= Custom Dropdown (ลิสต์ขาวแถบน้ำเงินเหมือนภาพที่ 2 บนมือถือทุกรุ่น) ================= */
+  function chunkArrayBySize(arr, size = ITEMS_PER_ROW) {
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunks.push(arr.slice(i, i + size));
+    }
+    return chunks;
+  }
+
+  /* ================= Custom Dropdown ================= */
   function closeAllCustomDropdowns() {
     document.querySelectorAll('.custom-dd-menu.open').forEach(menu => {
       menu.classList.remove('open');
@@ -3145,14 +3068,7 @@
     const wrapperEl = document.querySelector('.product-wrapper');
     const prevScrollTop = wrapperEl ? wrapperEl.scrollTop : 0;
     const prevIndependentRowScrolls = Array.from(document.querySelectorAll('.all-products-independent-row')).map(el => el.scrollLeft);
-    const prevRowMap = new Map();
-    document.querySelectorAll('.category-section-block').forEach(sec => {
-      const titleEl = sec.querySelector('.category-section-header span');
-      const rowEl = sec.querySelector('.category-horizontal-row');
-      if (titleEl && rowEl) {
-        prevRowMap.set(titleEl.textContent.trim(), rowEl.scrollLeft);
-      }
-    });
+    const prevCategoryRowScrolls = Array.from(document.querySelectorAll('.category-horizontal-row')).map(el => el.scrollLeft);
 
     if (!hadFilter && document.querySelectorAll('.product-card').length > 0) {
       document.querySelectorAll('.product-card').forEach(cardEl => {
@@ -3176,11 +3092,9 @@
           rowEl.scrollLeft = prevIndependentRowScrolls[idx];
         }
       });
-      document.querySelectorAll('.category-section-block').forEach(sec => {
-        const titleEl = sec.querySelector('.category-section-header span');
-        const rowEl = sec.querySelector('.category-horizontal-row');
-        if (titleEl && rowEl && prevRowMap.has(titleEl.textContent.trim())) {
-          rowEl.scrollLeft = prevRowMap.get(titleEl.textContent.trim());
+      document.querySelectorAll('.category-horizontal-row').forEach((rowEl, idx) => {
+        if (prevCategoryRowScrolls[idx] !== undefined) {
+          rowEl.scrollLeft = prevCategoryRowScrolls[idx];
         }
       });
     };
@@ -3330,11 +3244,6 @@
     }
     window.addEventListener('resize', () => {
       closeAllCustomDropdowns();
-      const isMobileNow = window.innerWidth <= 768;
-      if (isMobileNow !== lastIsMobileLayout) {
-        lastIsMobileLayout = isMobileNow;
-        if (productsData.length > 0) renderProducts();
-      }
     });
   });
 
@@ -4979,7 +4888,7 @@
           </div>
           <div class="unit-badge">${escapeHtml(unit)}</div>
         </div>
-        <div class="card-name-box">${escapeHtml(item.name || '')}</div>
+        <div class="card-name-box" title="${escapeHtml(item.name || '')}">${escapeHtml(item.name || '')}</div>
         <div class="card-action-row">
           <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeQty(this, -1)">-</button>
           <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="qty-input" value="${inputQty}" oninput="handleQtyInput(this)" onblur="formatQtyOnBlur(this)">
@@ -5018,26 +4927,20 @@
       return;
     }
 
-    // โหมด "สินค้าทั้งหมด": แสดงสูงสุด 5 แถว และแต่ละแถวเลื่อนแนวนอนได้อิสระเฉพาะแถวนั้น
+    // โหมด "สินค้าทั้งหมด": แบ่งเป็นแถวละ 7 ไอเทม แต่ละแถวเลื่อนซ้าย-ขวาได้อิสระ
     if (isAllProductsMode) {
-      const maxRows = 5;
-      const rowCount = Math.min(maxRows, filtered.length);
-      const rows = Array.from({ length: rowCount }, () => []);
-      filtered.forEach((item, idx) => {
-        rows[idx % rowCount].push({ item, idx });
-      });
-
+      const rows = chunkArrayBySize(filtered, ITEMS_PER_ROW);
       grid.className = 'all-products-rows-wrap';
       grid.innerHTML = rows.map((rowItems, rowIndex) => `
         <div class="all-products-independent-row" data-row-index="${rowIndex}">
-          ${rowItems.map(({ item, idx }) => buildProductCardHtml(item, idx)).join('')}
+          ${rowItems.map((item, colIdx) => buildProductCardHtml(item, rowIndex * ITEMS_PER_ROW + colIdx)).join('')}
         </div>
       `).join('');
       return;
     }
 
-    const isMobile = window.innerWidth <= 768;
-    if (isMobile) {
+    // โหมดเลือกหมวดหมู่ / แสดงตามหมวดหมู่: แบ่งแถวละ 7 ไอเทม และเลื่อนซ้าย-ขวาได้รายแถว
+    if (!selectedCat) {
       grid.className = 'category-sections-wrap';
       const grouped = new Map();
       filtered.forEach(item => {
@@ -5046,22 +4949,32 @@
         grouped.get(catName).push(item);
       });
 
-      grid.innerHTML = Array.from(grouped.entries()).map(([catName, items]) => `
-        <section class="category-section-block">
-          <div class="category-section-header">
-            <span>${escapeHtml(catName)}</span>
-            <span>${items.length} รายการ</span>
-          </div>
-          <div class="category-horizontal-row">
-            ${items.map((item, idx) => buildProductCardHtml(item, idx)).join('')}
-          </div>
-        </section>
-      `).join('');
+      grid.innerHTML = Array.from(grouped.entries()).map(([catName, items]) => {
+        const itemRows = chunkArrayBySize(items, ITEMS_PER_ROW);
+        return `
+          <section class="category-section-block">
+            <div class="category-section-header">
+              <span>${escapeHtml(catName)}</span>
+              <span>${items.length} รายการ</span>
+            </div>
+            ${itemRows.map((rowItems, rowIdx) => `
+              <div class="category-horizontal-row">
+                ${rowItems.map((item, colIdx) => buildProductCardHtml(item, rowIdx * ITEMS_PER_ROW + colIdx)).join('')}
+              </div>
+            `).join('')}
+          </section>
+        `;
+      }).join('');
       return;
     }
 
-    grid.className = 'product-grid';
-    grid.innerHTML = filtered.map((item, idx) => buildProductCardHtml(item, idx)).join('');
+    const rows = chunkArrayBySize(filtered, ITEMS_PER_ROW);
+    grid.className = 'all-products-rows-wrap';
+    grid.innerHTML = rows.map((rowItems, rowIndex) => `
+      <div class="all-products-independent-row" data-row-index="${rowIndex}">
+        ${rowItems.map((item, colIdx) => buildProductCardHtml(item, rowIndex * ITEMS_PER_ROW + colIdx)).join('')}
+      </div>
+    `).join('');
   }
 
   function resolveCardContext(target) {
