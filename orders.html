@@ -1,4 +1,3 @@
-BETA TEST 1.1
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -125,9 +124,9 @@ BETA TEST 1.1
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"><\/script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"><\/script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" type="text/javascript"><\/script>
   <style>
     :root {
       --lotus-green: #269984;
@@ -3764,7 +3763,7 @@ BETA TEST 1.1
         ZXing.BarcodeFormat.QR_CODE
       ];
       hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
-      hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      hints.set(ZXing.DecodeHintType.TRY_HARDER, false);
       const reader = new ZXing.MultiFormatReader();
       reader.setHints(hints);
       zxingReader = reader;
@@ -3784,15 +3783,15 @@ BETA TEST 1.1
 
       if (!scanCanvas) {
         scanCanvas = document.createElement('canvas');
-        scanCanvasCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+        scanCanvasCtx = scanCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
       }
 
-      const sx = cropCenterStrip ? Math.floor(vw * 0.05) : 0;
-      const sy = cropCenterStrip ? Math.floor(vh * 0.25) : 0;
-      const sw = cropCenterStrip ? Math.floor(vw * 0.90) : vw;
-      const sh = cropCenterStrip ? Math.floor(vh * 0.50) : vh;
+      const sx = cropCenterStrip ? Math.floor(vw * 0.06) : 0;
+      const sy = cropCenterStrip ? Math.floor(vh * 0.28) : 0;
+      const sw = cropCenterStrip ? Math.floor(vw * 0.88) : vw;
+      const sh = cropCenterStrip ? Math.floor(vh * 0.44) : vh;
 
-      const scale = sw > 960 ? (960 / sw) : 1;
+      const scale = sw > 640 ? (640 / sw) : 1;
       const cw = Math.max(160, Math.floor(sw * scale));
       const ch = Math.max(80, Math.floor(sh * scale));
 
@@ -3820,6 +3819,7 @@ BETA TEST 1.1
 
   async function stopCameraScanner() {
     if (scanLoopTimer) {
+      cancelAnimationFrame(scanLoopTimer);
       clearTimeout(scanLoopTimer);
       scanLoopTimer = null;
     }
@@ -3860,7 +3860,8 @@ BETA TEST 1.1
         video: {
           facingMode: { exact: 'environment' },
           width: { ideal: 1280 },
-          height: { ideal: 720 }
+          height: { ideal: 720 },
+          frameRate: { ideal: 60, min: 30 }
         }
       },
       {
@@ -3868,7 +3869,8 @@ BETA TEST 1.1
         video: {
           facingMode: { ideal: 'environment' },
           width: { ideal: 1280 },
-          height: { ideal: 720 }
+          height: { ideal: 720 },
+          frameRate: { ideal: 60, min: 24 }
         }
       },
       {
@@ -3896,8 +3898,11 @@ BETA TEST 1.1
         if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
           adv.focusMode = 'continuous';
         }
+        if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) {
+          adv.exposureMode = 'continuous';
+        }
         if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
-          const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.4));
+          const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
           if (z > 1) adv.zoom = z;
         }
         if (Object.keys(adv).length > 0) {
@@ -3943,14 +3948,16 @@ BETA TEST 1.1
     }
 
     let stopped = false;
+    let isDecoding = false;
     let tickCount = 0;
 
     const scanStep = async () => {
       if (stopped || !activeMediaStream) return;
-      tickCount++;
 
-      try {
-        if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+      if (!isDecoding && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        isDecoding = true;
+        tickCount++;
+        try {
           let foundCode = '';
 
           if (nativeDetector) {
@@ -3963,7 +3970,7 @@ BETA TEST 1.1
           }
 
           if (!foundCode) {
-            const zCode = decodeFrameWithZxing(video, tickCount % 2 === 0);
+            const zCode = decodeFrameWithZxing(video, tickCount % 2 === 1);
             if (zCode) foundCode = zCode;
           }
 
@@ -3971,23 +3978,25 @@ BETA TEST 1.1
             const now = Date.now();
             if (singleShot) {
               stopped = true;
+              isDecoding = false;
               onDetected(foundCode);
               return;
-            } else if (foundCode !== lastScannedCode || (now - lastScannedAt) > 1600) {
+            } else if (foundCode !== lastScannedCode || (now - lastScannedAt) > 650) {
               lastScannedCode = foundCode;
               lastScannedAt = now;
               onDetected(foundCode);
             }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+        isDecoding = false;
+      }
 
       if (!stopped && activeMediaStream) {
-        scanLoopTimer = setTimeout(scanStep, 120);
+        scanLoopTimer = requestAnimationFrame(scanStep);
       }
     };
 
-    scanLoopTimer = setTimeout(scanStep, 150);
+    scanLoopTimer = requestAnimationFrame(scanStep);
     return true;
   }
 
@@ -4053,7 +4062,7 @@ BETA TEST 1.1
         renderScreen();
         await showCenterAlert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err), { danger: true });
       }
-    }, 60);
+    }, 20);
   }
 
   async function toggleBatchNameOcrCamera(rowIdx) {
@@ -4093,7 +4102,7 @@ BETA TEST 1.1
         renderScreen();
         await showCenterAlert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err), { danger: true });
       }
-    }, 60);
+    }, 20);
   }
 
   async function getOcrWorker() {
@@ -4107,7 +4116,9 @@ BETA TEST 1.1
 
   function cleanOcrExtractedText(rawText) {
     const lines = String(rawText || '')
-      .split(/\r?\n/)
+      .split(/
+?
+/)
       .map(line => line
         .replace(/[|¦~`^_*<>[\]{}]/g, ' ')
         .replace(/\s+/g, ' ')
@@ -4237,7 +4248,7 @@ BETA TEST 1.1
         renderScreen();
         await showCenterAlert('เปิดกล้องไม่สำเร็จ: ' + (err?.message || err), { danger: true });
       }
-    }, 60);
+    }, 20);
   }
 
   async function openAddProductPage(pushHistory = true) {
@@ -4482,12 +4493,18 @@ BETA TEST 1.1
 
   function handleCellMultiPaste(event, startRowIdx, startField) {
     const clip = (event.clipboardData || window.clipboardData)?.getData('text');
-    if (!clip || (!clip.includes('\n') && !clip.includes('\t'))) return;
+    if (!clip || (!clip.includes('
+') && !clip.includes('	'))) return;
 
     event.preventDefault();
     const fieldOrder = ['barcode', 'code', 'unit', 'price', 'category', 'name'];
     const startColIdx = Math.max(0, fieldOrder.indexOf(startField));
-    const lines = clip.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+    const lines = clip.replace(/
+/g, '
+').replace(/
+/g, '
+').split('
+').filter(l => l.trim() !== '');
 
     lines.forEach((line, rOffset) => {
       const targetRow = startRowIdx + rOffset;
@@ -4495,7 +4512,7 @@ BETA TEST 1.1
       while (batchRows.length <= targetRow) {
         batchRows.push(createSingleBatchRow());
       }
-      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+      const cols = line.includes('	') ? line.split('	') : line.split(',');
       cols.forEach((cellVal, cOffset) => {
         const targetCol = startColIdx + cOffset;
         if (targetCol < fieldOrder.length) {
@@ -4588,7 +4605,9 @@ BETA TEST 1.1
         }, 60);
       }
       await showCenterAlert(
-        `กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยัน:\n${incompleteDetails.join('\n')}`,
+        `กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยัน:
+${incompleteDetails.join('
+')}`,
         { title: 'กรอกข้อมูลยังไม่ครบ', danger: true }
       );
       return;
@@ -5598,6 +5617,6 @@ BETA TEST 1.1
       }
     }
   });
-</script>
+<\/script>
 </body>
 </html>
