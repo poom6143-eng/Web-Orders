@@ -2893,6 +2893,8 @@
   const SAVED_ORDERS_KEY = 'order_app_saved_orders_v1';
   const CLEARED_ORDERS_KEY = 'order_app_cleared_orders_v1';
   const CANCELLED_ORDERS_KEY = 'order_app_cancelled_orders_v1';
+  const PURGED_LEGACY_ORDERS_KEY = 'order_app_purged_legacy_v2';
+  const CUSTOMER_HISTORY_SHEET_NAME = 'DATA Order BY CUSTOMER';
   const ORDER_CANCEL_WINDOW_MS = 60 * 60 * 1000;
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
@@ -2919,6 +2921,17 @@
   let currentReceiptDataUrl = '';
   let currentReceiptFilename = 'order-form.png';
   let audioCtx = null;
+
+  function purgeLegacyOrderHistoryOnce() {
+    try {
+      if (!localStorage.getItem(PURGED_LEGACY_ORDERS_KEY)) {
+        localStorage.removeItem(SAVED_ORDERS_KEY);
+        localStorage.removeItem(CLEARED_ORDERS_KEY);
+        localStorage.removeItem(CANCELLED_ORDERS_KEY);
+        localStorage.setItem(PURGED_LEGACY_ORDERS_KEY, new Date().toISOString());
+      }
+    } catch (_) {}
+  }
 
   function chunkArrayBySize(arr, size = ITEMS_PER_ROW) {
     const chunks = [];
@@ -3227,6 +3240,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     try {
+      purgeLegacyOrderHistoryOnce();
       initAllCustomDropdowns();
       restoreRememberedCustomer();
       setDefaultNextDay();
@@ -3406,6 +3420,155 @@
     return {
       orderDate: `${dd}/${mm}/${yyyy}`,
       orderTime: `${hh}:${min}:${ss}`
+    };
+  }
+
+  function formatCustomerHistoryCardText(record = {}) {
+    const totals = computeRecordTotals(record);
+    const itemsArr = totals.items;
+    const totalQtyVal = itemsArr.length > 0 ? totals.totalOrderedQty : Number(record.totalQty || 0);
+    const itemCountVal = Number(record.itemCount || itemsArr.length);
+    const qtySummary = totals.hasAnyShortOrCut
+      ? `สั่ง ${totals.totalOrderedQty} ได้ ${totals.totalPickedQty} ชิ้น (ขาด ${totals.totalShortQty}) | ${itemCountVal} รายการ`
+      : `${totalQtyVal} ชิ้น | ${itemCountVal} รายการ`;
+
+    const orderDateText = cleanDisplayText(record.orderDate);
+    const orderTimeText = cleanDisplayText(record.orderTime);
+    const orderDateTimeText = [orderDateText, orderTimeText].filter(v => v && v !== '-').join(' ') || '-';
+
+    const pickupDateText = cleanDisplayText(record.pickupDate);
+    const pickupTimeText = cleanDisplayText(record.pickupTime);
+    const pickupSlotText = [pickupDateText, pickupTimeText].filter(v => v && v !== '-').join(' | ') || '-';
+
+    const deliveryTypeText = String(record.deliveryType || '').trim() || '-';
+    const remarkText = String(record.remark || '').trim();
+    const formattedTotal = formatMoney2(totals.grandTotal);
+
+    return [
+      `เลขคำสั่งซื้อ : ${record.id || '-'}`,
+      `ลูกค้า : ${record.custId || '-'} | ${record.custName || '-'}`,
+      `วัน-เวลาสั่ง : ${orderDateTimeText}`,
+      `เวลารับ : ${pickupSlotText}`,
+      `ประเภทการจัดส่ง : ${deliveryTypeText}`,
+      `หมายเหตุ : ${remarkText === '-' ? '' : remarkText}`,
+      `จำนวนสินค้าทั้งหมด : ${qtySummary}`,
+      `ยอดรวม : ${formattedTotal}`
+    ].join('\n');
+  }
+
+  function buildCustomerSheetHistoryEntry(record = {}) {
+    const totals = computeRecordTotals(record);
+    return {
+      orderId: String(record.id || '').trim(),
+      custId: String(record.custId || '').trim(),
+      custName: String(record.custName || '').trim(),
+      orderDate: cleanDisplayText(record.orderDate),
+      orderTime: cleanDisplayText(record.orderTime),
+      pickupDate: cleanDisplayText(record.pickupDate),
+      pickupTime: cleanDisplayText(record.pickupTime),
+      deliveryType: String(record.deliveryType || '').trim() || '-',
+      address: String(record.address || '').trim() || '-',
+      remark: String(record.remark || '').trim() || '',
+      totalQty: totals.items.length > 0 ? totals.totalOrderedQty : Number(record.totalQty || 0),
+      itemCount: Number(record.itemCount || totals.items.length),
+      totalAmount: formatMoney2(totals.grandTotal),
+      totalAmountNum: totals.grandTotal,
+      status: String(record.status || 'รับออร์เดอร์').trim(),
+      cardText: formatCustomerHistoryCardText(record),
+      items: totals.items
+    };
+  }
+
+  function parseHistoryEntriesFromSheetCell(rawHistoryCell, fallbackCustId = '', fallbackCustName = '') {
+    if (rawHistoryCell === undefined || rawHistoryCell === null) return [];
+    let parsedList = [];
+
+    if (Array.isArray(rawHistoryCell)) {
+      parsedList = rawHistoryCell;
+    } else if (typeof rawHistoryCell === 'object') {
+      parsedList = Array.isArray(rawHistoryCell.orders) ? rawHistoryCell.orders : [rawHistoryCell];
+    } else {
+      const str = String(rawHistoryCell).trim();
+      if (!str) return [];
+      try {
+        const jsonVal = JSON.parse(str);
+        if (Array.isArray(jsonVal)) {
+          parsedList = jsonVal;
+        } else if (jsonVal && typeof jsonVal === 'object') {
+          parsedList = Array.isArray(jsonVal.orders) ? jsonVal.orders : [jsonVal];
+        }
+      } catch (_) {
+        // กรณีในคอลัมน์ C เก็บเป็นข้อความการ์ดหลายใบต่อกัน
+        const blocks = str.split(/(?=เลขคำสั่งซื้อ\s*:)/g).map(s => s.trim()).filter(Boolean);
+        blocks.forEach(block => {
+          const getLine = (label) => {
+            const m = block.match(new RegExp(`^${label}\\s*:\\s*(.*)$`, 'm'));
+            return m ? m[1].trim() : '';
+          };
+          const orderId = getLine('เลขคำสั่งซื้อ');
+          if (!orderId) return;
+          const custLine = getLine('ลูกค้า');
+          const [cId, cName] = custLine.split('|').map(s => s.trim());
+          const orderDt = getLine('วัน-เวลาสั่ง');
+          const [oDate, oTime] = orderDt.split(/\s+/);
+          const pickupLine = getLine('เวลารับ');
+          const [pDate, pTime] = pickupLine.split('|').map(s => s.trim());
+          const deliveryType = getLine('ประเภทการจัดส่ง') || '-';
+          const remark = getLine('หมายเหตุ');
+          const qtyLine = getLine('จำนวนสินค้าทั้งหมด');
+          const qtyMatch = qtyLine.match(/(\d+)\s*ชิ้น\s*\|\s*(\d+)\s*รายการ/);
+          const totalAmount = getLine('ยอดรวม') || '฿0.00';
+
+          parsedList.push({
+            id: orderId,
+            custId: cId || fallbackCustId,
+            custName: cName || fallbackCustName,
+            orderDate: oDate || '-',
+            orderTime: oTime || '-',
+            pickupDate: pDate || '-',
+            pickupTime: pTime || '-',
+            deliveryType,
+            remark,
+            totalQty: qtyMatch ? Number(qtyMatch[1]) : 0,
+            itemCount: qtyMatch ? Number(qtyMatch[2]) : 0,
+            totalAmount,
+            items: []
+          });
+        });
+      }
+    }
+
+    return parsedList
+      .filter(entry => entry && typeof entry === 'object' && (entry.id || entry.orderId))
+      .map(entry => ({
+        ...entry,
+        id: String(entry.id || entry.orderId || '').trim(),
+        custId: String(entry.custId || fallbackCustId || '').trim(),
+        custName: String(entry.custName || fallbackCustName || '').trim(),
+        items: Array.isArray(entry.items) ? entry.items : []
+      }));
+  }
+
+  function buildCustomerHistorySyncPayload(custId, custName = '') {
+    const cleanCust = String(custId || getActiveCustomerId() || '').trim();
+    const resolvedName = String(custName || document.getElementById('custName')?.value || '').trim();
+    const activeOrders = getCustomerSavedOrders(cleanCust).filter(rec => !isOrderCancelled(rec));
+    const entries = activeOrders.map(buildCustomerSheetHistoryEntry);
+    const historyCardSummary = entries.map(e => e.cardText).join('\n\n------------------------------\n\n');
+
+    return {
+      sheetName: CUSTOMER_HISTORY_SHEET_NAME,
+      columns: {
+        A: 'เลข CV',
+        B: 'ชื่อ-สกุลลูกค้า',
+        C: 'HISTORY'
+      },
+      cvCode: cleanCust,
+      custId: cleanCust,
+      custName: resolvedName,
+      historyText: historyCardSummary,
+      historyJson: JSON.stringify(entries),
+      historyEntries: entries
     };
   }
 
@@ -3983,6 +4146,9 @@
     setAllSavedOrders(remaining);
     renderSavedHistoryList(0);
 
+    const custName = document.getElementById('custName')?.value.trim() || '';
+    const customerHistorySync = buildCustomerHistorySyncPayload(custId, custName);
+
     try {
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
@@ -3991,11 +4157,14 @@
         body: JSON.stringify({
           action: 'cancelOrder',
           custId: custId,
+          custName: custName,
           sessionToken: activeSessionToken || getOrCreateSessionToken(custId),
           orderId: orderId,
           orderIds: [orderId],
           status: 'ยกเลิกออร์เดอร์',
-          cancelledAt: new Date().toISOString()
+          cancelledAt: new Date().toISOString(),
+          customerHistorySheet: CUSTOMER_HISTORY_SHEET_NAME,
+          customerHistorySync
         })
       });
     } catch (_) {}
@@ -4492,6 +4661,9 @@
       setValidationNote('', 'historyClearNote');
     }
 
+    const custName = document.getElementById('custName')?.value.trim() || '';
+    const customerHistorySync = buildCustomerHistorySyncPayload(custId, custName);
+
     try {
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
@@ -4500,8 +4672,11 @@
         body: JSON.stringify({
           action: 'clearOrderHistory',
           custId: custId,
+          custName: custName,
           sessionToken: activeSessionToken || getOrCreateSessionToken(custId),
-          orderIds: Array.from(removeSet)
+          orderIds: Array.from(removeSet),
+          customerHistorySheet: CUSTOMER_HISTORY_SHEET_NAME,
+          customerHistorySync
         })
       });
     } catch (_) {}
@@ -5201,9 +5376,7 @@
     const resolvedCustName = document.getElementById('custName')?.value.trim() || '';
     const generatedOrderId = 'ORD-' + Date.now();
 
-    const payload = {
-      action: 'saveOrder',
-      sessionToken: activeSessionToken || getOrCreateSessionToken(resolvedCustId),
+    const baseOrderInfo = {
       orderId: generatedOrderId,
       orderDate: stamp.orderDate,
       orderTime: stamp.orderTime,
@@ -5214,9 +5387,21 @@
       address: document.getElementById('address')?.value.trim() || '',
       pickupTime: document.getElementById('pickupTime')?.value || '',
       deliveryType: document.getElementById('deliveryType')?.value || '',
-      remark: document.getElementById('remark')?.value.trim() || '',
+      remark: document.getElementById('remark')?.value.trim() || ''
+    };
+
+    const savedRec = saveOrderRecord({ ...baseOrderInfo, totalAmount: totalFormatted }, items, generatedOrderId);
+    const customerHistorySync = buildCustomerHistorySyncPayload(resolvedCustId, resolvedCustName);
+
+    const payload = {
+      action: 'saveOrder',
+      sessionToken: activeSessionToken || getOrCreateSessionToken(resolvedCustId),
+      ...baseOrderInfo,
       totalAmount: totalMoney,
-      items
+      items,
+      historyCardText: formatCustomerHistoryCardText(savedRec),
+      customerHistorySheet: CUSTOMER_HISTORY_SHEET_NAME,
+      customerHistorySync
     };
 
     const btn = document.getElementById('submitOrderBtn');
@@ -5229,7 +5414,6 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      saveOrderRecord({ ...payload, totalAmount: totalFormatted }, items, generatedOrderId);
       playCoinSound();
       document.getElementById('successModal').classList.add('active');
     } catch (err) {
@@ -5355,19 +5539,37 @@
     } catch (_) {}
   }
 
-  function mergeAndSaveOrders(serverOrders = [], custId = '') {
+  function mergeAndSaveOrders(serverOrders = [], custId = '', options = {}) {
+    const { authoritative = false } = options;
     const targetCust = String(custId || '').trim().toLowerCase();
     const clearedSet = getClearedOrderIdSet(targetCust);
     const localCancelledSet = getCancelledOrderIdSet(targetCust);
     const localAll = getAllSavedOrders();
     const map = new Map();
 
+    // เก็บข้อมูลเดิมไว้เพื่อดึงรายละเอียดรายการสินค้า/สถานะของออร์เดอร์ที่ยังมีอยู่
+    const localPrevLookup = new Map();
     localAll.forEach(rec => {
       const key = String(rec.id || rec.orderId || '').trim();
-      if (!key || clearedSet.has(key)) return;
-      const isLocCancelled = localCancelledSet.has(key) || isOrderCancelled(rec);
-      map.set(key, { ...rec, cancelled: isLocCancelled });
+      if (key) localPrevLookup.set(key, rec);
     });
+
+    if (!authoritative) {
+      localAll.forEach(rec => {
+        const key = String(rec.id || rec.orderId || '').trim();
+        if (!key || clearedSet.has(key)) return;
+        const isLocCancelled = localCancelledSet.has(key) || isOrderCancelled(rec);
+        map.set(key, { ...rec, cancelled: isLocCancelled });
+      });
+    } else {
+      // โหมดซิงก์ตรงกับชีท DATA Order BY CUSTOMER: เก็บเฉพาะออร์เดอร์ของลูกค้าอื่นไว้ ส่วนลูกค้ารายนี้ยึดตามชีทเป็นหลัก
+      localAll.forEach(rec => {
+        const recCust = String(rec.custId || '').trim().toLowerCase();
+        const key = String(rec.id || rec.orderId || '').trim();
+        if (!key || recCust === targetCust) return;
+        map.set(key, rec);
+      });
+    }
 
     if (Array.isArray(serverOrders)) {
       serverOrders.forEach(rec => {
@@ -5377,7 +5579,7 @@
         const resolvedCustId = String(rec.custId || custParts[0] || targetCust || '-').trim();
         const resolvedCustName = String(rec.custName || custParts[1] || '-').trim();
         const rawItems = Array.isArray(rec.items) ? rec.items : [];
-        const prevLocal = map.get(key) || {};
+        const prevLocal = localPrevLookup.get(key) || map.get(key) || {};
         const prevItems = Array.isArray(prevLocal.items) ? prevLocal.items : [];
 
         // รวมสถานะ cut / pickedQty ระหว่างข้อมูลจากเซิร์ฟเวอร์กับข้อมูลเดิมในเครื่อง
@@ -5427,7 +5629,7 @@
           ...tempRec,
           totalAmount: formatMoney2(totals.grandTotal),
           totalQty: mergedItems.length > 0 ? totals.totalPickedQty : Number(rec.totalQty || prevLocal.totalQty || 0),
-          itemCount: mergedItems.length || prevLocal.itemCount || 0,
+          itemCount: mergedItems.length || Number(rec.itemCount || prevLocal.itemCount || 0),
           status: resolvedStatusText,
           cancelled: Boolean(isServerCancelled || localCancelledSet.has(key)),
           accepted: isServerCancelled ? false : Boolean(stageFlags.accepted || isServerBilled || isServerShipped || prevLocal.accepted),
@@ -5454,7 +5656,7 @@
     activeSessionToken = getOrCreateSessionToken(cleanCust);
 
     try {
-      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(activeSessionToken)}&_t=${Date.now()}`;
+      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&historySheet=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&sessionToken=${encodeURIComponent(activeSessionToken)}&_t=${Date.now()}`;
       const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
       if (!res.ok) return;
       const text = await res.text();
@@ -5468,9 +5670,34 @@
         }
       }
       if (!data) return;
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
-      if (list.length > 0) {
-        const merged = mergeAndSaveOrders(list, cleanCust);
+
+      // ตรวจสอบข้อมูลจากชีท DATA Order BY CUSTOMER (คอลัมน์ A: เลข CV, B: ชื่อ-สกุลลูกค้า, C: HISTORY)
+      const hasCustomerHistorySheetField = Boolean(
+        data && typeof data === 'object' && !Array.isArray(data) && (
+          Object.prototype.hasOwnProperty.call(data, 'customerHistory') ||
+          Object.prototype.hasOwnProperty.call(data, 'historyCell') ||
+          Object.prototype.hasOwnProperty.call(data, 'history') ||
+          Object.prototype.hasOwnProperty.call(data, 'customerRowFound')
+        )
+      );
+
+      let list = [];
+      let isAuthoritativeSheetSync = false;
+
+      if (hasCustomerHistorySheetField) {
+        isAuthoritativeSheetSync = true;
+        const custName = document.getElementById('custName')?.value.trim() || '';
+        const rawCell = data.customerHistory ?? data.historyCell ?? data.history ?? '';
+        list = parseHistoryEntriesFromSheetCell(rawCell, cleanCust, custName);
+      } else {
+        list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
+        if (Array.isArray(data?.orders)) {
+          isAuthoritativeSheetSync = true;
+        }
+      }
+
+      if (isAuthoritativeSheetSync || list.length > 0) {
+        const merged = mergeAndSaveOrders(list, cleanCust, { authoritative: isAuthoritativeSheetSync });
         if (document.getElementById('historyScreen')?.classList.contains('active')) {
           renderSavedHistoryList(selectedHistoryIndex);
         }
@@ -5478,6 +5705,8 @@
           const updatedInvRec = merged.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
           if (updatedInvRec) {
             renderInvoiceContent(updatedInvRec);
+          } else if (isAuthoritativeSheetSync) {
+            closeInvoiceScreen();
           }
         }
       }
