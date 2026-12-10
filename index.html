@@ -741,9 +741,17 @@
       }
     }
 
+    /* ขนาดมาตรฐานเดียวสำหรับปุ่มรีเฟรช ปุ่มยางลบ และปุ่มรถเข็น */
+    :root {
+      --search-action-btn-size: 30px;
+      --search-action-btn-size-mobile: 28px;
+    }
+
     .cat-refresh-icon-btn {
-      width: 30px;
-      height: 30px;
+      width: var(--search-action-btn-size);
+      height: var(--search-action-btn-size);
+      min-width: var(--search-action-btn-size);
+      min-height: var(--search-action-btn-size);
       padding: 0;
       border-radius: 7px;
       background-color: var(--lotus-yellow);
@@ -774,8 +782,10 @@
     }
 
     .cat-brush-icon-btn {
-      width: 30px;
-      height: 30px;
+      width: var(--search-action-btn-size);
+      height: var(--search-action-btn-size);
+      min-width: var(--search-action-btn-size);
+      min-height: var(--search-action-btn-size);
       padding: 0;
       border-radius: 7px;
       background-color: #d92d20;
@@ -2077,6 +2087,7 @@
       }
 
       .search-bar {
+        display: grid;
         grid-template-columns: auto 1fr auto;
         align-items: center;
         gap: 4px;
@@ -2101,16 +2112,12 @@
         font-size: 11px;
       }
 
-      .cat-refresh-icon-btn {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        font-size: 12px;
-      }
-
+      .cat-refresh-icon-btn,
       .cat-brush-icon-btn {
-        width: 24px;
-        height: 24px;
+        width: var(--search-action-btn-size-mobile);
+        height: var(--search-action-btn-size-mobile);
+        min-width: var(--search-action-btn-size-mobile);
+        min-height: var(--search-action-btn-size-mobile);
         border-radius: 6px;
         font-size: 12px;
       }
@@ -2130,7 +2137,7 @@
       .inline-validation-note {
         font-size: 10px;
         margin-top: 3px;
-        color: #d92d20 !important;
+        color: #d92d20;
       }
 
       .login-screen {
@@ -2231,8 +2238,8 @@
     }
 
     .product-wrapper {
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
+      overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
@@ -2240,8 +2247,8 @@
 
     .all-products-independent-row,
     .category-horizontal-row {
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
+      overflow-x: auto;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
       overscroll-behavior-x: contain;
@@ -2317,15 +2324,15 @@
       }
 
       .search-bar {
-        display: grid !important;
-        grid-template-columns: minmax(105px, 1.15fr) minmax(0, 1fr) auto !important;
-        align-items: center !important;
-        gap: 6px !important;
-        margin-bottom: 6px !important;
+        display: grid;
+        grid-template-columns: minmax(105px, 1.15fr) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
       }
 
       .search-field-box {
-        grid-column: 1 / -1 !important;
+        grid-column: 1 / -1;
         min-height: 38px;
         padding: 2px 4px 2px 8px;
         gap: 4px;
@@ -2365,16 +2372,20 @@
 
       .cat-refresh-icon-btn,
       .cat-brush-icon-btn {
-        width: 30px;
-        height: 30px;
+        width: var(--search-action-btn-size-mobile);
+        height: var(--search-action-btn-size-mobile);
+        min-width: var(--search-action-btn-size-mobile);
+        min-height: var(--search-action-btn-size-mobile);
         flex-shrink: 0;
       }
 
       .search-field-box .cart-header-btn {
-        height: 30px !important;
-        min-height: 30px !important;
-        padding: 0 7px !important;
-        font-size: 11px !important;
+        width: var(--search-action-btn-size-mobile) !important;
+        height: var(--search-action-btn-size-mobile) !important;
+        min-width: var(--search-action-btn-size-mobile) !important;
+        min-height: var(--search-action-btn-size-mobile) !important;
+        padding: 0 !important;
+        font-size: 10px !important;
         border-radius: 7px !important;
       }
 
@@ -2543,12 +2554,12 @@
 
     @media (max-width: 360px) {
       .search-bar {
-        grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr) auto !important;
-        gap: 4px !important;
+        grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr) auto;
+        gap: 4px;
       }
 
       .confirm-box-green {
-        padding: 0 9px !important;
+        padding: 0 9px;
       }
     }
 
@@ -2668,10 +2679,12 @@
       color: var(--ink-dark);
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
-      font-size: 12px;
-      height: 30px;
-      min-height: 30px;
-      padding: 0 7px;
+      font-size: 11.5px;
+      width: var(--search-action-btn-size);
+      height: var(--search-action-btn-size);
+      min-width: var(--search-action-btn-size);
+      min-height: var(--search-action-btn-size);
+      padding: 0;
       border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
@@ -2679,7 +2692,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 0;
       border: 1.5px solid var(--lotus-yellow-dark);
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
@@ -2693,13 +2706,16 @@
     }
 
     .cart-count-badge {
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
       border-radius: 999px;
       background-color: #d92d20;
       color: #ffffff;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
@@ -2709,18 +2725,22 @@
 
     @media (max-width: 390px) {
       .search-field-box .cart-header-btn {
-        height: 24px !important;
-        min-height: 24px !important;
-        padding: 0 5px !important;
+        width: var(--search-action-btn-size-mobile) !important;
+        height: var(--search-action-btn-size-mobile) !important;
+        min-width: var(--search-action-btn-size-mobile) !important;
+        min-height: var(--search-action-btn-size-mobile) !important;
+        padding: 0 !important;
         font-size: 10px !important;
-        gap: 2px !important;
+        gap: 0 !important;
         border-radius: 6px !important;
       }
       .cart-count-badge {
-        min-width: 14px;
-        height: 14px;
-        font-size: 9px;
-        padding: 0 3px;
+        min-width: 13px;
+        height: 13px;
+        font-size: 8.5px;
+        padding: 0 2px;
+        top: -3px;
+        right: -3px;
       }
     }
 
@@ -3514,9 +3534,18 @@
       syncAddressFieldState();
       updateRedFieldColors();
       updateSavedCountBadge();
-      dataLoadedPromise = loadInitialDataWithCache().then(() => {
-        setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
-      });
+      dataLoadedPromise = loadInitialDataWithCache()
+        .then(() => {
+          setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
+        })
+        .catch((err) => {
+          console.error('Initial load warning:', err);
+          if (customersData.length > 0 || productsData.length > 0) {
+            setLoginMessage('เข้าสู่ระบบเพื่อสั่งสินค้า', 'info');
+          } else {
+            setLoginMessage('เชื่อมต่อข้อมูลชีตไม่สำเร็จ กด Refresh เพื่อลองใหม่', 'error');
+          }
+        });
       const loginInput = document.getElementById('loginCustId');
       if (loginInput && !loginInput.value) loginInput.focus();
     } catch (err) {
@@ -3768,7 +3797,7 @@
         const blocks = str.split(/(?=เลขคำสั่งซื้อ\s*:)/g).map(s => s.trim()).filter(Boolean);
         blocks.forEach(block => {
           const getLine = (label) => {
-            const m = block.match(new RegExp(`^${label}\\s*:\\s*(.*)$`, 'm'));
+            const m = block.match(new RegExp(`^${label}\s*:\s*(.*)$`, 'm'));
             return m ? m[1].trim() : '';
           };
           const orderId = getLine('เลขคำสั่งซื้อ');
@@ -3781,7 +3810,7 @@
           const [pDate, pTime] = pickupLine.split('|').map(s => s.trim());
           const deliveryType = getLine('ประเภทการจัดส่ง') || '-';
           const remark = getLine('หมายเหตุ');
-          const qtyLine = getLine('สินค้าทั้งหมด');
+          const qtyLine = getLine('สินค้าทั้งหมด') || getLine('สินค้าทั้งหมด');
           const qtyMatch = qtyLine.match(/(\d+)\s*ชิ้น\s*\|\s*(\d+)\s*รายการ/);
           const totalAmount = getLine('ยอดรวม') || '฿0.00';
 
@@ -5015,7 +5044,10 @@
       if (loginBtn) loginBtn.disabled = true;
       setLoginMessage('กำลังตรวจสอบรหัสลูกค้ากับชีท...', 'info');
       try {
-        await dataLoadedPromise;
+        await Promise.race([
+          dataLoadedPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('หมดเวลาเชื่อมต่อข้อมูลลูกค้า')), 8000))
+        ]);
       } catch (_) {}
       if (loginBtn) loginBtn.disabled = false;
     }
@@ -5150,11 +5182,18 @@
       });
     }
 
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
     try {
-      const response = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`);
+      const response = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`, {
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeoutId) clearTimeout(timeoutId);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (fetchErr) {
+      if (timeoutId) clearTimeout(timeoutId);
       return await fetchViaJsonp(APPS_SCRIPT_URL, 'getAll');
     }
   }
@@ -6157,11 +6196,8 @@
       return;
     }
     setValidationNote('', 'cartValidationNote');
-    document.getElementById('cartScreen').classList.remove('active');
     openSummaryScreen();
   }
-
 </script>
-
 </body>
 </html>
