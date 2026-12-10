@@ -200,6 +200,161 @@
       transform: scale(0.97);
     }
 
+    /* ================= ปุ่มเพิ่มทางลัดลงหน้าจอหลัก ================= */
+    .install-shortcut-btn {
+      width: 100%;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #ffffff;
+      color: var(--lotus-green-dark);
+      border: 1.5px dashed var(--lotus-green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .install-shortcut-btn:hover {
+      background-color: var(--lotus-green-soft);
+    }
+
+    .install-shortcut-btn:active {
+      transform: scale(0.98);
+    }
+
+    .shortcut-top-btn {
+      border: 1.5px solid var(--lotus-green-dark);
+      background-color: #ffffff;
+      color: var(--lotus-green-dark);
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .shortcut-top-btn:hover {
+      background-color: var(--lotus-green-soft);
+    }
+
+    .shortcut-top-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 768px) {
+      .shortcut-top-btn {
+        font-size: 11px !important;
+        padding: 5px 7px !important;
+        min-height: 32px;
+        border-radius: 7px;
+      }
+      .shortcut-top-btn .shortcut-btn-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .shortcut-top-btn {
+        padding: 4px 6px !important;
+      }
+    }
+
+    .shortcut-guide-card {
+      background: #ffffff;
+      border: 2px solid var(--lotus-yellow-dark);
+      border-radius: 14px;
+      padding: 20px 18px;
+      max-width: 360px;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(16, 37, 56, 0.28);
+      animation: popupPopIn 0.22s ease-out;
+    }
+
+    .shortcut-guide-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shortcut-guide-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 2px solid var(--lotus-yellow-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 0.92;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .shortcut-guide-icon .o-txt {
+      color: var(--lotus-yellow);
+      font-size: 11px;
+      text-shadow: 0 1px 1px rgba(16, 37, 56, 0.35);
+    }
+
+    .shortcut-guide-icon .w-txt {
+      color: var(--lotus-green);
+      font-size: 11px;
+    }
+
+    .shortcut-guide-steps {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-dark);
+      line-height: 1.45;
+    }
+
+    .shortcut-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .shortcut-step-num {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 999px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
     /* ================= หน้า Log In ================= */
     .login-screen {
       flex: 1;
@@ -2181,7 +2336,9 @@
     .back-btn,
     .saved-history-btn,
     .logout-btn,
-    .modal-btn {
+    .modal-btn,
+    .install-shortcut-btn,
+    .shortcut-top-btn {
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
@@ -2620,6 +2777,209 @@
         min-width: 12px;
       }
     }
+  
+    /* ================= ไอคอนรถเข็น & หน้าตะกร้าสินค้า ================= */
+    .cart-header-btn {
+      position: relative;
+      border: none;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1.5px solid var(--lotus-yellow-dark);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .cart-header-btn:hover {
+      background-color: var(--lotus-yellow-soft);
+    }
+
+    .cart-header-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cart-count-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: #d92d20;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .cart-header-btn {
+        font-size: 11px !important;
+        padding: 5px 7px !important;
+        min-height: 32px;
+        border-radius: 7px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .cart-header-btn {
+        font-size: 10px !important;
+        padding: 4px 5px !important;
+        gap: 3px !important;
+      }
+      .cart-count-badge {
+        min-width: 15px;
+        height: 15px;
+        font-size: 9.5px;
+        padding: 0 4px;
+      }
+    }
+
+    .cart-screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background-color: #ffffff;
+    }
+
+    .cart-screen.active {
+      display: flex;
+    }
+
+    .cart-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-action-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr auto;
+      gap: 8px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .cart-action-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .cart-action-bar .confirm-box-green {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 36px !important;
+        justify-content: center;
+      }
+    }
+
+    .cart-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      background-color: #ffffff;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(16, 37, 56, 0.04);
+    }
+
+    .cart-item-thumb {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid #eef2f6;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cart-item-name {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .cart-item-meta {
+      font-size: 11px;
+      color: #475467;
+    }
+
+    .cart-item-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--lotus-green-dark);
+    }
+
+    .cart-item-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cart-qty-row {
+      display: grid;
+      grid-template-columns: 28px 46px 28px;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .cart-remove-btn {
+      border: none;
+      background-color: #fee2e2;
+      color: #d92d20;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .cart-remove-btn:hover {
+      background-color: #fecaca;
+    }
+
   </style>
 </head>
 <body>
@@ -2667,6 +3027,11 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         <span>Refresh</span>
       </button>
+
+      <button type="button" class="install-shortcut-btn" id="loginShortcutBtn" onclick="triggerInstallShortcut()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>เพิ่มทางลัดลงหน้าจอหลัก</span>
+      </button>
     </div>
   </div>
 
@@ -2681,6 +3046,14 @@
         <span class="top-bar-title-pill">สั่งสินค้า</span>
       </div>
       <div class="top-bar-actions">
+        <button type="button" class="shortcut-top-btn" id="topShortcutBtn" onclick="triggerInstallShortcut()" title="เพิ่มทางลัดลงหน้าจอหลัก">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span class="shortcut-btn-label">ทางลัด</span>
+        </button>
+        <button type="button" class="cart-header-btn" onclick="openCartScreen()" title="ตะกร้าสินค้าที่เลือกไว้">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count-badge" id="cartCountBadge">0</span>
+        </button>
         <button type="button" class="saved-history-btn" onclick="openSavedHistoryScreen()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>ประวัติคำสั่งซื้อ</span>
@@ -2738,6 +3111,32 @@
           <div class="status-text">Loading...</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= หน้าตะกร้าสินค้า ================= -->
+  <div id="cartScreen" class="cart-screen">
+    <div class="summary-header-bar">
+      <button type="button" class="back-btn" onclick="closeCartScreen()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>หน้าสั่งซื้อ</span>
+      </button>
+      <div class="summary-title-box">ตะกร้าสินค้าที่เลือก</div>
+    </div>
+
+    <div class="cart-body">
+      <div class="cart-action-bar">
+        <div class="summary-total-box" id="cartCountTotal">จำนวนสินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box">Total :&nbsp;<span id="cartMoneyTotal" style="color:#d92d20;font-weight:bold;">฿0.00</span></div>
+        <button type="button" class="field-box confirm-box-green" onclick="confirmFromCartScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>ยืนยัน</span>
+        </button>
+      </div>
+
+      <div id="cartValidationNote" class="inline-validation-note"></div>
+
+      <div class="cart-items-list" id="cartItemsList"></div>
     </div>
   </div>
 
@@ -2867,6 +3266,26 @@
   </div>
 </div>
 
+<!-- ป๊อปอัปแนะนำวิธีเพิ่มทางลัดลงหน้าจอหลัก (เปิดเต็มจอไม่มีแถบลิงก์) -->
+<div id="shortcutGuideModal" class="modal-backdrop" onclick="if(event.target===this) closeShortcutGuideModal()">
+  <div class="shortcut-guide-card">
+    <div class="shortcut-guide-header">
+      <div class="shortcut-guide-icon" aria-hidden="true">
+        <span class="o-txt">Orders</span>
+        <span class="w-txt">Web</span>
+      </div>
+      <div>
+        <div class="modal-title" style="font-size:15.5px;">เพิ่มทางลัดหน้าจอหลัก</div>
+        <div style="font-size:12px;color:#475467;">เปิดใช้งานแบบเต็มจอ ไม่มีแถบลิงก์</div>
+      </div>
+    </div>
+    <div class="shortcut-guide-steps" id="shortcutGuideSteps"></div>
+    <button type="button" class="modal-btn" onclick="closeShortcutGuideModal()">
+      <span>เข้าใจแล้ว</span>
+    </button>
+  </div>
+</div>
+
 <!-- ป๊อปอัปยืนยันการยกเลิกคำสั่งซื้อกลางหน้าจอ -->
 <div id="cancelConfirmModal" class="modal-backdrop" onclick="if(event.target===this) closeCancelConfirmModal()">
   <div class="modal-card cancel-modal-card">
@@ -2921,6 +3340,100 @@
   let currentReceiptDataUrl = '';
   let currentReceiptFilename = 'order-form.png';
   let audioCtx = null;
+  let deferredInstallPrompt = null;
+
+  function initWebAppManifestAndShortcut() {
+    try {
+      const iconSvg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23ffffff'/%3E%3Crect x='26' y='96' width='460' height='320' rx='68' fill='%23ffffff' stroke='%23e3b424' stroke-width='16'/%3E%3Ctext x='256' y='238' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='112' font-weight='800' fill='%23f4c534'%3EOrders%3C/text%3E%3Ctext x='256' y='362' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='116' font-weight='800' fill='%23269984'%3EWeb%3C/text%3E%3C/svg%3E";
+      const startUrl = window.location.href.split('#')[0];
+      const manifestObj = {
+        name: 'Orders Web',
+        short_name: 'Orders Web',
+        start_url: startUrl,
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#f4c534',
+        icons: [
+          { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      linkEl.href = manifestUrl;
+      document.head.appendChild(linkEl);
+    } catch (_) {}
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      const loginBtn = document.getElementById('loginShortcutBtn');
+      const topBtn = document.getElementById('topShortcutBtn');
+      if (loginBtn) loginBtn.style.display = 'none';
+      if (topBtn) topBtn.style.display = 'none';
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const loginBtn = document.getElementById('loginShortcutBtn');
+    const topBtn = document.getElementById('topShortcutBtn');
+    if (loginBtn) loginBtn.style.display = 'none';
+    if (topBtn) topBtn.style.display = 'none';
+    closeShortcutGuideModal();
+  });
+
+  async function triggerInstallShortcut() {
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          return;
+        }
+      } catch (_) {}
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const stepsEl = document.getElementById('shortcutGuideSteps');
+
+    if (stepsEl) {
+      if (isIos) {
+        stepsEl.innerHTML = `
+          <div class="shortcut-step-item"><span class="shortcut-step-num">1</span><span>เปิดหน้าเว็บนี้ใน <strong>Safari</strong> แล้วแตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่าง</span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">2</span><span>เลื่อนลงและเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">3</span><span>กด <strong>เพิ่ม (Add)</strong> เพื่อสร้างไอคอนทางลัดและเปิดใช้งานแบบเต็มจอไม่มีแถบลิงก์</span></div>
+        `;
+      } else if (isAndroid) {
+        stepsEl.innerHTML = `
+          <div class="shortcut-step-item"><span class="shortcut-step-num">1</span><span>แตะปุ่มเมนู <strong>จุด 3 จุด (⋮)</strong> มุมขวาบนของเบราว์เซอร์ (Chrome)</span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">2</span><span>เลือก <strong>เพิ่มลงในหน้าจอหลัก (Add to Home screen)</strong> หรือ <strong>ติดตั้งแอป</strong></span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">3</span><span>กด <strong>เพิ่ม / ติดตั้ง</strong> เพื่อเข้าใช้งานผ่านไอคอนทางลัดแบบเต็มจอทันที</span></div>
+        `;
+      } else {
+        stepsEl.innerHTML = `
+          <div class="shortcut-step-item"><span class="shortcut-step-num">1</span><span>คลิกไอคอน <strong>ติดตั้งแอป / เพิ่มทางลัด</strong> ที่แถบด้านบนของเบราว์เซอร์</span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">2</span><span>หรือเปิดเมนูเบราว์เซอร์แล้วเลือก <strong>บันทึกและแชร์ &gt; สร้างทางลัด (Create shortcut)</strong></span></div>
+          <div class="shortcut-step-item"><span class="shortcut-step-num">3</span><span>เลือกเปิดเป็นหน้าต่างแยก เพื่อใช้งานแบบเต็มจอไม่มีแถบลิงก์</span></div>
+        `;
+      }
+    }
+
+    document.getElementById('shortcutGuideModal')?.classList.add('active');
+  }
+
+  function closeShortcutGuideModal() {
+    document.getElementById('shortcutGuideModal')?.classList.remove('active');
+  }
 
   function purgeLegacyOrderHistoryOnce() {
     try {
@@ -3240,6 +3753,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     try {
+      initWebAppManifestAndShortcut();
       purgeLegacyOrderHistoryOnce();
       initAllCustomDropdowns();
       restoreRememberedCustomer();
@@ -3453,7 +3967,8 @@
       `หมายเหตุ : ${remarkText === '-' ? '' : remarkText}`,
       `จำนวนสินค้าทั้งหมด : ${qtySummary}`,
       `ยอดรวม : ${formattedTotal}`
-    ].join('\n');
+    ].join('
+');
   }
 
   function buildCustomerSheetHistoryEntry(record = {}) {
@@ -3502,7 +4017,7 @@
         const blocks = str.split(/(?=เลขคำสั่งซื้อ\s*:)/g).map(s => s.trim()).filter(Boolean);
         blocks.forEach(block => {
           const getLine = (label) => {
-            const m = block.match(new RegExp(`^${label}\\s*:\\s*(.*)$`, 'm'));
+            const m = block.match(new RegExp(`^${label}\s*:\s*(.*)$`, 'm'));
             return m ? m[1].trim() : '';
           };
           const orderId = getLine('เลขคำสั่งซื้อ');
@@ -3554,7 +4069,11 @@
     const resolvedName = String(custName || document.getElementById('custName')?.value || '').trim();
     const activeOrders = getCustomerSavedOrders(cleanCust).filter(rec => !isOrderCancelled(rec));
     const entries = activeOrders.map(buildCustomerSheetHistoryEntry);
-    const historyCardSummary = entries.map(e => e.cardText).join('\n\n------------------------------\n\n');
+    const historyCardSummary = entries.map(e => e.cardText).join('
+
+------------------------------
+
+');
 
     return {
       sheetName: CUSTOMER_HISTORY_SHEET_NAME,
@@ -3623,6 +4142,7 @@
     closeAllCustomDropdowns();
     setValidationNote('', 'historyClearNote');
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     if (previousActiveScreen === 'summaryScreen') {
       document.getElementById('summaryScreen').classList.add('active');
     } else {
@@ -4348,6 +4868,7 @@
     renderInvoiceContent(record);
 
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     document.getElementById('invoiceScreen').classList.add('active');
     window.scrollTo(0, 0);
     syncOrdersFromServer(custId);
@@ -4771,6 +5292,7 @@
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('summaryScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     document.getElementById('invoiceScreen')?.classList.remove('active');
     document.getElementById('orderScreen').style.display = 'flex';
     window.scrollTo(0, 0);
@@ -4819,6 +5341,7 @@
     setValidationNote('', 'summaryValidationNote');
     document.getElementById('summaryScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     document.getElementById('invoiceScreen')?.classList.remove('active');
     document.getElementById('orderScreen').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
@@ -5259,12 +5782,20 @@
   function calculateTotal() {
     const items = getSelectedItems();
     const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
     const totalEl = document.getElementById('totalAmount');
     if (totalEl) {
       const nextVal = formatMoney2(total);
       if (totalEl.value !== nextVal) {
         totalEl.value = nextVal;
       }
+    }
+    const cartBadge = document.getElementById('cartCountBadge');
+    if (cartBadge) {
+      cartBadge.textContent = String(totalQty);
+    }
+    if (document.getElementById('cartScreen')?.classList.contains('active')) {
+      renderCartScreen();
     }
   }
 
@@ -5348,6 +5879,7 @@
 
     document.getElementById('orderScreen').style.display = 'none';
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     document.getElementById('summaryScreen').classList.add('active');
     window.scrollTo(0, 0);
   }
@@ -5428,6 +5960,7 @@
     document.getElementById('successModal').classList.remove('active');
     document.getElementById('summaryScreen').classList.remove('active');
     document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('cartScreen')?.classList.remove('active');
     document.getElementById('invoiceScreen')?.classList.remove('active');
     document.getElementById('orderScreen').style.display = 'flex';
     window.scrollTo(0, 0);
@@ -5653,93 +6186,247 @@
   async function syncOrdersFromServer(custId = getActiveCustomerId()) {
     const cleanCust = String(custId || '').trim();
     if (!cleanCust) return;
-    activeSessionToken = getOrCreateSessionToken(cleanCust);
-
     try {
-      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&historySheet=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&sessionToken=${encodeURIComponent(activeSessionToken)}&_t=${Date.now()}`;
-      const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&historySheet=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&_t=${Date.now()}`;
+      const res = await fetch(url);
       if (!res.ok) return;
-      const text = await res.text();
-      let data = null;
-      try {
-        data = JSON.parse(text);
-      } catch (_) {
-        const match = text.match(/^[\w$]+\(([\s\S]*)\);?\s*$/);
-        if (match && match[1]) {
-          data = JSON.parse(match[1]);
-        }
-      }
-      if (!data) return;
+      const json = await res.json();
 
-      // ตรวจสอบข้อมูลจากชีท DATA Order BY CUSTOMER (คอลัมน์ A: เลข CV, B: ชื่อ-สกุลลูกค้า, C: HISTORY)
-      const hasCustomerHistorySheetField = Boolean(
-        data && typeof data === 'object' && !Array.isArray(data) && (
-          Object.prototype.hasOwnProperty.call(data, 'customerHistory') ||
-          Object.prototype.hasOwnProperty.call(data, 'historyCell') ||
-          Object.prototype.hasOwnProperty.call(data, 'history') ||
-          Object.prototype.hasOwnProperty.call(data, 'customerRowFound')
+      // ตรวจสอบว่าชีท DATA Order BY CUSTOMER ส่งข้อมูลคอลัมน์ C (HISTORY) กลับมาหรือไม่
+      const hasCustomerSheetHistory = Boolean(
+        json && (
+          json.historyCell !== undefined ||
+          json.customerHistory !== undefined ||
+          json.historyText !== undefined ||
+          Array.isArray(json.customerHistoryEntries)
         )
       );
 
-      let list = [];
-      let isAuthoritativeSheetSync = false;
-
-      if (hasCustomerHistorySheetField) {
-        isAuthoritativeSheetSync = true;
-        const custName = document.getElementById('custName')?.value.trim() || '';
-        const rawCell = data.customerHistory ?? data.historyCell ?? data.history ?? '';
-        list = parseHistoryEntriesFromSheetCell(rawCell, cleanCust, custName);
+      let serverOrders = [];
+      if (hasCustomerSheetHistory) {
+        if (Array.isArray(json.customerHistoryEntries)) {
+          serverOrders = json.customerHistoryEntries;
+        } else {
+          const rawCell = json.historyCell !== undefined
+            ? json.historyCell
+            : (json.customerHistory !== undefined ? json.customerHistory : json.historyText);
+          const resolvedCustName = String(json.custName || document.getElementById('custName')?.value || '').trim();
+          serverOrders = parseHistoryEntriesFromSheetCell(rawCell, cleanCust, resolvedCustName);
+        }
+        // รวมรายละเอียด items จาก json.orders (ถ้ามี) เข้ากับรายการในชีท DATA Order BY CUSTOMER
+        const detailOrders = Array.isArray(json.orders) ? json.orders : (Array.isArray(json.data) ? json.data : []);
+        if (detailOrders.length > 0) {
+          const detailMap = new Map(detailOrders.map(o => [String(o.id || o.orderId || '').trim(), o]));
+          serverOrders = serverOrders.map(entry => {
+            const extra = detailMap.get(String(entry.id || entry.orderId || '').trim());
+            return extra ? { ...extra, ...entry, items: (entry.items && entry.items.length > 0) ? entry.items : (extra.items || []) } : entry;
+          });
+        }
       } else {
-        list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
-        if (Array.isArray(data?.orders)) {
-          isAuthoritativeSheetSync = true;
-        }
+        serverOrders = Array.isArray(json.orders) ? json.orders : (Array.isArray(json.data) ? json.data : []);
       }
 
-      if (isAuthoritativeSheetSync || list.length > 0) {
-        const merged = mergeAndSaveOrders(list, cleanCust, { authoritative: isAuthoritativeSheetSync });
-        if (document.getElementById('historyScreen')?.classList.contains('active')) {
-          renderSavedHistoryList(selectedHistoryIndex);
-        }
-        if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
-          const updatedInvRec = merged.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
-          if (updatedInvRec) {
-            renderInvoiceContent(updatedInvRec);
-          } else if (isAuthoritativeSheetSync) {
-            closeInvoiceScreen();
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  window.addEventListener('storage', (event) => {
-    if (event.key === SAVED_ORDERS_KEY || event.key === REMEMBER_CUST_KEY) {
+      mergeAndSaveOrders(serverOrders, cleanCust, { authoritative: hasCustomerSheetHistory });
       updateSavedCountBadge();
       if (document.getElementById('historyScreen')?.classList.contains('active')) {
         renderSavedHistoryList(selectedHistoryIndex);
       }
       if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
-        const records = getCustomerSavedOrders(getActiveCustomerId());
-        const updatedInvRec = records.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
-        if (updatedInvRec) {
-          renderInvoiceContent(updatedInvRec);
+        const updatedRecord = getCustomerSavedOrders(cleanCust).find(
+          r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId
+        );
+        if (updatedRecord) {
+          renderInvoiceContent(updatedRecord);
         }
       }
-    }
-  });
+    } catch (_) {}
+  }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-      syncOrdersFromServer(getActiveCustomerId());
-    }
-  });
+  async function checkActiveSessionConflict() {
+    const custId = getActiveCustomerId();
+    if (!custId || !activeSessionToken) return;
+    try {
+      const url = `${APPS_SCRIPT_URL}?action=getSession&custId=${encodeURIComponent(custId)}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const json = await res.json();
+      const serverToken = String(json.sessionToken || json.token || '').trim();
+      if (serverToken && serverToken !== activeSessionToken) {
+        logoutToLogin();
+        setLoginMessage('บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่น ระบบจึงออกจากระบบให้อัตโนมัติ', 'error');
+      }
+    } catch (_) {}
+  }
 
   setInterval(() => {
-    if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-      syncOrdersFromServer(getActiveCustomerId());
+    const custId = getActiveCustomerId();
+    if (!custId) return;
+    checkActiveSessionConflict();
+    if (document.getElementById('historyScreen')?.classList.contains('active') || document.getElementById('invoiceScreen')?.classList.contains('active')) {
+      syncOrdersFromServer(custId);
     }
   }, 15000);
+
+  // ================= ฟังก์ชันหน้าตะกร้าสินค้า =================
+  function openCartScreen() {
+    closeAllCustomDropdowns();
+    setValidationNote('', 'orderValidationNote');
+    setValidationNote('', 'cartValidationNote');
+    renderCartScreen();
+    document.getElementById('orderScreen').style.display = 'none';
+    document.getElementById('summaryScreen').classList.remove('active');
+    document.getElementById('historyScreen').classList.remove('active');
+    document.getElementById('invoiceScreen')?.classList.remove('active');
+    document.getElementById('cartScreen').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function closeCartScreen() {
+    closeAllCustomDropdowns();
+    setValidationNote('', 'cartValidationNote');
+    document.getElementById('cartScreen').classList.remove('active');
+    document.getElementById('orderScreen').style.display = 'flex';
+    renderProducts();
+    updateSavedCountBadge();
+    window.scrollTo(0, 0);
+  }
+
+  function getSelectedCartEntries() {
+    ensureProductKeys();
+    return Object.entries(cartQuantities)
+      .filter(([, qty]) => qty > 0)
+      .map(([cardKey, qty]) => {
+        const p = productsData.find(item => item._cardKey === cardKey || getItemCode(item) === String(cardKey)) || {};
+        const code = getItemCode(p) || String(p.barcode || cardKey);
+        const price = Number(p.price || 0);
+        const rawImg = p.image || p.img || p.imageUrl || p.pic || '';
+        return {
+          cardKey,
+          code,
+          barcode: p.barcode || '-',
+          name: p.name || '-',
+          price,
+          qty,
+          unit: p.unit || 'ชิ้น',
+          subtotal: price * qty,
+          imgSrc: formatImageUrl(rawImg)
+        };
+      });
+  }
+
+  function renderCartScreen() {
+    const listEl = document.getElementById('cartItemsList');
+    const countEl = document.getElementById('cartCountTotal');
+    const moneyEl = document.getElementById('cartMoneyTotal');
+    if (!listEl) return;
+
+    const entries = getSelectedCartEntries();
+    const totalQty = entries.reduce((sum, item) => sum + item.qty, 0);
+    const totalMoney = entries.reduce((sum, item) => sum + item.subtotal, 0);
+
+    if (countEl) {
+      countEl.textContent = `จำนวนสินค้าทั้งหมด ${totalQty} ชิ้น | ${entries.length} รายการ`;
+    }
+    if (moneyEl) {
+      moneyEl.textContent = formatMoney2(totalMoney);
+    }
+
+    if (entries.length === 0) {
+      listEl.innerHTML = `<div class="status-text">ยังไม่มีสินค้าในตะกร้า<br><span style="font-size:12.5px;font-weight:normal;color:#667085;">กลับไปหน้าสั่งซื้อเพื่อเลือกสินค้าที่ต้องการ</span></div>`;
+      return;
+    }
+
+    listEl.innerHTML = entries.map(item => `
+      <div class="cart-item-card" data-card-key="${escapeHtml(item.cardKey)}">
+        <img
+          src="${item.imgSrc}"
+          class="cart-item-thumb"
+          alt="${escapeHtml(item.name)}"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+        >
+        <div class="cart-item-info">
+          <div class="cart-item-name">${escapeHtml(item.name)}</div>
+          <div class="cart-item-meta">รหัส: ${escapeHtml(item.code)} | บาร์โค้ด: ${escapeHtml(item.barcode)} | ราคา: ${formatMoney2(item.price)} / ${escapeHtml(item.unit)}</div>
+          <div class="cart-item-sub">รวม: ${formatMoney2(item.subtotal)} (${item.qty} ${escapeHtml(item.unit)})</div>
+        </div>
+        <div class="cart-item-controls">
+          <div class="cart-qty-row">
+            <button type="button" class="qty-btn" onclick="changeCartItemQty('${escapeHtml(item.cardKey)}', -1)">-</button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="qty-input" value="${item.qty}" oninput="handleCartItemInput('${escapeHtml(item.cardKey)}', this)" onblur="renderCartScreen()">
+            <button type="button" class="qty-btn" onclick="changeCartItemQty('${escapeHtml(item.cardKey)}', 1)">+</button>
+          </div>
+          <button type="button" class="cart-remove-btn" onclick="removeCartItem('${escapeHtml(item.cardKey)}')" title="ลบสินค้ารายการนี้">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span>ลบ</span>
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function changeCartItemQty(cardKey, delta) {
+    if (!cardKey) return;
+    const current = Number(cartQuantities[cardKey] || 0);
+    const nextQty = Math.max(0, current + delta);
+    if (nextQty > 0) {
+      cartQuantities[cardKey] = nextQty;
+      if (delta > 0) playCoinSound();
+    } else {
+      delete cartQuantities[cardKey];
+    }
+    calculateTotal();
+    renderCartScreen();
+  }
+
+  function handleCartItemInput(cardKey, inputEl) {
+    if (!cardKey || !inputEl) return;
+    const digitsOnly = String(inputEl.value || '').replace(/[^0-9]/g, '');
+    const parsed = digitsOnly === '' ? 0 : parseInt(digitsOnly, 10);
+    const safeQty = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    if (safeQty > 0) {
+      cartQuantities[cardKey] = safeQty;
+    } else {
+      delete cartQuantities[cardKey];
+    }
+    const items = getSelectedItems();
+    const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+    const totalEl = document.getElementById('totalAmount');
+    if (totalEl) totalEl.value = formatMoney2(total);
+    const cartBadge = document.getElementById('cartCountBadge');
+    if (cartBadge) cartBadge.textContent = String(totalQty);
+    const countEl = document.getElementById('cartCountTotal');
+    if (countEl) countEl.textContent = `จำนวนสินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
+    const moneyEl = document.getElementById('cartMoneyTotal');
+    if (moneyEl) moneyEl.textContent = formatMoney2(total);
+    const cardEl = inputEl.closest('.cart-item-card');
+    const subEl = cardEl ? cardEl.querySelector('.cart-item-sub') : null;
+    if (subEl) {
+      const p = productsData.find(item => item._cardKey === cardKey || getItemCode(item) === String(cardKey)) || {};
+      const price = Number(p.price || 0);
+      const unit = p.unit || 'ชิ้น';
+      subEl.textContent = `รวม: ${formatMoney2(price * safeQty)} (${safeQty} ${unit})`;
+    }
+  }
+
+  function removeCartItem(cardKey) {
+    if (!cardKey) return;
+    delete cartQuantities[cardKey];
+    calculateTotal();
+    renderCartScreen();
+  }
+
+  function confirmFromCartScreen() {
+    const items = getSelectedItems();
+    if (items.length === 0) {
+      setValidationNote('กรุณาเพิ่มจำนวนสินค้าอย่างน้อย 1 รายการก่อนยืนยัน', 'cartValidationNote');
+      return;
+    }
+    setValidationNote('', 'cartValidationNote');
+    openSummaryScreen();
+  }
+
 </script>
 
 </body>
