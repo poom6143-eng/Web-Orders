@@ -4,8 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f4c534" />
   <title>Orders Web</title>
+
+  <!-- Web App Manifest แบบฝังในหน้าเดียวสำหรับเปิดแบบ Standalone (ไม่แสดงแถบลิงก์เมื่อเปิดผ่านทางลัด) -->
+  <script>
+    (function() {
+      try {
+        const iconSvg = "%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23ffffff'/%3E%3Crect x='26' y='96' width='460' height='320' rx='68' fill='%23ffffff' stroke='%23e3b424' stroke-width='16'/%3E%3Ctext x='256' y='238' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='112' font-weight='800' fill='%23f4c534'%3EOrders%3C/text%3E%3Ctext x='256' y='362' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='116' font-weight='800' fill='%23269984'%3EWeb%3C/text%3E%3C/svg%3E";
+        const manifestObj = {
+          name: "Orders Web",
+          short_name: "Orders Web",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#ffffff",
+          theme_color: "#f4c534",
+          icons: [
+            {
+              src: "data:image/svg+xml;utf8," + iconSvg,
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any"
+            }
+          ]
+        };
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+        document.head.appendChild(manifestLink);
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- ไอคอนทางลัดหน้าจอหลัก (iPhone / iPad) แบบฝัง SVG ไม่ต้องมีไฟล์รูป -->
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23ffffff'/%3E%3Crect x='26' y='96' width='460' height='320' rx='68' fill='%23ffffff' stroke='%23e3b424' stroke-width='16'/%3E%3Ctext x='256' y='238' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='112' font-weight='800' fill='%23f4c534'%3EOrders%3C/text%3E%3Ctext x='256' y='362' text-anchor='middle' font-family='Prompt, Arial, sans-serif' font-size='116' font-weight='800' fill='%23269984'%3EWeb%3C/text%3E%3C/svg%3E">
@@ -477,7 +508,7 @@
       border-radius: 8px;
       background-color: #ffffff;
       padding-right: 4px;
-      gap: 6px;
+      gap: 4px;
       position: relative;
     }
 
@@ -2177,6 +2208,7 @@
     .qty-btn,
     .cat-refresh-icon-btn,
     .cat-brush-icon-btn,
+    .cart-header-btn,
     .action-small-btn,
     .back-btn,
     .saved-history-btn,
@@ -2295,7 +2327,7 @@
       .search-field-box {
         grid-column: 1 / -1 !important;
         min-height: 38px;
-        padding: 2px 5px 2px 8px;
+        padding: 2px 4px 2px 8px;
         gap: 4px;
       }
 
@@ -2336,6 +2368,14 @@
         width: 30px;
         height: 30px;
         flex-shrink: 0;
+      }
+
+      .search-field-box .cart-header-btn {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 7px !important;
+        font-size: 11px !important;
+        border-radius: 7px !important;
       }
 
       .confirm-box-green {
@@ -2620,18 +2660,19 @@
         min-width: 12px;
       }
     }
-  
+
     /* ================= ไอคอนรถเข็น & หน้าตะกร้าสินค้า ================= */
     .cart-header-btn {
       position: relative;
-      border: none;
       background-color: #ffffff;
       color: var(--ink-dark);
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
       font-size: 12px;
-      padding: 5px 8px;
-      border-radius: 6px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 7px;
+      border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -2652,13 +2693,13 @@
     }
 
     .cart-count-badge {
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
       border-radius: 999px;
       background-color: #d92d20;
       color: #ffffff;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
@@ -2666,26 +2707,20 @@
       justify-content: center;
     }
 
-    @media (max-width: 768px) {
-      .cart-header-btn {
-        font-size: 11px !important;
-        padding: 5px 7px !important;
-        min-height: 32px;
-        border-radius: 7px;
-      }
-    }
-
     @media (max-width: 390px) {
-      .cart-header-btn {
+      .search-field-box .cart-header-btn {
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 0 5px !important;
         font-size: 10px !important;
-        padding: 4px 5px !important;
-        gap: 3px !important;
+        gap: 2px !important;
+        border-radius: 6px !important;
       }
       .cart-count-badge {
-        min-width: 15px;
-        height: 15px;
-        font-size: 9.5px;
-        padding: 0 4px;
+        min-width: 14px;
+        height: 14px;
+        font-size: 9px;
+        padding: 0 3px;
       }
     }
 
@@ -2822,7 +2857,6 @@
     .cart-remove-btn:hover {
       background-color: #fecaca;
     }
-
   </style>
 </head>
 <body>
@@ -2884,10 +2918,6 @@
         <span class="top-bar-title-pill">สั่งสินค้า</span>
       </div>
       <div class="top-bar-actions">
-        <button type="button" class="cart-header-btn" onclick="openCartScreen()" title="ตะกร้าสินค้าที่เลือกไว้">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span class="cart-count-badge" id="cartCountBadge">0</span>
-        </button>
         <button type="button" class="saved-history-btn" onclick="openSavedHistoryScreen()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>ประวัติคำสั่งซื้อ</span>
@@ -2921,6 +2951,10 @@
           </button>
           <button type="button" class="cat-brush-icon-btn" id="brushBtn" onclick="clearValue()" title="ล้างค่าการค้นหา หมวดหมู่ และจำนวนสินค้าที่เลือกทั้งหมด">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          </button>
+          <button type="button" class="cart-header-btn" onclick="openCartScreen()" title="ตะกร้าสินค้าที่เลือกไว้">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span class="cart-count-badge" id="cartCountBadge">0</span>
           </button>
         </div>
         <div class="category-group">
@@ -2960,7 +2994,7 @@
 
     <div class="cart-body">
       <div class="cart-action-bar">
-        <div class="summary-total-box" id="cartCountTotal">จำนวนสินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box" id="cartCountTotal">สินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
         <div class="summary-total-box">Total :&nbsp;<span id="cartMoneyTotal" style="color:#d92d20;font-weight:bold;">฿0.00</span></div>
         <button type="button" class="field-box confirm-box-green" onclick="confirmFromCartScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -3029,7 +3063,7 @@
       <div id="summaryValidationNote" class="inline-validation-note"></div>
 
       <div class="summary-action-bar">
-        <div class="summary-total-box" id="sumCountTotal">จำนวนสินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box" id="sumCountTotal">สินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
         <div class="summary-total-box" id="sumMoneyTotal">Total : ฿0.00</div>
         <button type="button" class="confirm-box-green" id="submitOrderBtn" onclick="submitOrderToSheet()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -3684,7 +3718,7 @@
       `เวลารับ : ${pickupSlotText}`,
       `ประเภทการจัดส่ง : ${deliveryTypeText}`,
       `หมายเหตุ : ${remarkText === '-' ? '' : remarkText}`,
-      `จำนวนสินค้าทั้งหมด : ${qtySummary}`,
+      `สินค้าทั้งหมด : ${qtySummary}`,
       `ยอดรวม : ${formattedTotal}`
     ].join('\n');
   }
@@ -3731,7 +3765,6 @@
           parsedList = Array.isArray(jsonVal.orders) ? jsonVal.orders : [jsonVal];
         }
       } catch (_) {
-        // กรณีในคอลัมน์ C เก็บเป็นข้อความการ์ดหลายใบต่อกัน
         const blocks = str.split(/(?=เลขคำสั่งซื้อ\s*:)/g).map(s => s.trim()).filter(Boolean);
         blocks.forEach(block => {
           const getLine = (label) => {
@@ -3748,7 +3781,7 @@
           const [pDate, pTime] = pickupLine.split('|').map(s => s.trim());
           const deliveryType = getLine('ประเภทการจัดส่ง') || '-';
           const remark = getLine('หมายเหตุ');
-          const qtyLine = getLine('จำนวนสินค้าทั้งหมด');
+          const qtyLine = getLine('สินค้าทั้งหมด');
           const qtyMatch = qtyLine.match(/(\d+)\s*ชิ้น\s*\|\s*(\d+)\s*รายการ/);
           const totalAmount = getLine('ยอดรวม') || '฿0.00';
 
@@ -4196,7 +4229,7 @@
               ${hasPickupSlot ? `<div class="order-meta-row"><strong>เวลารับ :</strong> ${escapeHtml(pickupSlotText)}</div>` : ''}
               ${hasDeliveryChannel ? `<div class="order-meta-row"><strong>ประเภทการจัดส่ง :</strong> ${escapeHtml(deliveryChannelText)}</div>` : ''}
               <div class="order-meta-row"><strong>หมายเหตุ :</strong> ${escapeHtml(remarkDisplayText)}</div>
-              <div class="order-meta-row"><strong>จำนวนสินค้าทั้งหมด :</strong> ${qtySummaryHtml}</div>
+              <div class="order-meta-row"><strong>สินค้าทั้งหมด :</strong> ${qtySummaryHtml}</div>
               <div class="order-meta-row"><strong>ยอดรวม :</strong> <span style="color:#d92d20;font-weight:800;">${formattedTotal}</span></div>
             </div>
             <div class="order-right-rail">
@@ -5339,7 +5372,6 @@
       return;
     }
 
-    // โหมด "สินค้าทั้งหมด": แบ่งเป็นแถวละ 7 ไอเทม แต่ละแถวเลื่อนซ้าย-ขวาได้อิสระ
     if (isAllProductsMode) {
       const rows = chunkArrayBySize(filtered, ITEMS_PER_ROW);
       grid.className = 'all-products-rows-wrap';
@@ -5351,7 +5383,6 @@
       return;
     }
 
-    // โหมดเลือกหมวดหมู่ / แสดงตามหมวดหมู่: แบ่งแถวละ 7 ไอเทม และเลื่อนซ้าย-ขวาได้รายแถว
     if (!selectedCat) {
       grid.className = 'category-sections-wrap';
       const grouped = new Map();
@@ -5581,7 +5612,7 @@
     const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
 
     document.getElementById('sumCustomerInfo').textContent = `${custId}  |   ${custName}`;
-    document.getElementById('sumCountTotal').textContent = `จำนวนสินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
+    document.getElementById('sumCountTotal').textContent = `สินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
     document.getElementById('sumMoneyTotal').textContent = `Total : ${formatMoney2(totalMoney)}`;
 
     document.getElementById('summaryItemsList').innerHTML = items.map(item => `
@@ -5723,7 +5754,6 @@
     updateSavedCountBadge();
   }
 
-  // === ซิงก์ออร์เดอร์ ประวัติ และ Session เมื่อ Log in ซ้อน ===
   function getOrCreateSessionToken(custId) {
     try {
       const existing = sessionStorage.getItem(SESSION_TOKEN_KEY);
@@ -5794,7 +5824,6 @@
     const localAll = getAllSavedOrders();
     const map = new Map();
 
-    // เก็บข้อมูลเดิมไว้เพื่อดึงรายละเอียดรายการสินค้า/สถานะของออร์เดอร์ที่ยังมีอยู่
     const localPrevLookup = new Map();
     localAll.forEach(rec => {
       const key = String(rec.id || rec.orderId || '').trim();
@@ -5809,7 +5838,6 @@
         map.set(key, { ...rec, cancelled: isLocCancelled });
       });
     } else {
-      // โหมดซิงก์ตรงกับชีท DATA Order BY CUSTOMER: เก็บเฉพาะออร์เดอร์ของลูกค้าอื่นไว้ ส่วนลูกค้ารายนี้ยึดตามชีทเป็นหลัก
       localAll.forEach(rec => {
         const recCust = String(rec.custId || '').trim().toLowerCase();
         const key = String(rec.id || rec.orderId || '').trim();
@@ -5829,7 +5857,6 @@
         const prevLocal = localPrevLookup.get(key) || map.get(key) || {};
         const prevItems = Array.isArray(prevLocal.items) ? prevLocal.items : [];
 
-        // รวมสถานะ cut / pickedQty ระหว่างข้อมูลจากเซิร์ฟเวอร์กับข้อมูลเดิมในเครื่อง
         const mergedItems = (rawItems.length > 0 ? rawItems : prevItems).map((srvItem, idx) => {
           const locItem = prevItems.find(p => String(p.code || '') === String(srvItem.code || '')) || prevItems[idx] || {};
           const mergedRaw = { ...locItem, ...srvItem };
@@ -5918,7 +5945,6 @@
       }
       if (!data) return;
 
-      // ตรวจสอบข้อมูลจากชีท DATA Order BY CUSTOMER (คอลัมน์ A: เลข CV, B: ชื่อ-สกุลลูกค้า, C: HISTORY)
       const hasCustomerHistorySheetField = Boolean(
         data && typeof data === 'object' && !Array.isArray(data) && (
           Object.prototype.hasOwnProperty.call(data, 'customerHistory') ||
@@ -6045,7 +6071,7 @@
     const listEl = document.getElementById('cartItemsList');
 
     if (countEl) {
-      countEl.textContent = `จำนวนสินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
+      countEl.textContent = `สินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
     }
     if (moneyEl) {
       moneyEl.textContent = formatMoney2(totalMoney);
