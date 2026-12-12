@@ -2627,6 +2627,41 @@
       height: 14px !important;
       stroke-width: 2.5 !important;
     }
+  
+    .pick-item-thumb {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .pick-item-thumb-placeholder {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 7px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pick-item-thumb-placeholder svg {
+      width: 20px !important;
+      height: 20px !important;
+    }
+    @keyframes spinRefresh {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .yellow-refresh-icon-btn.is-syncing svg {
+      animation: spinRefresh 0.75s linear infinite;
+    }
   </style>
 </head>
 <body>
@@ -2708,6 +2743,9 @@
           <svg class="user-icon-svg" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2c0 .55.45 1 1 1h18c.55 0 1-.45 1-1v-2c0-3.33-6.67-5-10-5z"/></svg>
           <span class="user-badge-pill" id="activeUserLabel">-</span>
         </div>
+        <button type="button" id="refreshOrdersBtn" class="yellow-refresh-icon-btn" onclick="manualSyncAllData()" title="รีเฟรชซิงค์ข้อมูล" aria-label="รีเฟรชซิงค์ข้อมูล">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
       </div>
 
       <div class="panel-card" id="mainPanel">
@@ -3666,12 +3704,123 @@
     });
   }
 
+  let productCatalogByCode = new Map();
+  let productCatalogByName = new Map();
+  let productCatalogByBarcode = new Map();
+
+  function normalizeLookupKey(val) {
+    return String(val ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function resolveProductMeta(it) {
+    if (!it) return { barcode: '', image: '' };
+    const rawCode = String(it.code ?? it.productCode ?? it.itemCode ?? '').trim();
+    const rawName = normalizeLookupKey(it.name ?? it.productName ?? '');
+    const rawBarcode = String(it.barcode ?? it.barCode ?? it.Barcode ?? '').trim();
+    const rawImage = String(it.image ?? it.img ?? it.imageUrl ?? it.picture ?? '').trim();
+
+    const byCode = rawCode ? (productCatalogByCode.get(rawCode) || productCatalogByCode.get(rawCode.replace(/^0+/, ''))) : null;
+    const byBarcode = (rawBarcode && rawBarcode !== '-') ? productCatalogByBarcode.get(rawBarcode) : null;
+    const byName = rawName ? productCatalogByName.get(rawName) : null;
+    const matched = byCode || byBarcode || byName || {};
+
+    const finalBarcode = (rawBarcode && rawBarcode !== '-') ? rawBarcode : (matched.barcode || '');
+    const finalImage = rawImage || matched.image || '';
+    return {
+      barcode: finalBarcode,
+      image: finalImage
+    };
+  }
+
+  async function loadProductCatalog(force = false) {
+    try {
+      let data = null;
+      const actionCandidates = ['getProducts', 'getAllProducts', 'getCatalog'];
+      for (const act of actionCandidates) {
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=${act}&_t=${Date.now()}`);
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : (Array.isArray(json?.products) ? json.products : (Array.isArray(json?.items) ? json.items : (Array.isArray(json?.data) ? json.data : null)));
+          if (Array.isArray(list) && list.length > 0) {
+            data = list;
+            break;
+          }
+        } catch (_) {
+          try {
+            const jsonp = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=${act}`);
+            const list = Array.isArray(jsonp) ? jsonp : (Array.isArray(jsonp?.products) ? jsonp.products : (Array.isArray(jsonp?.items) ? jsonp.items : (Array.isArray(jsonp?.data) ? jsonp.data : null)));
+            if (Array.isArray(list) && list.length > 0) {
+              data = list;
+              break;
+            }
+          } catch (__) {}
+        }
+      }
+
+      if (Array.isArray(data)) {
+        productCatalogByCode.clear();
+        productCatalogByName.clear();
+        productCatalogByBarcode.clear();
+
+        data.forEach(p => {
+          const code = String(p.code ?? p.productCode ?? p['รหัสสินค้า'] ?? p['รหัส'] ?? '').trim();
+          const barcode = String(p.barcode ?? p.barCode ?? p.Barcode ?? p['เลขบาร์โค้ด'] ?? p['บาร์โค้ด'] ?? '').trim();
+          const name = normalizeLookupKey(p.name ?? p.productName ?? p['ชื่อสินค้า'] ?? '');
+          const image = String(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? p['ลิงก์รูปภาพ'] ?? '').trim();
+          const entry = {
+            code,
+            barcode: (barcode && barcode !== '-') ? barcode : '',
+            image
+          };
+          if (code) {
+            productCatalogByCode.set(code, entry);
+            const stripped = code.replace(/^0+/, '');
+            if (stripped) productCatalogByCode.set(stripped, entry);
+          }
+          if (entry.barcode) {
+            productCatalogByBarcode.set(entry.barcode, entry);
+          }
+          if (name) {
+            productCatalogByName.set(name, entry);
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function manualSyncAllData() {
+    playTickSound();
+    const btn = document.getElementById('refreshOrdersBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add('is-syncing');
+    }
+    try {
+      await Promise.all([
+        loadProductCatalog(true),
+        loadOrders()
+      ]);
+      playBeep(true);
+    } finally {
+      const btnAfter = document.getElementById('refreshOrdersBtn');
+      if (btnAfter) {
+        btnAfter.disabled = false;
+        btnAfter.classList.remove('is-syncing');
+      }
+    }
+  }
+
   async function loadOrders() {
     if (!currentLoggedInUser) return;
     const btn = document.getElementById('refreshOrdersBtn');
     if (btn) btn.disabled = true;
 
     try {
+      if (productCatalogByCode.size === 0 && productCatalogByName.size === 0) {
+        loadProductCatalog().then(() => {
+          if (allOrders.length > 0) renderScreen({ keepSearchFocus: true });
+        });
+      }
       let data;
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrders&_t=${Date.now()}`);
@@ -4907,11 +5056,15 @@
     const items = parseItems(order.itemsJson);
     if (!localScanState[orderId]) localScanState[orderId] = {};
 
-    const matchIdx = items.findIndex((it, i) =>
-      !localScanState[orderId][i] &&
-      (String(it.barcode || '').trim().toLowerCase() === code ||
-       String(it.code || '').trim().toLowerCase() === code)
-    );
+    const matchIdx = items.findIndex((it, i) => {
+      if (localScanState[orderId][i]) return false;
+      const meta = resolveProductMeta(it);
+      return (
+        String(meta.barcode || '').trim().toLowerCase() === code ||
+        String(it.barcode || '').trim().toLowerCase() === code ||
+        String(it.code || '').trim().toLowerCase() === code
+      );
+    });
 
     if (matchIdx >= 0) {
       localScanState[orderId][matchIdx] = true;
@@ -5455,6 +5608,8 @@
           let actualTotalValue = 0;
 
           const slipRowsHtml = items.map((it, i) => {
+            const meta = resolveProductMeta(it);
+            const shownBarcode = meta.barcode || '-';
             const isCutDone = Boolean(it.cut);
             const orderedQty = Number(it.qty || 0);
             const shownQty = isCutDone ? 0 : (it.pickedQty !== undefined ? Number(it.pickedQty) : orderedQty);
@@ -5475,7 +5630,7 @@
               <tr>
                 <td>
                   <div class="slip-item-title">${escapeHtml(it.name || '-')}</div>
-                  <div class="slip-item-sub">#${i + 1} | รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}${isCutDone ? ' <span class="slip-item-cut-tag">(ตัดรายการ)</span>' : (shownQty < orderedQty ? ` <span class="slip-item-cut-tag">(สั่ง ${orderedQty} ${unitStr})</span>` : '')}</div>
+                  <div class="slip-item-sub">#${i + 1} | รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(shownBarcode)}${isCutDone ? ' <span class="slip-item-cut-tag">(ตัดรายการ)</span>' : (shownQty < orderedQty ? ` <span class="slip-item-cut-tag">(สั่ง ${orderedQty} ${unitStr})</span>` : '')}</div>
                 </td>
                 <td class="num">฿${fmtUnitPrice}</td>
                 <td class="num">${shownQty} ${unitStr}</td>
@@ -5568,12 +5723,18 @@
                 ${sortedWithIndex.map(({ it, origIdx, isCut, isScanned, actualQty }) => {
                   const orderedQty = Number(it.qty || 0);
                   const unitLabel = escapeHtml(it.unit || 'ชิ้น');
+                  const meta = resolveProductMeta(it);
+                  const displayBarcode = meta.barcode || '-';
+                  const thumbHtml = meta.image
+                    ? `<img src="${escapeHtml(meta.image)}" alt="${escapeHtml(it.name || '')}" class="pick-item-thumb" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span class="pick-item-thumb-placeholder" style="display:none;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>`
+                    : `<span class="pick-item-thumb-placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>`;
                   return `
                     <div class="product-pick-card ${isCut ? 'cut-item' : (isScanned ? 'scanned' : '')}">
                       <div class="pick-card-top">
+                        ${thumbHtml}
                         <div class="pick-card-info">
                           <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
-                          <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(it.barcode || '-')}</div>
+                          <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(displayBarcode)}</div>
                           <div class="pick-card-qty">สั่ง ${orderedQty} ${unitLabel} · เก็บจริง ${actualQty} ${unitLabel}</div>
                         </div>
                       </div>
