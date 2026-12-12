@@ -99,19 +99,27 @@
         if (icon192 && document.getElementById("shortcutIcon")) document.getElementById("shortcutIcon").href = icon192;
         if (icon180 && document.getElementById("appleTouchIcon")) document.getElementById("appleTouchIcon").href = icon180;
 
+try {
+          if (window.location.hash || window.location.search) {
+            window.history.replaceState(null, "", window.location.pathname || "./");
+          }
+        } catch (_) {}
+
         var manifestObj = {
+          id: "/",
           name: "Order Web Pick",
           short_name: "Order Web Pick",
-          description: "ระบบรับและจัดออร์เดอร์สินค้า Order Web Pick",
-          start_url: window.location.href.split('#')[0],
+          description: "Order Web Pick",
+          start_url: "./",
           scope: "./",
           display: "standalone",
+          display_override: ["standalone", "fullscreen"],
           orientation: "portrait",
           background_color: "#ffffff",
           theme_color: "#f4c534",
           icons: [
-            { src: icon192 || icon180, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: icon512 || icon192, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            { src: icon192 || icon180, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: icon512 || icon192, sizes: "512x512", type: "image/png", purpose: "any" }
           ]
         };
         var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
@@ -4225,7 +4233,6 @@
     }, 20);
   }
 
-  // โหลด Tesseract Worker ล่วงหน้าทันทีที่เข้าหน้าเพิ่มสินค้า หรือเปิดกล้อง OCR เพื่อให้อ่านเร็วขึ้นทันที
   function warmupOcrWorker() {
     if (tesseractWorkerInstance) return Promise.resolve(tesseractWorkerInstance);
     if (tesseractWorkerPromise) return tesseractWorkerPromise;
@@ -4235,7 +4242,6 @@
 
     tesseractWorkerPromise = (async () => {
       try {
-        // โหลดเฉพาะภาษาไทยและอังกฤษ พร้อมปรับโหมดอ่านบรรทัดข้อความสินค้าให้แม่นยำและเร็วขึ้น
         const worker = await Tesseract.createWorker(['tha', 'eng'], 1, {
           logger: () => {}
         });
@@ -4266,7 +4272,6 @@
     isCapturingOcr = false;
     renderScreen();
 
-    // อุ่นเครื่อง OCR Worker รอไว้ล่วงหน้าในพื้นหลังทันทีที่เปิดกล้อง
     if (typeof window.TextDetector === 'undefined') {
       warmupOcrWorker().catch(() => {});
     }
@@ -4303,18 +4308,15 @@
     return await warmupOcrWorker();
   }
 
-  // ปรับปรุงภาพก่อนส่งเข้า OCR: เพิ่มความคมชัด + ทำ Adaptive Thresholding ตัดพื้นหลังรบกวนออก
   function preprocessOcrCanvas(video) {
     const vw = video.videoWidth;
     const vh = video.videoHeight;
 
-    // ตัดเฉพาะพื้นที่ในกรอบสีเหลือง (ตรงกับ ::after ใน CSS)
     const sx = Math.floor(vw * 0.05);
     const sy = Math.floor(vh * 0.18);
     const sw = Math.floor(vw * 0.90);
     const sh = Math.floor(vh * 0.64);
 
-    // จำกัดความกว้างที่ 960px เพื่อความคมชัดสูงแต่ประมวลผลเร็วมาก (ไม่ช้าเหมือนภาพใหญ่เกิน)
     const targetW = Math.min(960, Math.max(480, sw));
     const scale = targetW / sw;
     const cw = Math.floor(sw * scale);
@@ -4333,7 +4335,6 @@
     const len = cw * ch;
     const gray = new Uint8Array(len);
 
-    // 1. แปลงเป็น Grayscale และหาค่าเฉลี่ยความสว่าง (Otsu / Mean Threshold)
     let sum = 0;
     for (let i = 0, p = 0; i < data.length; i += 4, p++) {
       const g = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
@@ -4342,16 +4343,14 @@
     }
     const avgLuma = sum / len;
 
-    // 2. เพิ่ม Contrast และดึงตัวอักษรให้คมชัด (รองรับทั้งตัวอักษรเข้มบนพื้นสว่าง และตัวอักษรสว่างบนพื้นเข้ม)
     const isDarkBg = avgLuma < 110;
     const contrast = 1.65;
     for (let i = 0, p = 0; i < data.length; i += 4, p++) {
       let val = gray[p];
       if (isDarkBg) {
-        val = 255 - val; // กลับสีให้เป็นตัวอักษรดำบนพื้นขาวเสมอ (Tesseract อ่านได้แม่นที่สุด)
+        val = 255 - val;
       }
       val = (val - 128) * contrast + 128;
-      // ดันพื้นหลังให้ขาวสะอาด และตัวอักษรให้ดำเข้ม
       if (val > 175) val = 255;
       else if (val < 85) val = 0;
       else val = Math.min(255, Math.max(0, val));
@@ -4364,16 +4363,12 @@
     return canvas;
   }
 
-  // กรองขยะและตัวอักษรอ่านมั่วออกจากผลลัพธ์ OCR
   function cleanOcrExtractedText(rawText) {
     const lines = String(rawText || '')
       .split(/\r?\n/)
       .map(line => line
-        // ลบสัญลักษณ์แปลกปลอมที่มักเกิดจากลายกราฟิกบนซองสินค้า
         .replace(/[|¦~`^_*<>[\]{}\\©®™•●▪■◆◇○□△▽☆✦✧※§¶†‡°±×÷=]+/g, ' ')
-        // ลบสระลอยที่ไม่มีพยัญชนะนำหน้า
         .replace(/(^|\s)[ัิีึืุู็่้๊๋์]+/g, ' ')
-        // ลบตัวอักษรเดี่ยวที่ลอยโดดๆ (ยกเว้นตัวเลข หรือ ก/มล/ซม)
         .replace(/(?:^|\s)[a-zA-Z](?=\s|$)/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
@@ -4384,7 +4379,6 @@
         const engChars = line.match(/[a-zA-Z]/g) || [];
         const numChars = line.match(/[0-9]/g) || [];
         const validCount = thaiChars.length + engChars.length + numChars.length;
-        // ต้องมีพยัญชนะไทย/อังกฤษ หรือตัวเลขอย่างน้อย 2 ตัว และสัดส่วนอักขระจริงต้องเกิน 55% ของบรรทัด
         return validCount >= 2 && (validCount / line.length) >= 0.55;
       });
 
@@ -4413,13 +4407,11 @@
       const processedCanvas = preprocessOcrCanvas(video);
       let recognizedText = '';
 
-      // 1. ลองใช้ Native TextDetector ของเบราว์เซอร์ก่อน (เร็วระดับเสี้ยววินาที)
       if (typeof window.TextDetector !== 'undefined') {
         try {
           const detector = new window.TextDetector();
           const blocks = await detector.detect(processedCanvas);
           if (Array.isArray(blocks) && blocks.length > 0) {
-            // เรียงลำดับข้อความจากบนลงล่าง ซ้ายไปขวา
             blocks.sort((a, b) => {
               const ay = a.boundingBox?.y || 0;
               const by = b.boundingBox?.y || 0;
@@ -4431,13 +4423,11 @@
         } catch (_) {}
       }
 
-      // 2. หากเบราว์เซอร์ไม่รองรับ TextDetector ให้ใช้ Tesseract Worker ที่อุ่นเครื่องไว้แล้ว
       if (!cleanOcrExtractedText(recognizedText)) {
         const worker = await getOcrWorker();
         const ret = await worker.recognize(processedCanvas);
         const words = ret?.data?.words || [];
         if (Array.isArray(words) && words.length > 0) {
-          // คัดเฉพาะคำที่ OCR มั่นใจเกิน 45% เพื่อตัดคำอ่านมั่วทิ้ง
           const confidentWords = words
             .filter(w => Number(w.confidence || 0) >= 45 && String(w.text || '').trim().length > 0)
             .map(w => String(w.text || '').trim());
@@ -4521,12 +4511,11 @@
         : '<span>&lt; หน้าเข้าสู่ระบบ</span>';
     }
     document.title = 'Order Web Pick | เพิ่มสินค้าเข้าระบบ';
-    if (pushHistory && window.history && window.history.pushState) {
+    if (pushHistory && window.history && window.history.replaceState) {
       try {
-        window.history.pushState({ page: 'addProduct' }, '', '#addProduct');
+        window.history.replaceState({ page: 'addProduct' }, '', window.location.pathname || './');
       } catch (_) {}
     }
-    // โหลด OCR Engine ล่วงหน้าทันทีที่เข้าหน้าเพิ่มสินค้า เพื่อให้กดถ่ายรูปอ่านข้อความได้เร็วทันที
     if (typeof window.TextDetector === 'undefined') {
       warmupOcrWorker().catch(() => {});
     }
@@ -4540,9 +4529,9 @@
     activeTab = 'pending';
     expandedOrderId = null;
     document.getElementById('addProductPageView').style.display = 'none';
-    if (pushHistory && window.history && window.history.pushState) {
+    if (pushHistory && window.history && window.history.replaceState) {
       try {
-        window.history.pushState({ page: currentLoggedInUser ? 'picking' : 'login' }, '', window.location.pathname + window.location.search);
+        window.history.replaceState({ page: currentLoggedInUser ? 'picking' : 'login' }, '', window.location.pathname || './');
       } catch (_) {}
     }
     if (!currentLoggedInUser) {
@@ -5734,7 +5723,8 @@
                         ${thumbHtml}
                         <div class="pick-card-info">
                           <div class="pick-card-name">${escapeHtml(it.name || '-')}</div>
-                          <div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(displayBarcode)}</div>
+                          <div class="pick-card-sub">รหัส : ${escapeHtml(it.code || '-')}</div>
+                          <div class="pick-card-sub">บาร์โค๊ด : ${escapeHtml(displayBarcode)}</div>
                           <div class="pick-card-qty">สั่ง ${orderedQty} ${unitLabel} · เก็บจริง ${actualQty} ${unitLabel}</div>
                         </div>
                       </div>
