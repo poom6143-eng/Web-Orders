@@ -1283,6 +1283,27 @@
       min-height: 38px;
     }
 
+    .summary-total-box.summary-count-stack {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.25;
+      padding: 6px 10px;
+    }
+
+    .summary-count-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .summary-count-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #344054;
+    }
+
     #sumMoneyTotal {
       color: #d92d20;
     }
@@ -1512,8 +1533,15 @@
       border: none;
     }
 
-    .action-small-btn.clear-red:hover {
+    .action-small-btn.clear-red:hover:not(:disabled) {
       background-color: #b42318;
+    }
+
+    .action-small-btn.clear-red:disabled {
+      background-color: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+      opacity: 0.78;
     }
 
     .history-inline-group {
@@ -2183,20 +2211,22 @@
 
     /* ================= Mobile-First Optimization All Devices (iOS & Android) ================= */
     :root {
-      --tap-min: 38px;
+      --tap-min: 40px;
       --mobile-font-sm: clamp(11px, 2.9vw, 12.5px);
       --mobile-font-md: clamp(12.5px, 3.4vw, 14px);
       --mobile-font-lg: clamp(14.5px, 4.1vw, 17px);
     }
 
     html, body {
+      width: 100%;
+      max-width: 100vw;
       height: 100%;
       height: 100dvh;
-      max-width: 100vw;
       overflow: hidden;
+      overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
-      touch-action: pan-x pan-y;
+      touch-action: manipulation;
     }
 
     .container {
@@ -2227,6 +2257,7 @@
       cursor: pointer;
     }
 
+    /* บังคับขนาดฟอนต์ >= 16px บนมือถือเพื่อป้องกัน iOS Safari / Android ซูมหน้าจออัตโนมัติเวลาแตะช่องกรอก */
     input[type="text"],
     input[type="number"],
     input[type="search"],
@@ -2252,20 +2283,50 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
       overscroll-behavior-x: contain;
+      scroll-padding-left: 4px;
     }
 
     .summary-panel,
     .history-body,
     .invoice-body,
+    .cart-body,
     .login-screen {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
+
+    .invoice-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     @media (max-width: 768px) {
       .container {
         max-width: 100%;
+      }
+
+      /* ป้องกัน iOS/Android ซูมเข้าเองทุกช่องกรอกในหน้าหลักและหน้าสรุป */
+      .field-box input,
+      .field-box select,
+      .login-input-wrap input,
+      .qty-input {
+        font-size: 16px !important;
+      }
+
+      .search-field-box input#searchProduct {
+        font-size: 16px !important;
+        line-height: 1.2;
+      }
+
+      .top-bar .field-box input {
+        font-size: 13px !important;
+      }
+
+      .total-field-box #totalAmount {
+        font-size: 14px !important;
       }
 
       .history-top-bar {
@@ -2297,30 +2358,25 @@
       .logout-btn {
         font-size: 11px !important;
         padding: 5px 8px !important;
-        min-height: 32px;
+        min-height: 34px;
         border-radius: 7px;
       }
 
       .top-bar {
-        grid-template-columns: 1fr 1.15fr;
+        grid-template-columns: 1fr 1.25fr;
         gap: 4px;
         margin-bottom: 6px;
         padding: 4px 8px;
       }
 
       .field-box {
-        min-height: 32px;
+        min-height: 34px;
         padding: 2px 4px;
       }
 
       .field-box label {
         font-size: 12px;
         margin-right: 4px;
-      }
-
-      .field-box input,
-      .field-box select {
-        font-size: 13px;
       }
 
       .search-bar {
@@ -2333,8 +2389,8 @@
 
       .search-field-box {
         grid-column: 1 / -1;
-        min-height: 38px;
-        padding: 2px 4px 2px 8px;
+        min-height: 40px;
+        padding: 3px 5px 3px 8px;
         gap: 4px;
       }
 
@@ -2345,12 +2401,13 @@
         align-items: center;
       }
 
-      .category-select {
+      .category-select,
+      .category-group .custom-dd-trigger {
         width: 100% !important;
         flex: 1;
         min-width: 0;
         max-width: none !important;
-        height: 34px;
+        height: 36px;
         font-size: 12.5px;
       }
 
@@ -2365,33 +2422,28 @@
         margin-right: 3px;
       }
 
-      .total-field-box #totalAmount {
-        font-size: 13px;
-        min-width: 0;
-      }
-
       .cat-refresh-icon-btn,
       .cat-brush-icon-btn {
-        width: var(--search-action-btn-size-mobile);
-        height: var(--search-action-btn-size-mobile);
-        min-width: var(--search-action-btn-size-mobile);
-        min-height: var(--search-action-btn-size-mobile);
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
         flex-shrink: 0;
       }
 
       .search-field-box .cart-header-btn {
-        width: var(--search-action-btn-size-mobile) !important;
-        height: var(--search-action-btn-size-mobile) !important;
-        min-width: var(--search-action-btn-size-mobile) !important;
-        min-height: var(--search-action-btn-size-mobile) !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        min-height: 32px !important;
         padding: 0 !important;
         font-size: 10px !important;
         border-radius: 7px !important;
       }
 
       .confirm-box-green {
-        height: 34px !important;
-        min-height: 34px !important;
+        height: 36px !important;
+        min-height: 36px !important;
         padding: 0 12px !important;
         border-radius: 7px !important;
         white-space: nowrap;
@@ -2403,15 +2455,16 @@
         font-size: 12.5px !important;
       }
 
+      /* การ์ดสินค้าปรับขนาดตามความกว้างจอมือถือทุกรุ่นอัตโนมัติ */
       .all-products-independent-row .product-card,
       .category-horizontal-row .product-card {
-        flex: 0 0 clamp(144px, 41vw, 166px);
-        width: clamp(144px, 41vw, 166px);
-        min-width: clamp(144px, 41vw, 166px);
+        flex: 0 0 clamp(146px, 42vw, 170px);
+        width: clamp(146px, 42vw, 170px);
+        min-width: clamp(146px, 42vw, 170px);
       }
 
       .product-card {
-        min-height: 242px;
+        min-height: 248px;
         padding: 6px;
         gap: 4px;
       }
@@ -2437,19 +2490,19 @@
       }
 
       .card-action-row {
-        grid-template-columns: 30px 1fr 30px;
-        grid-template-rows: 30px 22px;
+        grid-template-columns: 32px 1fr 32px;
+        grid-template-rows: 32px 22px;
         gap: 3px;
       }
 
       .qty-btn {
-        min-height: 30px;
-        font-size: 16px;
+        min-height: 32px;
+        font-size: 17px;
       }
 
       .qty-input {
-        min-height: 30px;
-        font-size: 16px;
+        min-height: 32px;
+        font-size: 16px !important;
       }
 
       .confirmed-status-box {
@@ -2464,15 +2517,15 @@
       }
 
       .back-btn {
-        padding: 6px 9px;
-        font-size: 11.5px;
-        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 12px;
+        min-height: 36px;
       }
 
       .summary-title-box {
         padding: 6px 10px;
-        font-size: 13px;
-        min-height: 34px;
+        font-size: 13.5px;
+        min-height: 36px;
       }
 
       .summary-date-time-row,
@@ -2489,8 +2542,8 @@
 
       .summary-action-bar .confirm-box-green {
         width: 100%;
-        min-height: 38px !important;
-        font-size: 13.5px !important;
+        min-height: 40px !important;
+        font-size: 14px !important;
       }
 
       .history-toolbar {
@@ -2503,7 +2556,7 @@
       }
 
       .action-small-btn {
-        min-height: 32px !important;
+        min-height: 34px !important;
         padding: 5px 10px !important;
         font-size: 12px !important;
       }
@@ -2519,7 +2572,9 @@
         line-height: 1.4;
       }
 
-      .order-meta-box.compact-meta .action-small-btn.history-view-btn {
+      .order-meta-box.compact-meta .action-small-btn.history-view-btn,
+      .order-meta-box.compact-meta .action-small-btn.history-cancel-btn,
+      .order-meta-box.compact-meta .action-small-btn.history-reorder-btn {
         min-height: 30px !important;
         padding: 4px 10px !important;
         font-size: 11.5px !important;
@@ -2552,14 +2607,73 @@
       }
     }
 
-    @media (max-width: 360px) {
+    /* จอเล็กพิเศษ เช่น iPhone SE / Android จอแคบ 320px-375px */
+    @media (max-width: 375px) {
+      .history-top-bar {
+        padding: 5px 6px;
+        gap: 4px;
+      }
+
+      .top-bar-title-pill {
+        display: none;
+      }
+
+      .saved-history-btn,
+      .logout-btn {
+        font-size: 10.5px !important;
+        padding: 4px 7px !important;
+        min-height: 32px;
+      }
+
       .search-bar {
-        grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr) auto;
+        grid-template-columns: minmax(92px, 1fr) minmax(0, 1fr) auto;
         gap: 4px;
       }
 
       .confirm-box-green {
-        padding: 0 9px;
+        padding: 0 9px !important;
+      }
+
+      .all-products-independent-row .product-card,
+      .category-horizontal-row .product-card {
+        flex: 0 0 142px;
+        width: 142px;
+        min-width: 142px;
+      }
+
+      .cart-item-card {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .cart-item-thumb {
+        width: 48px;
+        height: 48px;
+      }
+
+      .cart-qty-row {
+        grid-template-columns: 28px 42px 28px;
+      }
+    }
+
+    /* แนวนอนบนมือถือ (Landscape) */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .history-top-bar {
+        padding: 4px 8px;
+        margin-bottom: 4px;
+      }
+      .top-bar {
+        margin-bottom: 4px;
+        padding: 2px 8px;
+      }
+      .search-bar {
+        margin-bottom: 4px;
+      }
+      .product-card {
+        min-height: 205px;
+      }
+      .card-img-box {
+        height: 78px;
       }
     }
 
@@ -2572,10 +2686,29 @@
     }
 
     .order-right-rail .action-small-btn.history-view-btn,
-    .order-right-rail .action-small-btn.history-cancel-btn {
+    .order-right-rail .action-small-btn.history-cancel-btn,
+    .order-right-rail .action-small-btn.history-reorder-btn {
       width: 100% !important;
       margin-left: 0 !important;
       justify-content: center !important;
+    }
+
+    .action-small-btn.history-reorder-btn {
+      background-color: var(--lotus-green) !important;
+      color: #ffffff !important;
+      border: none !important;
+      font-weight: 700 !important;
+    }
+
+    .action-small-btn.history-reorder-btn:hover:not(:disabled) {
+      background-color: var(--lotus-green-dark) !important;
+    }
+
+    .action-small-btn.history-reorder-btn:disabled {
+      background-color: #e2e8f0 !important;
+      color: #94a3b8 !important;
+      cursor: not-allowed !important;
+      opacity: 0.7;
     }
 
     .action-small-btn.history-cancel-btn {
@@ -2725,10 +2858,10 @@
 
     @media (max-width: 390px) {
       .search-field-box .cart-header-btn {
-        width: var(--search-action-btn-size-mobile) !important;
-        height: var(--search-action-btn-size-mobile) !important;
-        min-width: var(--search-action-btn-size-mobile) !important;
-        min-height: var(--search-action-btn-size-mobile) !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        min-height: 30px !important;
         padding: 0 !important;
         font-size: 10px !important;
         gap: 0 !important;
@@ -2784,7 +2917,7 @@
       .cart-action-bar .confirm-box-green {
         grid-column: 1 / -1;
         width: 100%;
-        min-height: 36px !important;
+        min-height: 38px !important;
         justify-content: center;
       }
     }
@@ -2796,24 +2929,27 @@
     }
 
     .cart-item-card {
+      position: relative;
+      overflow: hidden;
       border: 1px solid var(--border-soft);
       border-radius: 9px;
       background-color: #ffffff;
-      padding: 8px 10px;
+      padding: 10px 10px 8px;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       gap: 10px;
       box-shadow: 0 1px 4px rgba(16, 37, 56, 0.04);
     }
 
     .cart-item-thumb {
-      width: 54px;
-      height: 54px;
+      width: 58px;
+      height: 58px;
       object-fit: contain;
       border-radius: 6px;
       border: 1px solid #eef2f6;
       background: #ffffff;
       flex-shrink: 0;
+      align-self: center;
     }
 
     .cart-item-info {
@@ -2821,7 +2957,8 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      justify-content: space-between;
+      gap: 3px;
     }
 
     .cart-item-name {
@@ -2831,11 +2968,20 @@
       color: var(--ink-dark);
       line-height: 1.3;
       word-break: break-word;
+      padding-right: 32px;
     }
 
     .cart-item-meta {
       font-size: 11px;
       color: #475467;
+    }
+
+    .cart-item-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
     }
 
     .cart-item-sub {
@@ -2844,38 +2990,41 @@
       color: var(--lotus-green-dark);
     }
 
-    .cart-item-controls {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
+    .cart-qty-row {
+      display: grid;
+      grid-template-columns: 30px 46px 30px;
+      gap: 3px;
+      align-items: center;
       flex-shrink: 0;
     }
 
-    .cart-qty-row {
-      display: grid;
-      grid-template-columns: 28px 46px 28px;
-      gap: 3px;
-      align-items: center;
-    }
-
-    .cart-remove-btn {
+    .cart-remove-corner-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 34px;
+      height: 34px;
       border: none;
-      background-color: #fee2e2;
-      color: #d92d20;
-      font-family: 'Prompt', 'Sarabun', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 5px;
+      padding: 0;
+      background-color: #d92d20;
+      color: #ffffff;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding-top: 4px;
+      padding-right: 4px;
+      z-index: 2;
+      transition: background-color 0.15s ease;
     }
 
-    .cart-remove-btn:hover {
-      background-color: #fecaca;
+    .cart-remove-corner-btn:hover {
+      background-color: #b42318;
+    }
+
+    .cart-remove-corner-btn:active {
+      background-color: #912018;
     }
   </style>
 </head>
@@ -3014,7 +3163,10 @@
 
     <div class="cart-body">
       <div class="cart-action-bar">
-        <div class="summary-total-box" id="cartCountTotal">สินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box summary-count-stack" id="cartCountTotal">
+          <div class="summary-count-title">สินค้าทั้งหมด</div>
+          <div class="summary-count-sub" id="cartCountSub">0 รายการ | 0 ชิ้น</div>
+        </div>
         <div class="summary-total-box">Total :&nbsp;<span id="cartMoneyTotal" style="color:#d92d20;font-weight:bold;">฿0.00</span></div>
         <button type="button" class="field-box confirm-box-green" onclick="confirmFromCartScreen()" title="คลิกเพื่อดูสรุปรายการสั่งซื้อ">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -3083,7 +3235,10 @@
       <div id="summaryValidationNote" class="inline-validation-note"></div>
 
       <div class="summary-action-bar">
-        <div class="summary-total-box" id="sumCountTotal">สินค้าทั้งหมด 0 ชิ้น | 0 รายการ</div>
+        <div class="summary-total-box summary-count-stack" id="sumCountTotal">
+          <div class="summary-count-title">สินค้าทั้งหมด</div>
+          <div class="summary-count-sub" id="sumCountSub">0 รายการ | 0 ชิ้น</div>
+        </div>
         <div class="summary-total-box" id="sumMoneyTotal">Total : ฿0.00</div>
         <button type="button" class="confirm-box-green" id="submitOrderBtn" onclick="submitOrderToSheet()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -3113,7 +3268,7 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Save</span>
           </button>
-          <button type="button" class="action-small-btn clear-red" onclick="clearSavedOrdersForActiveCustomer()">
+          <button type="button" id="historyClearBtn" class="action-small-btn clear-red" onclick="clearSavedOrdersForActiveCustomer()">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             <span>Clear</span>
           </button>
@@ -3182,7 +3337,7 @@
   const CANCELLED_ORDERS_KEY = 'order_app_cancelled_orders_v1';
   const PURGED_LEGACY_ORDERS_KEY = 'order_app_purged_legacy_v2';
   const CUSTOMER_HISTORY_SHEET_NAME = 'DATA Order BY CUSTOMER';
-  const ORDER_CANCEL_WINDOW_MS = 60 * 60 * 1000;
+  const ORDER_CANCEL_WINDOW_MS = 30 * 60 * 1000;
   const REMEMBER_CUST_KEY = 'order_app_remembered_cust_v1';
   const SESSION_TOKEN_KEY = 'order_app_session_token_v1';
   const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -3797,7 +3952,7 @@
         const blocks = str.split(/(?=เลขคำสั่งซื้อ\s*:)/g).map(s => s.trim()).filter(Boolean);
         blocks.forEach(block => {
           const getLine = (label) => {
-            const m = block.match(new RegExp(`^${label}\s*:\s*(.*)$`, 'm'));
+            const m = block.match(new RegExp(`^${label}\\s*:\\s*(.*)$`, 'm'));
             return m ? m[1].trim() : '';
           };
           const orderId = getLine('เลขคำสั่งซื้อ');
@@ -4037,6 +4192,37 @@
     };
   }
 
+  function updateHistoryClearButtonState() {
+    const clearBtn = document.getElementById('historyClearBtn');
+    if (!clearBtn) return;
+    const custId = getActiveCustomerId();
+    const custRecords = getCustomerSavedOrders(custId);
+
+    if (custRecords.length === 0) {
+      clearBtn.disabled = true;
+      clearBtn.title = 'ไม่มีรายการประวัติคำสั่งซื้อ';
+      return;
+    }
+
+    if (checkedHistoryOrderIds.size === 0) {
+      const hasAnyClearable = custRecords.some(r => isOrderClearableByStatus(r));
+      clearBtn.disabled = !hasAnyClearable;
+      clearBtn.title = hasAnyClearable
+        ? 'ติ๊กเลือกรายการที่ต้องการล้าง (เฉพาะสถานะ จัดส่ง หรือ ยกเลิก)'
+        : 'กดเคลียร์ไม่ได้ หากออร์เดอร์ยังไม่เป็นสถานะ จัดส่ง หรือ ยกเลิก';
+      return;
+    }
+
+    const checkedRecords = custRecords.filter(r =>
+      checkedHistoryOrderIds.has(String(r.id || r.orderId || '').trim())
+    );
+    const hasBlockedItem = checkedRecords.some(r => !isOrderClearableByStatus(r));
+    clearBtn.disabled = checkedRecords.length === 0 || hasBlockedItem;
+    clearBtn.title = hasBlockedItem
+      ? 'กดเคลียร์ไม่ได้ หากออร์เดอร์ยังไม่เป็นสถานะ จัดส่ง หรือ ยกเลิก'
+      : 'ล้างรายการที่เลือก';
+  }
+
   function toggleHistoryCheckbox(orderId, checked) {
     const key = String(orderId || '').trim();
     if (!key) return;
@@ -4046,6 +4232,7 @@
       checkedHistoryOrderIds.delete(key);
     }
     setValidationNote('', 'historyClearNote');
+    updateHistoryClearButtonState();
   }
 
   function getSelectedHistoryRecords(custRecords = []) {
@@ -4170,6 +4357,7 @@
       selectedHistoryIndex = 0;
       checkedHistoryOrderIds.clear();
       currentReceiptDataUrl = '';
+      updateHistoryClearButtonState();
       return;
     }
 
@@ -4268,6 +4456,7 @@
               </button>
               ${renderOrderStatusStackHtml(record)}
               ${renderOrderCancelActionHtml(record, idx)}
+              ${renderOrderReorderActionHtml(record, idx)}
             </div>
           </div>
         </div>
@@ -4275,6 +4464,7 @@
     }).join('');
 
     detailBox.innerHTML = `<div class="history-record-list">${cardsHtml}</div>`;
+    updateHistoryClearButtonState();
   }
 
   function getOrderCreatedTimestampMs(record = {}) {
@@ -4343,7 +4533,7 @@
     return st.includes('ยกเลิก') || st.includes('cancel');
   }
 
-  function canCancelOrderWithinOneHour(record = {}) {
+  function canCancelOrderWithinThirtyMinutes(record = {}) {
     if (isOrderCancelled(record)) return false;
     const flags = parseOrderStageFlags(record);
     if (flags.billed || flags.shipped) return false;
@@ -4358,9 +4548,9 @@
     }
     const flags = parseOrderStageFlags(record);
     const createdMs = getOrderCreatedTimestampMs(record);
-    const isExpiredOverOneHour = createdMs > 0 && ((Date.now() - createdMs) > ORDER_CANCEL_WINDOW_MS);
+    const isExpiredOverThirtyMinutes = createdMs > 0 && ((Date.now() - createdMs) > ORDER_CANCEL_WINDOW_MS);
 
-    if (isExpiredOverOneHour) {
+    if (isExpiredOverThirtyMinutes) {
       return '';
     }
 
@@ -4385,12 +4575,86 @@
         class="action-small-btn history-cancel-btn"
         style="flex-shrink:0;"
         onclick="event.stopPropagation(); cancelOrderFromHistory(${idx})"
-        title="ยกเลิกออร์เดอร์ (ภายใน 1 ชม. นับจากเวลาสั่ง)"
+        title="ยกเลิกออร์เดอร์ (ภายใน 30 นาที นับจากเวลาสั่ง)"
       >
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span>Cancel</span>
       </button>
     `;
+  }
+
+
+  function canReorderHistoryRecord(record = {}) {
+    if (isOrderCancelled(record)) return true;
+    const flags = parseOrderStageFlags(record);
+    if (flags.shipped) return true;
+    const statusText = String(record.status || record.orderStatus || record.stage || '').trim();
+    return statusText.includes('ยกเลิกแล้ว') || statusText.includes('จัดส่งแล้ว');
+  }
+
+  function renderOrderReorderActionHtml(record = {}, idx = 0) {
+    const allowed = canReorderHistoryRecord(record);
+    return `
+      <button
+        type="button"
+        class="action-small-btn history-reorder-btn"
+        style="flex-shrink:0;"
+        ${allowed ? `onclick="event.stopPropagation(); reorderFromHistory(${idx})"` : 'disabled'}
+        title="${allowed ? 'สั่งซื้อรายการนี้อีกครั้ง' : 'สั่งซื้ออีกครั้งได้เมื่อออร์เดอร์ยกเลิกแล้วหรือจัดส่งแล้ว'}"
+      >
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>สั่งซื้ออีกครั้ง</span>
+      </button>
+    `;
+  }
+
+  function reorderFromHistory(idx = 0) {
+    const custId = getActiveCustomerId();
+    const records = getCustomerSavedOrders(custId);
+    const record = records[idx];
+    if (!record || !canReorderHistoryRecord(record)) return;
+
+    const totals = computeRecordTotals(record);
+    const historyItems = Array.isArray(totals.items) ? totals.items : [];
+    if (historyItems.length === 0) {
+      setValidationNote('ไม่พบรายการสินค้าในออร์เดอร์นี้สำหรับสั่งซื้ออีกครั้ง', 'historyClearNote');
+      return;
+    }
+
+    ensureProductKeys();
+    cartQuantities = {};
+
+    historyItems.forEach(hItem => {
+      const targetCode = String(hItem.code || '').trim();
+      const targetBarcode = String(hItem.barcode || '').trim();
+      const targetName = String(hItem.name || '').trim();
+      const qtyVal = Math.max(0, Number(hItem.orderedQty ?? hItem.qty ?? 0));
+      if (qtyVal <= 0) return;
+
+      let matchedProduct = productsData.find(p => targetCode && getItemCode(p) === targetCode);
+      if (!matchedProduct && targetBarcode && targetBarcode !== '-') {
+        matchedProduct = productsData.find(p => String(p.barcode || '').trim() === targetBarcode);
+      }
+      if (!matchedProduct && targetName) {
+        matchedProduct = productsData.find(p => String(p.name || '').trim() === targetName);
+      }
+
+      if (matchedProduct && matchedProduct._cardKey) {
+        cartQuantities[matchedProduct._cardKey] = (cartQuantities[matchedProduct._cardKey] || 0) + qtyVal;
+      }
+    });
+
+    closeAllCustomDropdowns();
+    setValidationNote('', 'historyClearNote');
+    document.getElementById('historyScreen')?.classList.remove('active');
+    document.getElementById('summaryScreen')?.classList.remove('active');
+    document.getElementById('orderScreen').style.display = 'flex';
+    renderProducts();
+    calculateTotal();
+    if (typeof openCartScreen === 'function') {
+      openCartScreen();
+    }
+    window.scrollTo(0, 0);
   }
 
   let pendingCancelOrderContext = null;
@@ -4410,7 +4674,7 @@
     if (!orderId) return;
 
     const flags = parseOrderStageFlags(record);
-    if (flags.billed || flags.shipped || !canCancelOrderWithinOneHour(record)) {
+    if (flags.billed || flags.shipped || !canCancelOrderWithinThirtyMinutes(record)) {
       renderSavedHistoryList(recordIdx);
       return;
     }
@@ -4600,19 +4864,21 @@
 
           <div class="inv-section-title">สินค้าที่ทำการสั่งซื้อ</div>
 
-          <table class="inv-items-table">
-            <thead>
-              <tr>
-                <th>คำอธิบายสินค้า</th>
-                <th class="num">ราคา/หน่วย</th>
-                <th class="center">จำนวน</th>
-                <th class="num">รวมเงิน</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
-          </table>
+          <div class="invoice-table-scroll">
+            <table class="inv-items-table">
+              <thead>
+                <tr>
+                  <th>คำอธิบายสินค้า</th>
+                  <th class="num">ราคา/หน่วย</th>
+                  <th class="center">จำนวน</th>
+                  <th class="num">รวมเงิน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
 
           <div class="inv-summary-box">
             <div class="inv-summary-row">
@@ -4926,16 +5192,15 @@
       return;
     }
 
-    const eligibleToRemove = checkedRecords.filter(r => isOrderClearableByStatus(r));
-    const skippedCount = checkedRecords.length - eligibleToRemove.length;
-
-    if (eligibleToRemove.length === 0) {
-      setValidationNote('ล้างได้เฉพาะออร์เดอร์ที่สถานะเป็น จัดส่ง หรือ ยกเลิก เท่านั้น', 'historyClearNote');
+    const notClearableRecords = checkedRecords.filter(r => !isOrderClearableByStatus(r));
+    if (notClearableRecords.length > 0) {
+      setValidationNote('กดเคลียร์ไม่ได้ หากออร์เดอร์ยังไม่เป็นสถานะ จัดส่ง หรือ ยกเลิก', 'historyClearNote');
+      updateHistoryClearButtonState();
       return;
     }
 
     const removeSet = new Set(
-      eligibleToRemove.map(r => String(r.id || r.orderId || '').trim()).filter(Boolean)
+      checkedRecords.map(r => String(r.id || r.orderId || '').trim()).filter(Boolean)
     );
     const remaining = getAllSavedOrders().filter(rec => {
       const recCust = String(rec.custId || '').trim().toLowerCase();
@@ -4948,15 +5213,7 @@
     removeSet.forEach(id => checkedHistoryOrderIds.delete(id));
     setAllSavedOrders(remaining);
     renderSavedHistoryList(0);
-
-    if (skippedCount > 0) {
-      setValidationNote(
-        `ล้างรายการที่เลือกแล้ว ${eligibleToRemove.length} รายการ (ข้าม ${skippedCount} รายการที่ยังไม่เป็นสถานะ จัดส่ง หรือ ยกเลิก)`,
-        'historyClearNote'
-      );
-    } else {
-      setValidationNote('', 'historyClearNote');
-    }
+    setValidationNote('', 'historyClearNote');
 
     const custName = document.getElementById('custName')?.value.trim() || '';
     const customerHistorySync = buildCustomerHistorySyncPayload(custId, custName);
@@ -5651,7 +5908,12 @@
     const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
 
     document.getElementById('sumCustomerInfo').textContent = `${custId}  |   ${custName}`;
-    document.getElementById('sumCountTotal').textContent = `สินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
+    const sumCountSubEl = document.getElementById('sumCountSub');
+    if (sumCountSubEl) {
+      sumCountSubEl.textContent = `${items.length} รายการ | ${totalQty} ชิ้น`;
+    } else {
+      document.getElementById('sumCountTotal').innerHTML = `<div class="summary-count-title">สินค้าทั้งหมด</div><div class="summary-count-sub">${items.length} รายการ | ${totalQty} ชิ้น</div>`;
+    }
     document.getElementById('sumMoneyTotal').textContent = `Total : ${formatMoney2(totalMoney)}`;
 
     document.getElementById('summaryItemsList').innerHTML = items.map(item => `
@@ -5959,104 +6221,55 @@
       if (tsA && tsB && tsA !== tsB) return tsB - tsA;
       return String(b.id).localeCompare(String(a.id));
     });
-    setAllSavedOrders(merged.slice(0, 100));
+
+    setAllSavedOrders(merged.slice(0, 150));
     return merged;
   }
 
-  async function syncOrdersFromServer(custId = getActiveCustomerId()) {
-    const cleanCust = String(custId || '').trim();
-    if (!cleanCust) return;
-    activeSessionToken = getOrCreateSessionToken(cleanCust);
-
+  async function syncOrdersFromServer(custId) {
+    const cleanId = String(custId || getActiveCustomerId() || '').trim();
+    if (!cleanId) return;
     try {
-      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanCust)}&historySheet=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&sessionToken=${encodeURIComponent(activeSessionToken)}&_t=${Date.now()}`;
-      const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      const url = `${APPS_SCRIPT_URL}?action=getOrders&custId=${encodeURIComponent(cleanId)}&historySheet=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&_t=${Date.now()}`;
+      const res = await fetch(url);
       if (!res.ok) return;
-      const text = await res.text();
-      let data = null;
-      try {
-        data = JSON.parse(text);
-      } catch (_) {
-        const match = text.match(/^[\w$]+\(([\s\S]*)\);?\s*$/);
-        if (match && match[1]) {
-          data = JSON.parse(match[1]);
-        }
-      }
-      if (!data) return;
+      const json = await res.json();
+      const ordersList = Array.isArray(json?.orders)
+        ? json.orders
+        : (Array.isArray(json?.data?.orders) ? json.data.orders : null);
 
-      const hasCustomerHistorySheetField = Boolean(
-        data && typeof data === 'object' && !Array.isArray(data) && (
-          Object.prototype.hasOwnProperty.call(data, 'customerHistory') ||
-          Object.prototype.hasOwnProperty.call(data, 'historyCell') ||
-          Object.prototype.hasOwnProperty.call(data, 'history') ||
-          Object.prototype.hasOwnProperty.call(data, 'customerRowFound')
-        )
-      );
+      const sheetHistoryRaw = json?.customerHistory ?? json?.historyCell ?? json?.data?.customerHistory ?? json?.data?.historyCell;
+      const sheetHistoryOrders = sheetHistoryRaw !== undefined
+        ? parseHistoryEntriesFromSheetCell(sheetHistoryRaw, cleanId, document.getElementById('custName')?.value || '')
+        : [];
 
-      let list = [];
-      let isAuthoritativeSheetSync = false;
+      const hasAuthoritativeHistory = Array.isArray(ordersList) || sheetHistoryRaw !== undefined;
+      if (hasAuthoritativeHistory) {
+        const mergedSource = Array.isArray(ordersList) && ordersList.length > 0
+          ? ordersList
+          : sheetHistoryOrders;
 
-      if (hasCustomerHistorySheetField) {
-        isAuthoritativeSheetSync = true;
-        const custName = document.getElementById('custName')?.value.trim() || '';
-        const rawCell = data.customerHistory ?? data.historyCell ?? data.history ?? '';
-        list = parseHistoryEntriesFromSheetCell(rawCell, cleanCust, custName);
-      } else {
-        list = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
-        if (Array.isArray(data?.orders)) {
-          isAuthoritativeSheetSync = true;
-        }
-      }
-
-      if (isAuthoritativeSheetSync || list.length > 0) {
-        const merged = mergeAndSaveOrders(list, cleanCust, { authoritative: isAuthoritativeSheetSync });
+        mergeAndSaveOrders(mergedSource, cleanId, { authoritative: true });
         if (document.getElementById('historyScreen')?.classList.contains('active')) {
           renderSavedHistoryList(selectedHistoryIndex);
         }
         if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
-          const updatedInvRec = merged.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
-          if (updatedInvRec) {
-            renderInvoiceContent(updatedInvRec);
-          } else if (isAuthoritativeSheetSync) {
-            closeInvoiceScreen();
+          const updatedRecord = getCustomerSavedOrders(cleanId).find(
+            r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId
+          );
+          if (updatedRecord) {
+            renderInvoiceContent(updatedRecord);
           }
         }
       }
     } catch (_) {}
   }
 
-  window.addEventListener('storage', (event) => {
-    if (event.key === SAVED_ORDERS_KEY || event.key === REMEMBER_CUST_KEY) {
-      updateSavedCountBadge();
-      if (document.getElementById('historyScreen')?.classList.contains('active')) {
-        renderSavedHistoryList(selectedHistoryIndex);
-      }
-      if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
-        const records = getCustomerSavedOrders(getActiveCustomerId());
-        const updatedInvRec = records.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
-        if (updatedInvRec) {
-          renderInvoiceContent(updatedInvRec);
-        }
-      }
-    }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-      syncOrdersFromServer(getActiveCustomerId());
-    }
-  });
-
-  setInterval(() => {
-    if (document.visibilityState === 'visible' && getActiveCustomerId()) {
-      syncOrdersFromServer(getActiveCustomerId());
-    }
-  }, 15000);
-
-  /* ================= หน้าตะกร้าสินค้า ================= */
   function openCartScreen() {
     closeAllCustomDropdowns();
+    setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'cartValidationNote');
+    previousActiveScreen = detectCurrentVisibleScreen();
     renderCartScreen();
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('orderScreen').style.display = 'none';
@@ -6077,118 +6290,6 @@
     window.scrollTo(0, 0);
   }
 
-  function getSelectedCartEntries() {
-    ensureProductKeys();
-    return Object.entries(cartQuantities)
-      .filter(([, qty]) => qty > 0)
-      .map(([cardKey, qty]) => {
-        const p = productsData.find(item => item._cardKey === cardKey || getItemCode(item) === String(cardKey)) || {};
-        const code = getItemCode(p) || String(p.barcode || cardKey);
-        const price = Number(p.price || 0);
-        const rawImg = p.image || p.img || p.imageUrl || p.pic || '';
-        return {
-          cardKey,
-          code,
-          barcode: p.barcode || '-',
-          name: p.name || '',
-          price,
-          qty,
-          unit: p.unit || 'ชิ้น',
-          subtotal: price * qty,
-          imgSrc: formatImageUrl(rawImg)
-        };
-      });
-  }
-
-  function renderCartScreen() {
-    const items = getSelectedCartEntries();
-    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
-    const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
-
-    const countEl = document.getElementById('cartCountTotal');
-    const moneyEl = document.getElementById('cartMoneyTotal');
-    const listEl = document.getElementById('cartItemsList');
-
-    if (countEl) {
-      countEl.textContent = `สินค้าทั้งหมด ${totalQty} ชิ้น | ${items.length} รายการ`;
-    }
-    if (moneyEl) {
-      moneyEl.textContent = formatMoney2(totalMoney);
-    }
-    if (!listEl) return;
-
-    if (items.length === 0) {
-      listEl.innerHTML = `<div class="status-text">ยังไม่มีสินค้าในตะกร้า</div>`;
-      return;
-    }
-
-    listEl.innerHTML = items.map(item => `
-      <div class="cart-item-card" data-card-key="${escapeHtml(item.cardKey)}">
-        <img
-          class="cart-item-thumb"
-          src="${item.imgSrc}"
-          referrerpolicy="no-referrer"
-          alt="${escapeHtml(item.name)}"
-          onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
-        >
-        <div class="cart-item-info">
-          <div class="cart-item-name">${escapeHtml(item.name)}</div>
-          <div class="cart-item-meta">รหัส: ${escapeHtml(item.code)} | ${formatMoney2(item.price)} / ${escapeHtml(item.unit)}</div>
-          <div class="cart-item-sub">รวม: ${formatMoney2(item.subtotal)}</div>
-        </div>
-        <div class="cart-item-controls">
-          <div class="cart-qty-row">
-            <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeCartItemQty('${escapeHtml(item.cardKey)}', -1)">-</button>
-            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="qty-input" value="${item.qty}" onchange="setCartItemQtyFromInput('${escapeHtml(item.cardKey)}', this.value)" onblur="setCartItemQtyFromInput('${escapeHtml(item.cardKey)}', this.value)">
-            <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeCartItemQty('${escapeHtml(item.cardKey)}', 1)">+</button>
-          </div>
-          <button type="button" class="cart-remove-btn" onclick="removeCartItem('${escapeHtml(item.cardKey)}')" title="ลบรายการนี้">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-            <span>ลบ</span>
-          </button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function changeCartItemQty(cardKey, delta) {
-    if (!cardKey) return;
-    const current = Number(cartQuantities[cardKey] || 0);
-    const nextQty = Math.max(0, current + delta);
-    if (nextQty > 0) {
-      cartQuantities[cardKey] = nextQty;
-      if (delta > 0) playCoinSound();
-    } else {
-      delete cartQuantities[cardKey];
-    }
-    setValidationNote('', 'cartValidationNote');
-    renderProducts();
-    calculateTotal();
-  }
-
-  function setCartItemQtyFromInput(cardKey, rawVal) {
-    if (!cardKey) return;
-    const digitsOnly = String(rawVal || '').replace(/[^0-9]/g, '');
-    const parsed = digitsOnly === '' ? 0 : parseInt(digitsOnly, 10);
-    const safeQty = Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
-    if (safeQty > 0) {
-      cartQuantities[cardKey] = safeQty;
-    } else {
-      delete cartQuantities[cardKey];
-    }
-    setValidationNote('', 'cartValidationNote');
-    renderProducts();
-    calculateTotal();
-  }
-
-  function removeCartItem(cardKey) {
-    if (!cardKey) return;
-    delete cartQuantities[cardKey];
-    setValidationNote('', 'cartValidationNote');
-    renderProducts();
-    calculateTotal();
-  }
-
   function confirmFromCartScreen() {
     const items = getSelectedItems();
     if (items.length === 0) {
@@ -6196,8 +6297,136 @@
       return;
     }
     setValidationNote('', 'cartValidationNote');
+    document.getElementById('cartScreen').classList.remove('active');
     openSummaryScreen();
   }
+
+  function changeCartItemQty(cardKey, delta) {
+    if (!cardKey) return;
+    const currentVal = Number(cartQuantities[cardKey] || 0);
+    const nextQty = Math.max(0, currentVal + delta);
+    if (nextQty > 0) {
+      cartQuantities[cardKey] = nextQty;
+      if (delta > 0) playCoinSound();
+    } else {
+      delete cartQuantities[cardKey];
+    }
+    calculateTotal();
+  }
+
+  function handleCartItemInput(cardKey, inputEl) {
+    if (!cardKey || !inputEl) return;
+    const digitsOnly = String(inputEl.value || '').replace(/[^0-9]/g, '');
+    const parsed = digitsOnly === '' ? 0 : parseInt(digitsOnly, 10);
+    const safeQty = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    if (safeQty > 0) {
+      cartQuantities[cardKey] = safeQty;
+    } else {
+      delete cartQuantities[cardKey];
+    }
+    const totalEl = document.getElementById('totalAmount');
+    const items = getSelectedItems();
+    const totalMoney = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+    if (totalEl) totalEl.value = formatMoney2(totalMoney);
+    const cartBadge = document.getElementById('cartCountBadge');
+    if (cartBadge) cartBadge.textContent = String(totalQty);
+    const subEl = document.getElementById('cartCountSub');
+    if (subEl) subEl.textContent = `${items.length} รายการ | ${totalQty} ชิ้น`;
+    const moneyEl = document.getElementById('cartMoneyTotal');
+    if (moneyEl) moneyEl.textContent = formatMoney2(totalMoney);
+    const p = productsData.find(item => item._cardKey === cardKey || getItemCode(item) === String(cardKey)) || {};
+    const cardSubEl = inputEl.closest('.cart-item-card')?.querySelector('.cart-item-sub');
+    if (cardSubEl) cardSubEl.textContent = formatMoney2(Number(p.price || 0) * safeQty);
+  }
+
+  function removeCartItem(cardKey) {
+    if (!cardKey) return;
+    delete cartQuantities[cardKey];
+    calculateTotal();
+  }
+
+  function renderCartScreen() {
+    ensureProductKeys();
+    const entries = Object.entries(cartQuantities).filter(([, qty]) => Number(qty) > 0);
+    const listEl = document.getElementById('cartItemsList');
+    const subEl = document.getElementById('cartCountSub');
+    const moneyEl = document.getElementById('cartMoneyTotal');
+
+    let totalQty = 0;
+    let totalMoney = 0;
+
+    const rows = entries.map(([cardKey, qty]) => {
+      const p = productsData.find(item => item._cardKey === cardKey || getItemCode(item) === String(cardKey)) || {};
+      const code = getItemCode(p) || String(p.barcode || cardKey);
+      const barcode = p.barcode || '-';
+      const price = Number(p.price || 0);
+      const unit = p.unit || 'ชิ้น';
+      const safeQty = Math.floor(Number(qty) || 0);
+      const subtotal = price * safeQty;
+      const rawImg = p.image || p.img || p.imageUrl || p.pic || '';
+      const imgSrc = formatImageUrl(rawImg);
+
+      totalQty += safeQty;
+      totalMoney += subtotal;
+
+      return `
+        <div class="cart-item-card" data-card-key="${escapeHtml(cardKey)}">
+          <button type="button" class="cart-remove-corner-btn" onclick="removeCartItem('${escapeHtml(cardKey)}')" title="ลบรายการนี้">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <img class="cart-item-thumb" src="${imgSrc}" referrerpolicy="no-referrer" alt="${escapeHtml(p.name || '')}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${escapeHtml(p.name || '-')}</div>
+            <div class="cart-item-meta">${escapeHtml(code)} | ${escapeHtml(barcode)} • ${formatMoney2(price)} / ${escapeHtml(unit)}</div>
+            <div class="cart-item-bottom-row">
+              <div class="cart-item-sub">${formatMoney2(subtotal)}</div>
+              <div class="cart-qty-row">
+                <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeCartItemQty('${escapeHtml(cardKey)}', -1)">-</button>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="qty-input" value="${safeQty}" oninput="handleCartItemInput('${escapeHtml(cardKey)}', this)" onblur="renderCartScreen()">
+                <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="changeCartItemQty('${escapeHtml(cardKey)}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    if (subEl) subEl.textContent = `${entries.length} รายการ | ${totalQty} ชิ้น`;
+    if (moneyEl) moneyEl.textContent = formatMoney2(totalMoney);
+
+    if (!listEl) return;
+    if (rows.length === 0) {
+      listEl.innerHTML = `<div class="status-text">ยังไม่มีสินค้าที่เลือกในตะกร้า</div>`;
+    } else {
+      listEl.innerHTML = rows.join('');
+    }
+  }
+
+  let autoSyncTimer = null;
+
+  function startAutoOrderSync() {
+    if (autoSyncTimer) clearInterval(autoSyncTimer);
+    autoSyncTimer = setInterval(() => {
+      const custId = getActiveCustomerId();
+      if (!custId) return;
+      const isHistoryOpen = document.getElementById('historyScreen')?.classList.contains('active');
+      const isInvoiceOpen = document.getElementById('invoiceScreen')?.classList.contains('active');
+      if (isHistoryOpen || isInvoiceOpen) {
+        syncOrdersFromServer(custId);
+      }
+    }, 10000);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      const custId = getActiveCustomerId();
+      if (custId) syncOrdersFromServer(custId);
+    }
+  });
+
+  startAutoOrderSync();
 </script>
+
 </body>
 </html>
