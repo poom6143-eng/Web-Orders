@@ -3702,6 +3702,76 @@
   let productsData = [];
   let customersData = [];
   let cartQuantities = {};
+  const DRAFT_CART_KEY = 'order_app_draft_cart_v1';
+
+  function getDraftCartStorage() {
+    try {
+      const raw = localStorage.getItem(DRAFT_CART_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDraftCartForCustomer(custId = getActiveCustomerId()) {
+    const cleanCust = String(custId || '').trim();
+    if (!cleanCust) return;
+    try {
+      const store = getDraftCartStorage();
+      const cleanQuantities = {};
+      Object.entries(cartQuantities || {}).forEach(([k, v]) => {
+        const q = Math.floor(Number(v || 0));
+        if (q > 0) cleanQuantities[k] = q;
+      });
+
+      if (Object.keys(cleanQuantities).length > 0) {
+        store[cleanCust] = {
+          updatedAt: Date.now(),
+          quantities: cleanQuantities
+        };
+      } else {
+        delete store[cleanCust];
+      }
+      localStorage.setItem(DRAFT_CART_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function restoreDraftCartForCustomer(custId = getActiveCustomerId()) {
+    const cleanCust = String(custId || '').trim();
+    if (!cleanCust) return false;
+    const store = getDraftCartStorage();
+    const entry = store[cleanCust];
+    if (!entry || !entry.quantities || typeof entry.quantities !== 'object') {
+      cartQuantities = {};
+      return false;
+    }
+
+    ensureProductKeys();
+    const validKeys = new Set(productsData.map((p, i) => getItemCardKey(p, i)));
+    const restored = {};
+
+    Object.entries(entry.quantities).forEach(([k, v]) => {
+      const q = Math.floor(Number(v || 0));
+      if (q > 0 && (validKeys.size === 0 || validKeys.has(k))) {
+        restored[k] = q;
+      }
+    });
+
+    cartQuantities = restored;
+    return Object.keys(restored).length > 0;
+  }
+
+  function clearDraftCartForCustomer(custId = getActiveCustomerId()) {
+    const cleanCust = String(custId || '').trim();
+    if (!cleanCust) return;
+    try {
+      const store = getDraftCartStorage();
+      delete store[cleanCust];
+      localStorage.setItem(DRAFT_CART_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
   let dataLoadedPromise = null;
   let activeLoggedInCustId = '';
   let activeSessionToken = '';
@@ -3864,6 +3934,7 @@
     }
 
     cartQuantities = {};
+    clearDraftCartForCustomer();
     setValidationNote('', 'orderValidationNote');
     calculateTotal();
 
@@ -4190,6 +4261,9 @@
       localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(list));
     } catch (_) {}
     updateSavedCountBadge();
+    restoreDraftCartForCustomer(canonicalId);
+    renderProducts();
+    calculateTotal();
   }
 
   function getCustomerSavedOrders(custId = getActiveCustomerId()) {
@@ -6296,6 +6370,7 @@
     }
 
     updateConfirmButtonsState(itemCount > 0);
+    saveDraftCartForCustomer();
     return { total, totalQty, itemCount };
   }
 
@@ -6721,6 +6796,7 @@
     document.getElementById('successModal').classList.remove('active');
 
     cartQuantities = {};
+    clearDraftCartForCustomer();
     document.getElementById('searchProduct').value = '';
     const catSelect = document.getElementById('categorySelect');
     if (catSelect) {
