@@ -3966,7 +3966,7 @@
       btn.classList.add('is-syncing');
     }
     try {
-      await Promise.all([
+      await Promise.All([
         loadProductCatalog(true),
         loadOrders()
       ]);
