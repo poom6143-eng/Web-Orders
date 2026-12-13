@@ -3501,7 +3501,7 @@
     }
     const countSpan = document.getElementById('selectAllCountText');
     if (countSpan) {
-      countSpan.textContent = `ติ๊กทั้งหมด (${selectedOrderIds.size})`;
+      countSpan.textContent = `All (${selectedOrderIds.size})`;
     }
     const deliverBtn = document.getElementById('historyDeliverBtn');
     if (deliverBtn) {
@@ -5687,7 +5687,7 @@
             ${allCompletedSelected ? 'checked' : ''}
             onchange="toggleSelectAllHistory(this.checked)"
           >
-          <span id="selectAllCountText">ติ๊กทั้งหมด (${selectedOrderIds.size})</span>
+          <span id="selectAllCountText">all (${selectedOrderIds.size})</span>
         </label>
         <div class="history-btns-group">
           <button type="button" class="history-save-btn" onclick="saveSelectedHistoryOrders()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>เซฟ</span></button>
