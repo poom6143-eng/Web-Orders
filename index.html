@@ -4261,9 +4261,6 @@
       localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(list));
     } catch (_) {}
     updateSavedCountBadge();
-    restoreDraftCartForCustomer(canonicalId);
-    renderProducts();
-    calculateTotal();
   }
 
   function getCustomerSavedOrders(custId = getActiveCustomerId()) {
@@ -5847,6 +5844,9 @@
     clearMissingHighlight('deliveryType', 'deliveryTypeBox');
     updateRedFieldColors();
     updateSavedCountBadge();
+    restoreDraftCartForCustomer(canonicalId);
+    renderProducts();
+    calculateTotal();
   }
 
   function logoutToLogin() {
