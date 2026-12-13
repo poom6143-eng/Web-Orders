@@ -528,6 +528,8 @@
     .tab-btn.active { border-color: var(--ink-dark); box-shadow: 0 2px 6px rgba(16,37,56,.12); }
     .tab-btn.completed-tab { background: var(--lotus-green); color: #fff; }
     .tab-btn.completed-tab.active { border-color: #fff; }
+    .tab-btn.history-tab { background: #1e293b; color: #fff; }
+    .tab-btn.history-tab.active { border-color: #fff; box-shadow: 0 2px 6px rgba(16,37,56,.2); }
     .tab-btn.add-prod-tab { background: var(--ink-dark); color: #fff; }
     .tab-btn.add-prod-tab.active { border-color: #fff; box-shadow: 0 2px 6px rgba(16,37,56,.2); }
 
@@ -546,6 +548,7 @@
       display: inline-block;
     }
     .completed-tab .badge-count { background: var(--ink-dark); }
+    .history-tab .badge-count { background: var(--lotus-yellow); color: var(--ink-dark); }
 
     .container {
       width: 100%;
@@ -667,6 +670,7 @@
     .fullscreen-detail-mode .user-bar,
     .fullscreen-detail-mode #mainPanel > .summary-strip,
     .fullscreen-detail-mode #mainPanel > .order-search-bar,
+    .fullscreen-detail-mode #mainPanel > .history-action-bar,
     .fullscreen-detail-mode .order-card:not(.detail-focused-card) {
       display: none !important;
     }
@@ -1196,6 +1200,10 @@
     .order-card.done-card {
       background: #f3fbf8;
       border-color: var(--lotus-green);
+    }
+    .order-card.history-card {
+      background: #f8fafc;
+      border-color: #94a3b8;
     }
 
     .order-card-main-row {
@@ -1765,9 +1773,9 @@
         display: none;
       }
       .tab-btn {
-        font-size: 11.5px;
-        padding: 0 8px;
-        gap: 4px;
+        font-size: 11px;
+        padding: 0 7px;
+        gap: 3px;
         border-radius: 7px;
         height: 36px;
         min-height: 36px;
@@ -1804,11 +1812,11 @@
         border-radius: 8px;
       }
       .yellow-logout-btn {
-        font-size: 11.5px;
-        padding: 0 8px;
+        font-size: 11px;
+        padding: 0 7px;
         height: 36px;
         min-height: 36px;
-        gap: 4px;
+        gap: 3px;
       }
       .panel-card {
         padding: 10px;
@@ -1977,10 +1985,23 @@
       }
     }
 
-    @media (max-width: 375px) {
+    @media (max-width: 390px) {
       .tab-btn {
-        font-size: 10.5px;
+        font-size: 10px;
+        padding: 0 5px;
+        gap: 2px;
+      }
+      .yellow-logout-btn {
+        font-size: 10px;
         padding: 0 6px;
+        gap: 2px;
+      }
+      .badge-count {
+        font-size: 9px;
+        min-width: 14px;
+        height: 14px;
+        line-height: 14px;
+        padding: 0 3px;
       }
       .order-card-main-row {
         gap: 6px;
@@ -2002,15 +2023,15 @@
         line-height: 1.45;
       }
       .top-header {
-        padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 7px;
-        gap: 5px;
+        padding: calc(7px + env(safe-area-inset-top, 0px)) 6px 7px;
+        gap: 4px;
         box-shadow: 0 2px 8px rgba(16, 37, 56, 0.08);
       }
       .tab-btn {
         height: 36px;
         min-height: 36px;
-        padding: 0 9px;
-        font-size: 11.5px;
+        padding: 0 7px;
+        font-size: 11px;
         border-radius: 8px;
       }
       .user-bar {
@@ -2030,8 +2051,8 @@
       .yellow-logout-btn {
         height: 36px;
         min-height: 36px;
-        padding: 0 9px;
-        font-size: 11.5px;
+        padding: 0 7px;
+        font-size: 11px;
         border-radius: 8px;
       }
       .panel-card {
@@ -2539,25 +2560,25 @@
         gap: 3px;
       }
       .yellow-logout-btn {
-        padding: 0 6px;
+        padding: 0 5px;
         height: 34px;
         min-height: 34px;
-        font-size: 10px;
-        gap: 3px;
+        font-size: 9.5px;
+        gap: 2px;
       }
       .tab-btn {
-        padding: 0 6px;
+        padding: 0 5px;
         height: 34px;
         min-height: 34px;
-        font-size: 10px;
-        gap: 3px;
+        font-size: 9.5px;
+        gap: 2px;
       }
       .badge-count {
-        padding: 0 4px;
-        min-width: 15px;
-        height: 15px;
-        line-height: 15px;
-        font-size: 9.5px;
+        padding: 0 3px;
+        min-width: 14px;
+        height: 14px;
+        line-height: 14px;
+        font-size: 9px;
       }
       .order-card-main-row {
         flex-direction: column;
@@ -2780,6 +2801,11 @@
           <span>จัดแล้ว</span>
           <span class="badge-count" id="completedCountBadge">0</span>
         </button>
+        <button type="button" class="tab-btn history-tab" id="tabPickHistory" onclick="switchTab('pickHistory')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>ประวัติการหยิบ</span>
+          <span class="badge-count" id="pickHistoryCountBadge">0</span>
+        </button>
       </div>
     </header>
 
@@ -2865,6 +2891,7 @@
   let refreshIntervalId = null;
 
   let allOrders = [];
+  let pickHistoryOrders = [];
   let activeTab = 'pending';
   let expandedOrderId = null;
   let localScanState = {};
@@ -3084,6 +3111,7 @@
     await stopCameraScanner();
     setStoredAuthUser(null);
     allOrders = [];
+    pickHistoryOrders = [];
     expandedOrderId = null;
     selectedOrderIds.clear();
     const inp = document.getElementById('loginUserInput');
@@ -3478,6 +3506,117 @@
     } catch (_) {}
   }
 
+  function getSavedPickHistorySnapshots() {
+    try {
+      const raw = safeGetStorage(localStorage, LOCAL_HISTORY_SAVED_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function upsertSavedPickHistoryOrders(ordersList, actionLabel = 'จัดสินค้าเรียบร้อย') {
+    if (!Array.isArray(ordersList) || ordersList.length === 0) return;
+    try {
+      const snapshots = getSavedPickHistorySnapshots();
+      snapshots.unshift({
+        savedAt: new Date().toISOString(),
+        savedBy: currentLoggedInUser || '',
+        actionLabel,
+        count: ordersList.length,
+        orders: ordersList.map(o => ({
+          ...o,
+          carrierPhone: getOrderCourier(o) || o.carrierPhone || '',
+          pickedAt: o.pickedAt || new Date().toISOString(),
+          pickedBy: o.pickedBy || currentLoggedInUser || ''
+        }))
+      });
+      safeSetStorage(localStorage, LOCAL_HISTORY_SAVED_KEY, JSON.stringify(snapshots.slice(0, 120)));
+    } catch (_) {}
+  }
+
+  function getCombinedPickHistoryOrders(rawSourceList = []) {
+    const map = new Map();
+    const deletedSet = getDeletedOrderIds();
+
+    const addRecord = (ord, meta = {}) => {
+      const oid = String(ord?.orderId || ord?.order_id || '').trim();
+      if (!oid) return;
+      const merged = {
+        ...ord,
+        orderId: oid,
+        pickedAt: ord?.pickedAt || meta.savedAt || ord?.updatedAt || ord?.orderDate || '',
+        pickedBy: ord?.pickedBy || meta.savedBy || ord?.updatedBy || '',
+        carrierPhone: getOrderCourier(ord) || ord?.carrierPhone || '',
+        historyActionLabel: ord?.historyActionLabel || meta.actionLabel || ''
+      };
+      const existing = map.get(oid);
+      if (!existing) {
+        map.set(oid, merged);
+      } else {
+        map.set(oid, {
+          ...existing,
+          ...merged,
+          itemsJson: merged.itemsJson || existing.itemsJson,
+          carrierPhone: merged.carrierPhone || existing.carrierPhone,
+          pickedAt: merged.pickedAt || existing.pickedAt,
+          pickedBy: merged.pickedBy || existing.pickedBy
+        });
+      }
+    };
+
+    const snapshots = getSavedPickHistorySnapshots();
+    snapshots.forEach(snap => {
+      if (Array.isArray(snap?.orders)) {
+        snap.orders.forEach(o => addRecord(o, {
+          savedAt: snap.savedAt,
+          savedBy: snap.savedBy,
+          actionLabel: snap.actionLabel
+        }));
+      }
+    });
+
+    if (Array.isArray(rawSourceList)) {
+      rawSourceList.forEach(o => {
+        const oid = String(o?.orderId || o?.order_id || '').trim();
+        if (!oid) return;
+        const st = String(o?.status || '').trim();
+        const isHistItem =
+          isOrderCompleted(o) ||
+          isOrderDelivered(o) ||
+          deletedSet.has(oid) ||
+          st === 'จัดสินค้าเรียบร้อย' ||
+          st === 'จัดแล้ว' ||
+          st === 'จัดส่ง' ||
+          st === 'จัดส่งแล้ว' ||
+          st === 'completed' ||
+          st === 'delivered' ||
+          st === 'shipped';
+        if (isHistItem) {
+          addRecord(o);
+        }
+      });
+    }
+
+    return Array.from(map.values()).sort((a, b) => {
+      const ta = Date.parse(a.pickedAt || '') || 0;
+      const tb = Date.parse(b.pickedAt || '') || 0;
+      if (tb !== ta) return tb - ta;
+      return String(b.orderId || '').localeCompare(String(a.orderId || ''));
+    });
+  }
+
+  function findOrderByIdAnywhere(orderId) {
+    const oid = String(orderId || '').trim();
+    if (!oid) return null;
+    return (
+      allOrders.find(o => String(o.orderId || '').trim() === oid) ||
+      pickHistoryOrders.find(o => String(o.orderId || '').trim() === oid) ||
+      null
+    );
+  }
+
   function toggleCardSelection(orderId, checked) {
     playTickSound();
     const oid = String(orderId || '');
@@ -3562,18 +3701,9 @@
       return;
     }
 
-    try {
-      const existingRaw = safeGetStorage(localStorage, LOCAL_HISTORY_SAVED_KEY);
-      const existing = existingRaw ? JSON.parse(existingRaw) : [];
-      const snapshots = Array.isArray(existing) ? existing : [];
-      snapshots.unshift({
-        savedAt: new Date().toISOString(),
-        savedBy: currentLoggedInUser || '',
-        count: targets.length,
-        orders: targets
-      });
-      safeSetStorage(localStorage, LOCAL_HISTORY_SAVED_KEY, JSON.stringify(snapshots));
-    } catch (_) {}
+    upsertSavedPickHistoryOrders(targets, 'เซฟประวัติการหยิบ');
+    pickHistoryOrders = getCombinedPickHistoryOrders([...allOrders, ...pickHistoryOrders]);
+    renderScreen({ keepSearchFocus: true });
 
     await showCenterAlert(`เซฟประวัติการหยิบสินค้าเรียบร้อยแล้ว (${targets.length} ออร์เดอร์)`, { title: 'บันทึกสำเร็จ' });
   }
@@ -3600,6 +3730,16 @@
     }
 
     const targetIds = new Set(targets.map(o => String(o.orderId || '').trim()).filter(Boolean));
+    const deliveredRecords = targets.map(o => ({
+      ...o,
+      status: 'จัดส่ง',
+      carrierPhone: courierUsed,
+      courierPhone: courierUsed,
+      pickedAt: o.pickedAt || new Date().toISOString(),
+      pickedBy: o.pickedBy || currentLoggedInUser || ''
+    }));
+    upsertSavedPickHistoryOrders(deliveredRecords, 'จัดส่งแล้ว');
+
     try {
       const lockedSet = getLockedCompletedIds();
       targetIds.forEach(oid => {
@@ -3616,6 +3756,7 @@
     }
 
     allOrders = allOrders.filter(o => !targetIds.has(String(o.orderId || '').trim()));
+    pickHistoryOrders = getCombinedPickHistoryOrders([...allOrders, ...deliveredRecords, ...pickHistoryOrders]);
     playBeep(true);
     renderScreen({ keepSearchFocus: true });
 
@@ -3747,6 +3888,19 @@
     }
 
     return str;
+  }
+
+  function formatPickedTimestamp(rawIso) {
+    const str = String(rawIso || '').trim();
+    if (!str) return '-';
+    const d = new Date(str);
+    if (Number.isNaN(d.getTime())) return str;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(d.getFullYear());
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
   }
 
   function formatOrderTimeText(rawVal) {
@@ -3966,7 +4120,7 @@
       btn.classList.add('is-syncing');
     }
     try {
-      await Promise.All([
+      await Promise.all([
         loadProductCatalog(true),
         loadOrders()
       ]);
@@ -3988,7 +4142,7 @@
     try {
       if (productCatalogByCode.size === 0 && productCatalogByName.size === 0) {
         loadProductCatalog().then(() => {
-          if (allOrders.length > 0) renderScreen({ keepSearchFocus: true });
+          if (allOrders.length > 0 || pickHistoryOrders.length > 0) renderScreen({ keepSearchFocus: true });
         });
       }
       let data;
@@ -4002,14 +4156,14 @@
       const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
       const deletedSet = getDeletedOrderIds();
 
-      const dedupMap = new Map();
+      const allDedupMap = new Map();
       rawList.forEach(o => {
         const oid = String(o?.orderId || o?.order_id || '').trim();
-        if (!oid || deletedSet.has(oid)) return;
+        if (!oid) return;
         o.orderId = oid;
-        const existing = dedupMap.get(oid);
+        const existing = allDedupMap.get(oid);
         if (!existing) {
-          dedupMap.set(oid, o);
+          allDedupMap.set(oid, o);
         } else {
           const score = (item) =>
             (item?.customer ? 2 : 0) +
@@ -4018,11 +4172,12 @@
             (item?.itemsJson ? 2 : 0) +
             (isOrderCompleted(item) ? 1 : 0);
           if (score(o) >= score(existing)) {
-            dedupMap.set(oid, o);
+            allDedupMap.set(oid, o);
           }
         }
       });
-      const activeRawList = Array.from(dedupMap.values());
+      const allUniqueOrders = Array.from(allDedupMap.values());
+      const activeRawList = allUniqueOrders.filter(o => !deletedSet.has(o.orderId));
 
       const ackSet = getReceivedAckIds();
       activeRawList.forEach(o => {
@@ -4047,6 +4202,7 @@
       });
 
       allOrders = activeRawList.filter(o => !isOrderCancelled(o) && !isOrderDelivered(o) && !isExpiredAfterOneDay(o));
+      pickHistoryOrders = getCombinedPickHistoryOrders(allUniqueOrders);
       renderScreen();
     } catch (err) {
       if (activeTab !== 'addProduct') {
@@ -4707,6 +4863,8 @@
     document.title = 'Order Web Pick | จัดออร์เดอร์สินค้า';
     document.getElementById('tabPending').classList.add('active');
     document.getElementById('tabCompleted').classList.remove('active');
+    const tabHistEl = document.getElementById('tabPickHistory');
+    if (tabHistEl) tabHistEl.classList.remove('active');
     renderScreen();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -4723,6 +4881,8 @@
     document.getElementById('pickingPageView').style.display = 'block';
     document.getElementById('tabPending').classList.toggle('active', tabName === 'pending');
     document.getElementById('tabCompleted').classList.toggle('active', tabName === 'completed');
+    const tabHistEl = document.getElementById('tabPickHistory');
+    if (tabHistEl) tabHistEl.classList.toggle('active', tabName === 'pickHistory');
     renderScreen();
   }
 
@@ -5287,6 +5447,18 @@
       btnEl.textContent = 'กำลังจัดส่ง...';
     }
 
+    const deliveredRecords = allOrders
+      .filter(o => idsToDeliver.has(String(o.orderId || '').trim()))
+      .map(o => ({
+        ...o,
+        status: 'จัดส่ง',
+        carrierPhone: courierUsed,
+        courierPhone: courierUsed,
+        pickedAt: o.pickedAt || new Date().toISOString(),
+        pickedBy: o.pickedBy || currentLoggedInUser || ''
+      }));
+    upsertSavedPickHistoryOrders(deliveredRecords, 'จัดส่งแล้ว');
+
     try {
       const lockedSet = getLockedCompletedIds();
       idsToDeliver.forEach(oid => {
@@ -5299,6 +5471,7 @@
     } catch (_) {}
 
     allOrders = allOrders.filter(o => !idsToDeliver.has(String(o.orderId || '').trim()));
+    pickHistoryOrders = getCombinedPickHistoryOrders([...allOrders, ...deliveredRecords, ...pickHistoryOrders]);
 
     await stopCameraScanner();
     if (expandedOrderId && idsToDeliver.has(String(expandedOrderId))) {
@@ -5369,6 +5542,12 @@
     addLockedCompletedId(orderId);
     order.status = 'จัดสินค้าเรียบร้อย';
     order.itemsJson = JSON.stringify(lockedItems);
+    order.pickedAt = new Date().toISOString();
+    order.pickedBy = currentLoggedInUser || '';
+
+    upsertSavedPickHistoryOrders([order], 'หยิบสินค้าเสร็จสิ้น');
+    pickHistoryOrders = getCombinedPickHistoryOrders([...allOrders, ...pickHistoryOrders]);
+
     delete localScanState[orderId];
     delete localActualQty[orderId];
     delete localCutState[orderId];
@@ -5633,6 +5812,10 @@
 
     document.getElementById('pendingCountBadge').textContent = String(pendingOrders.length);
     document.getElementById('completedCountBadge').textContent = String(completedOrders.length);
+    const pickHistBadgeEl = document.getElementById('pickHistoryCountBadge');
+    if (pickHistBadgeEl) {
+      pickHistBadgeEl.textContent = String(pickHistoryOrders.length);
+    }
 
     if (activeTab === 'addProduct') {
       const addPanel = document.getElementById('addProductPanel');
@@ -5650,13 +5833,17 @@
 
     const panel = document.getElementById('mainPanel');
 
-    const baseList = activeTab === 'pending' ? pendingOrders : completedOrders;
+    const baseList = activeTab === 'pending'
+      ? pendingOrders
+      : (activeTab === 'pickHistory' ? pickHistoryOrders : completedOrders);
     const kw = orderSearchQuery.trim().toLowerCase();
 
     const list = kw
       ? baseList.filter(o => {
           const { pickupTime, deliveryType, remark } = extractOrderMetaFields(o);
           const courierVal = getOrderCourier(o);
+          const itemsForSearch = parseItems(o.itemsJson);
+          const itemKeywords = itemsForSearch.map(it => `${it.name || ''} ${it.code || ''} ${it.barcode || ''}`).join(' ');
           const haystack = [
             o.orderId,
             o.customer,
@@ -5667,13 +5854,19 @@
             deliveryType,
             remark,
             courierVal,
-            o.address
+            o.pickedBy,
+            o.address,
+            itemKeywords
           ].map(v => String(v || '').toLowerCase()).join(' ');
           return haystack.includes(kw);
         })
       : baseList;
 
-    const headerStrip = '';
+    const headerStrip = activeTab === 'pickHistory' ? `
+      <div class="summary-strip">
+        <span>ประวัติการหยิบสินค้าทั้งหมด (${pickHistoryOrders.length} ออร์เดอร์)</span>
+      </div>
+    ` : '';
 
     const allCompletedSelected = completedOrders.length > 0 && completedOrders.every(o => selectedOrderIds.has(String(o.orderId || '')));
     const canDeliverSelected = selectedOrderIds.size > 0 && Boolean(String(selectedCourierValue || '').trim());
@@ -5726,7 +5919,9 @@
     if (list.length === 0) {
       const emptyMsg = kw
         ? `ไม่พบออร์เดอร์ที่ตรงกับ "${escapeHtml(orderSearchQuery.trim())}"`
-        : (activeTab === 'pending' ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว');
+        : (activeTab === 'pending'
+            ? 'ไม่มีออร์เดอร์ค้างจัดเตรียม'
+            : (activeTab === 'pickHistory' ? 'ยังไม่มีประวัติการหยิบสินค้า' : 'ยังไม่มีรายการสินค้าที่ถูกจัดแล้ว'));
       panel.innerHTML = headerStrip + historyActionBarHtml + searchBarHtml + `<div class="empty-box">${emptyMsg}</div>`;
       syncSelectAllCheckboxState();
       restoreFocus();
@@ -5736,7 +5931,8 @@
     const cardsHtml = list.map(order => {
       const oid = String(order.orderId || '');
       const oidEsc = escapeHtml(oid);
-      const completed = isOrderCompleted(order);
+      const isPickHistoryTab = activeTab === 'pickHistory';
+      const completed = isPickHistoryTab ? true : isOrderCompleted(order);
       const items = parseItems(order.itemsJson);
       const isExpanded = expandedOrderId === order.orderId;
       const scannedMap = localScanState[order.orderId] || {};
@@ -5751,7 +5947,13 @@
       const { pickupTime, deliveryType, remark } = extractOrderMetaFields(order);
       const { itemCount, totalPieces, formattedMoney } = computeOrderTotals(order, items);
       const courierDisplay = getOrderCourier(order);
-      const cardStatusText = isOrderDelivered(order) ? 'จัดส่ง' : (completed ? 'จัดแล้ว' : 'รับออร์เดอร์');
+      const pickedTimeDisplay = isPickHistoryTab ? formatPickedTimestamp(order.pickedAt) : '';
+      const pickedByDisplay = isPickHistoryTab ? String(order.pickedBy || '').trim() : '';
+      const cardStatusText = isOrderDelivered(order)
+        ? 'จัดส่งแล้ว'
+        : (isPickHistoryTab
+            ? (order.historyActionLabel || 'หยิบเสร็จแล้ว')
+            : (completed ? 'จัดแล้ว' : 'รับออร์เดอร์'));
 
       ensureOrderPickMaps(order.orderId, items);
       const qtyMap = localActualQty[order.orderId] || {};
@@ -5832,6 +6034,8 @@
                 <div><strong>ที่อยู่จัดส่ง:</strong> ${shippingAddrDisplay}</div>
                 <div><strong>หมายเหตุ:</strong> ${slipRemarkDisplay}</div>
                 ${courierDisplay ? `<div><strong>เบอร์ขนส่ง:</strong> ${escapeHtml(courierDisplay)}</div>` : ''}
+                ${isPickHistoryTab && pickedByDisplay ? `<div><strong>ผู้หยิบสินค้า:</strong> ${escapeHtml(pickedByDisplay)}</div>` : ''}
+                ${isPickHistoryTab && pickedTimeDisplay !== '-' ? `<div><strong>เวลาบันทึกการหยิบ:</strong> ${escapeHtml(pickedTimeDisplay)}</div>` : ''}
               </div>
 
               <table class="slip-grid-table">
@@ -5859,14 +6063,14 @@
                 </tbody>
               </table>
 
-              <div class="slip-section-title">สินค้าที่ทำการสั่งซื้อ</div>
+              <div class="slip-section-title">รายการสินค้าที่หยิบ</div>
 
               <table class="slip-items-table">
                 <thead>
                   <tr>
                     <th>คำอธิบายสินค้า</th>
                     <th class="num">ราคา/หน่วย</th>
-                    <th class="num">จำนวน</th>
+                    <th class="num">จำนวนหยิบ</th>
                     <th class="num">รวมเงิน</th>
                   </tr>
                 </thead>
@@ -5960,7 +6164,7 @@
 
       const hideTopSummaryOnCompletedView = isExpanded && completed;
       return `
-        <div id="orderCard_${oidEsc}" class="order-card ${isExpanded ? 'detail-focused-card' : ''} ${completed ? 'done-card' : ''} ${isCardChecked ? 'card-checked' : ''}">
+        <div id="orderCard_${oidEsc}" class="order-card ${isExpanded ? 'detail-focused-card' : ''} ${isPickHistoryTab ? 'history-card' : (completed ? 'done-card' : '')} ${isCardChecked ? 'card-checked' : ''}">
           ${hideTopSummaryOnCompletedView ? `
             <div style="display:flex; justify-content:flex-end; margin-bottom:2px;">
               <button type="button" class="card-view-btn view-yellow-btn" style="width:auto; min-width:74px; padding:4px 10px;" onclick="toggleOrderDetail('${oidEsc}')"><span>▴ ปิด</span></button>
@@ -5968,7 +6172,7 @@
           ` : `
           <div class="order-card-main-row">
             <div class="order-card-left">
-              ${completed ? `
+              ${completed && !isPickHistoryTab ? `
                 <input
                   type="checkbox"
                   class="order-card-checkbox"
@@ -5981,48 +6185,57 @@
                 <div class="order-info-line"><span class="lbl">สถานะ :</span> <span class="val">${escapeHtml(cardStatusText)}</span></div>
                 <div class="order-info-line"><span class="lbl">ลูกค้า :</span> <span class="val">${customerDisplay}</span></div>
                 <div class="order-info-line"><span class="lbl">วัน-เวลาสั่ง :</span> <span class="val">${escapeHtml(orderDateTimeJoined || '-')}</span></div>
-                <div class="order-info-line"><span class="lbl">เวลารับ :</span> <span class="val">${escapeHtml(deliveryDateFull)} | ${escapeHtml(pickupTime)}</span></div>
-                <div class="order-info-line"><span class="lbl">ประเภทการจัดส่ง :</span> <span class="val">${escapeHtml(deliveryType)}</span></div>
-                <div class="order-info-line"><span class="lbl">หมายเหตุ :</span> <span class="val">${escapeHtml(remark)}</span></div>
+                ${isPickHistoryTab && pickedTimeDisplay !== '-' ? `<div class="order-info-line"><span class="lbl">เวลาหยิบเสร็จ :</span> <span class="val">${escapeHtml(pickedTimeDisplay)}</span></div>` : ''}
+                ${isPickHistoryTab && pickedByDisplay ? `<div class="order-info-line"><span class="lbl">ผู้หยิบ :</span> <span class="val">${escapeHtml(pickedByDisplay)}</span></div>` : ''}
+                <div class="order-info-line"><span class="lbl">วันรับสินค้า :</span> <span class="val">${escapeHtml(deliveryDateFull)}</span></div>
+                <div class="order-info-line"><span class="lbl">เวลารับสินค้า :</span> <span class="val">${escapeHtml(pickupTime)}</span></div>
+                <div class="order-info-line"><span class="lbl">ประเภท :</span> <span class="val">${escapeHtml(deliveryType)}</span></div>
                 ${courierDisplay ? `<div class="order-info-line"><span class="lbl">เบอร์ขนส่ง :</span> <span class="val">${escapeHtml(courierDisplay)}</span></div>` : ''}
-                <div class="order-info-line"><span class="lbl">จำนวนสินค้าทั้งหมด :</span> <span class="val">${totalPieces} ชิ้น | ${itemCount} รายการ</span></div>
-                <div class="order-info-line"><span class="lbl">ยอดรวม :</span> <span class="price-val">฿${formattedMoney}</span></div>
+                ${remark ? `<div class="order-info-line"><span class="lbl">หมายเหตุ :</span> <span class="val">${escapeHtml(remark)}</span></div>` : ''}
+                <div class="order-info-line">
+                  <span class="lbl">จำนวน</span> <span class="val">${itemCount}</span> <span class="lbl">รายการ</span>
+                  <span style="margin:0 4px;">|</span>
+                  <span class="val">${totalPieces}</span> <span class="lbl">ชิ้น</span>
+                </div>
+                <div class="order-info-line"><span class="lbl">รวมเงิน :</span> <span class="price-val">฿${formattedMoney}</span></div>
               </div>
             </div>
 
             <div class="order-card-right">
-             <button type="button" class="card-view-btn ${completed ? 'view-yellow-btn' : ''}" onclick="toggleOrderDetail('${oidEsc}')" title="${isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูรายละเอียดสินค้า' : 'Pick สินค้า')}" aria-label="${isExpanded ? 'ซ่อนรายละเอียด' : (completed ? 'ดูรายละเอียดสินค้า' : 'Pick สินค้า')}">
-                ${isExpanded
-                  ? '<span>▴ ปิด</span>'
-                  : (completed
-                      ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>View</span>'
-                      : '<span>Pick</span>'
-                    )
-                }
-              </button>
-
               ${isExpanded && !completed ? `
-                <button type="button" class="yellow-btn" style="width:100%; min-height:29px; height:29px; padding:3px 6px; font-size:11px; gap:3px;" onclick="startCameraScanner('${oidEsc}')">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                  <span>${isCamOpen ? 'ปิดกล้อง' : 'สแกน'}</span>
-                </button>
-                ${allScanned ? `
-                  <button type="button" class="green-btn" id="completeBtn_${oidEsc}" style="width:100%; min-height:29px; height:29px; padding:3px 6px; font-size:11px; line-height:1.15;" onclick="completeOrderPreparation('${oidEsc}')">
-                    ✓ ยืนยัน
-                  </button>
-                ` : ''}
+                <button
+                  type="button"
+                  id="completeBtn_${oidEsc}"
+                  class="card-view-btn"
+                  onclick="completeOrderPreparation('${oidEsc}')"
+                >✓ ยืนยัน</button>
+                <button
+                  type="button"
+                  class="card-view-btn view-yellow-btn"
+                  onclick="startCameraScanner('${oidEsc}')"
+                >${isCamOpen ? '✕ ปิดกล้อง' : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>สแกน</span>'}</button>
+                <button type="button" class="card-view-btn" onclick="toggleOrderDetail('${oidEsc}')"><span>▴ ปิด</span></button>
               ` : `
-                ${!completed ? `
-                  <button type="button" class="card-cancel-btn" onclick="cancelOrDeleteOrder('${oidEsc}', this)">
-                    <span>✕</span>
-                    <span>Cancel</span>
-                  </button>
-                ` : ''}
+                <button type="button" class="card-view-btn view-yellow-btn" onclick="toggleOrderDetail('${oidEsc}')">
+                  ${isExpanded ? '<span>▴ ปิด</span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>ดู</span>'}
+                </button>
+                ${!isPickHistoryTab && completed ? `
+                  <button
+                    type="button"
+                    class="card-deliver-btn"
+                    onclick="deliverOrder('${oidEsc}', this)"
+                  ><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg><span>จัดส่ง</span></button>
+                ` : (!isPickHistoryTab ? `
+                  <button
+                    type="button"
+                    class="card-cancel-btn"
+                    onclick="cancelOrDeleteOrder('${oidEsc}', this)"
+                  >✕ ยกเลิก</button>
+                ` : '')}
               `}
             </div>
           </div>
           `}
-
           ${detailHtml}
         </div>
       `;
@@ -6033,32 +6246,24 @@
     restoreFocus();
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && currentLoggedInUser) loadOrders();
-  });
-  window.addEventListener('focus', () => {
-    if (currentLoggedInUser) loadOrders();
-  });
+  (function initAuthAndApp() {
+    try {
+      const rememberedUser = String(safeGetStorage(localStorage, REMEMBER_USER_KEY) || '').trim().toUpperCase();
+      const inp = document.getElementById('loginUserInput');
+      const remChk = document.getElementById('loginRememberCheckbox');
+      if (rememberedUser && ALLOWED_USERS.has(rememberedUser)) {
+        if (inp) inp.value = rememberedUser;
+        if (remChk) remChk.checked = true;
+      }
+    } catch (_) {}
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const authedUser = getStoredAuthUser();
-    const urlParams = new URLSearchParams(window.location.search);
-    const reqTab = (urlParams.get('tab') || window.location.hash.replace('#', '')).toLowerCase();
-
-    if (authedUser) {
-      enterAuthenticatedApp(authedUser);
+    const savedUser = getStoredAuthUser();
+    if (savedUser) {
+      enterAuthenticatedApp(savedUser);
     } else {
       showLoginScreen();
-      try {
-        const remUser = String(safeGetStorage(localStorage, REMEMBER_USER_KEY) || '').trim().toUpperCase();
-        const inp = document.getElementById('loginUserInput');
-        if (remUser && inp) inp.value = remUser;
-      } catch (_) {}
-      if (reqTab === 'addproduct' || reqTab === 'add') {
-        openAddProductPage(false);
-      }
     }
-  });
+  })();
 </script>
 </body>
 </html>
