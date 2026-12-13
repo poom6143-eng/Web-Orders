@@ -2793,8 +2793,8 @@
         <div class="user-bar-actions">
           <select id="courierPhoneSelect" class="courier-select-control" aria-label="เลือกขนส่ง" onchange="handleCourierSelectChange(this.value)">
             <option value="">เลือกขนส่ง</option>
-            <option value="0801917990"> 1 : 0801917990</option>
-            <option value="0637133890"> 2 : 0637133890</option>
+            <option value="0801917990">ขนส่ง 1 : 0801917990</option>
+            <option value="0637133890">ขนส่ง 2 : 0637133890</option>
           </select>
           <button type="button" id="refreshOrdersBtn" class="yellow-refresh-icon-btn" onclick="manualSyncAllData()" title="รีเฟรชซิงค์ข้อมูล" aria-label="รีเฟรชซิงค์ข้อมูล">
             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
@@ -3501,7 +3501,7 @@
     }
     const countSpan = document.getElementById('selectAllCountText');
     if (countSpan) {
-      countSpan.textContent = All (${selectedOrderIds.size})`;
+      countSpan.textContent = `ติ๊กทั้งหมด (${selectedOrderIds.size})`;
     }
     const deliverBtn = document.getElementById('historyDeliverBtn');
     if (deliverBtn) {
