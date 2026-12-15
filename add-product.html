@@ -1,35 +1,26 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>POS CLOUD HUB — การ์ดเพิ่มสินค้าใหม่</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POS CLOUD HUB - เพิ่มสินค้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-main: #0b1220;
-    --bg-card: #101a2e;
-    --bg-input: #1b2538;
-    --bg-chip: #162236;
-    --border-subtle: #28364d;
-    --border-card: #197a56;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --accent-green: #10a36f;
-    --accent-green-dark: #0b7d55;
-    --accent-blue: #2563eb;
-    --accent-blue-dark: #1d4ed8;
-    --accent-red: #dc2626;
-    --accent-red-dark: #b91c1c;
-    --warn-bg: #292012;
-    --warn-border: #855e1b;
-    --warn-text: #fbbf24;
-    --slot-height: 48px;
-    --tap-min: 44px;
-    --font-sans: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --lotus-green: #007A4D;
+    --lotus-green-dark: #005C39;
+    --lotus-yellow: #FFC72C;
+    --alert-red: #D92B2B;
+    --alert-red-dark: #B01E1E;
+    --cam-blue: #1976D2;
+    --cam-blue-dark: #125699;
+    --bg-gray: #F3F5F4;
+    --card-bg: #FFFFFF;
+    --text-main: #1A202C;
+    --text-muted: #5A6577;
+    --border-soft: #E2E8E5;
   }
 
   * {
@@ -37,1114 +28,833 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html {
-    font-size: 16px;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-
-  body {
+  html, body {
     margin: 0;
-    min-height: 100dvh;
-    background: var(--bg-main);
+    padding: 0;
+    font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-gray);
     color: var(--text-main);
-    font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.45;
-    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
     overflow-x: hidden;
   }
 
-  /* Header */
-  .top-header {
+  .app-header {
     position: sticky;
     top: 0;
-    z-index: 30;
-    background: rgba(11, 18, 32, 0.96);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border-subtle);
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-  }
-
-  .top-header-inner {
-    max-width: 540px;
-    margin: 0 auto;
+    z-index: 40;
+    background: linear-gradient(135deg, var(--lotus-green) 0%, var(--lotus-green-dark) 100%);
+    color: #FFFFFF;
+    padding: 14px 16px;
+    border-bottom: 4px solid var(--lotus-yellow);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
   }
 
-  .brand-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
+  .app-title-group {
+    display: flex;
+    flex-direction: column;
   }
 
-  .brand-logo-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: #13293d;
-    border: 1px solid #234966;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #34d399;
+  .app-badge {
+    font-size: 11px;
     font-weight: 700;
-    font-size: 16px;
+    letter-spacing: 0.6px;
+    color: var(--lotus-yellow);
+    text-transform: uppercase;
   }
 
-  .brand-title {
-    font-size: 16px;
+  .app-title {
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #38bdf8;
+    margin: 0;
+  }
+
+  .item-counter {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 199, 44, 0.65);
+    color: #FFFFFF;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
     white-space: nowrap;
   }
 
-  .header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .icon-btn-dark {
-    width: var(--tap-min);
-    height: var(--tap-min);
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-chip);
-    color: var(--text-main);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .icon-btn-dark.is-active-refresh {
-    background: var(--accent-blue);
-    border-color: var(--accent-blue);
-    color: #ffffff;
-  }
-
-  /* Page Wrapper */
   .container {
-    max-width: 540px;
-    width: 100%;
+    max-width: 680px;
     margin: 0 auto;
-    padding: 12px 14px 24px;
+    padding: 14px 12px 110px 12px;
+  }
+
+  .batch-banner {
+    background-color: #FFFDF5;
+    border-left: 4px solid var(--lotus-yellow);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .batch-banner strong {
+    color: var(--lotus-green-dark);
+  }
+
+  .cards-stack {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  /* Warning / Link Banner */
-  .link-banner {
-    background: var(--warn-bg);
-    border: 1px solid var(--warn-border);
+  .product-card {
+    background-color: var(--card-bg);
     border-radius: 12px;
-    padding: 11px 14px;
-    font-size: 16px;
-    line-height: 1.45;
-    color: var(--warn-text);
-    display: none;
-  }
-
-  .link-banner.is-visible {
-    display: block;
-  }
-
-  /* Top Summary Strip */
-  .summary-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .counter-pill {
-    background: var(--bg-chip);
-    border: 1px solid #155e45;
-    color: #34d399;
-    font-size: 16px;
-    font-weight: 700;
-    padding: 7px 14px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  .strip-btns {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .strip-btn-red {
-    width: 46px;
-    height: var(--tap-min);
-    border-radius: 12px;
-    border: 1px solid #7f1d1d;
-    background: #2a1215;
-    color: #f87171;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .strip-btn-green {
-    width: 46px;
-    height: var(--tap-min);
-    border-radius: 12px;
-    border: none;
-    background: var(--accent-green);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  /* Main Add-Product Card */
-  .card-panel {
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-card);
-    border-radius: 16px;
     padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
   }
 
-  .card-top-bar {
+  .product-card.newest-card {
+    border-color: var(--lotus-green);
+    box-shadow: 0 4px 12px rgba(0, 122, 77, 0.12);
+  }
+
+  .card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border-soft);
   }
 
-  .card-top-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .slot-badge {
-    background: var(--accent-green);
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 10px;
-    white-space: nowrap;
-    line-height: 1.25;
-  }
-
-  .card-heading {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-main);
-    line-height: 1.3;
-  }
-
-  .card-op-btns {
+  .card-index {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--lotus-green-dark);
   }
 
-  .btn-check-sq {
-    width: var(--tap-min);
-    height: var(--tap-min);
-    border-radius: 10px;
+  .card-pill {
+    background-color: var(--lotus-yellow);
+    color: #1A202C;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .btn-remove-card {
+    background-color: var(--alert-red);
+    color: #FFFFFF;
     border: none;
-    background: var(--accent-green);
-    color: #ffffff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
+    gap: 5px;
   }
 
-  .btn-cancel-sq {
-    width: var(--tap-min);
-    height: var(--tap-min);
-    border-radius: 10px;
-    border: 1px solid #7f1d1d;
-    background: #2c1418;
-    color: #f87171;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+  .btn-remove-card:active {
+    background-color: var(--alert-red-dark);
   }
 
-  /* Form Fields */
-  .field-block {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
+  .field-group {
+    margin-bottom: 12px;
   }
 
-  .field-title {
-    font-size: 16px;
+  .field-label {
+    display: block;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-main);
+    margin-bottom: 6px;
   }
 
-  .input-field {
-    width: 100%;
-    height: var(--slot-height);
-    min-height: var(--slot-height);
-    max-height: var(--slot-height);
-    padding: 0 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: var(--slot-height);
-    outline: none;
-  }
-
-  .input-field:focus {
-    border-color: #34d399;
-  }
-
-  .input-field::placeholder {
-    color: var(--text-muted);
-    font-weight: 400;
-  }
-
-  /* Locked 48px Barcode Slot: switches between Input+Camera and Full-Box Scan View */
-  .barcode-box-wrap {
-    position: relative;
-    width: 100%;
-    height: var(--slot-height);
-    min-height: var(--slot-height);
-    max-height: var(--slot-height);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-
-  .barcode-normal-row {
+  .barcode-row {
     display: flex;
+    gap: 8px;
     align-items: stretch;
-    gap: 10px;
+  }
+
+  .input-control {
     width: 100%;
-    height: var(--slot-height);
+    min-height: 46px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text-main);
+    background-color: #FAFBFB;
+    border: 1.5px solid #CBD5E0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
-  .barcode-normal-row.is-hidden {
-    display: none;
+  .input-control:focus {
+    border-color: var(--lotus-green);
+    background-color: #FFFFFF;
   }
 
-  .barcode-normal-row .input-field {
-    flex: 1 1 auto;
-    min-width: 0;
+  .barcode-input {
+    flex: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.4px;
   }
 
-  .btn-cam-open {
-    flex: 0 0 54px;
-    width: 54px;
-    height: var(--slot-height);
-    min-height: var(--tap-min);
-    border-radius: 10px;
+  .btn-scan-toggle {
+    min-width: 54px;
+    min-height: 46px;
     border: none;
-    background: var(--accent-blue);
-    color: #ffffff;
+    border-radius: 8px;
+    background-color: var(--lotus-green);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    padding: 0;
+    padding: 0 12px;
+    transition: background-color 0.15s ease;
   }
 
-  .btn-cam-open:active {
-    background: var(--accent-blue-dark);
+  .btn-scan-toggle.is-scanning {
+    background-color: var(--alert-red);
   }
 
-  /* Full-box scanner view replacing input inside locked 48px height */
-  .scan-view-box {
-    display: none;
+  .scanner-square-box {
     position: relative;
     width: 100%;
-    height: var(--slot-height);
-    min-height: var(--slot-height);
-    max-height: var(--slot-height);
-    background: #05080f;
-    border: 1.5px solid #34d399;
-    border-radius: 0;
+    aspect-ratio: 1 / 1;
+    max-height: 340px;
+    margin: 10px auto 12px auto;
+    background-color: #0D1117;
+    border-radius: 0px;
     overflow: hidden;
+    display: none;
+    border: 2px solid var(--lotus-green);
   }
 
-  .scan-view-box.is-active {
+  .scanner-square-box.active {
     display: block;
   }
 
-  #readerMount {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  #readerMount > div,
-  #readerMount video {
-    width: 100% !important;
-    height: 100% !important;
-    max-height: var(--slot-height) !important;
-    object-fit: cover !important;
+  .scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
   }
 
-  /* Hide library extra banners/buttons */
-  #readerMount img,
-  #readerMount__dashboard,
-  #readerMount__dashboard_section,
-  #readerMount__dashboard_section_csr,
-  #readerMount__dashboard_section_swaplink,
-  #readerMount__header_message,
-  #readerMount__scan_region > br {
-    display: none !important;
-  }
-
-  /* Sharp rectangular corners + Red center laser line only */
-  .scan-rect-frame {
-    pointer-events: none;
+  .laser-focus-line {
     position: absolute;
-    inset: 3px 62px 3px 6px;
-    border: 1.5px solid rgba(255, 255, 255, 0.88);
-    border-radius: 0;
-    z-index: 4;
-  }
-
-  .scan-laser-red {
-    pointer-events: none;
-    position: absolute;
-    left: 6px;
-    right: 62px;
+    left: 0;
+    right: 0;
     top: 50%;
-    height: 2px;
+    height: 3px;
+    background-color: #FF1E1E;
+    box-shadow: 0 0 10px rgba(255, 30, 30, 0.95), 0 0 2px #FFFFFF;
     transform: translateY(-50%);
-    background: #ff1e1e;
-    box-shadow: 0 0 6px rgba(255, 30, 30, 0.9);
+    pointer-events: none;
     z-index: 5;
   }
 
-  /* Red camera button to close scanner (no X button, no numbers) */
-  .btn-cam-close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 54px;
-    height: var(--slot-height);
-    min-height: var(--tap-min);
-    border: none;
-    border-radius: 0;
-    background: var(--accent-red);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 8;
-    padding: 0;
-  }
-
-  .btn-cam-close:active {
-    background: var(--accent-red-dark);
-  }
-
-  /* Horizontal Category Pills (Touch swipe / tap on any phone size) */
-  .category-scroller {
-    display: flex;
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
 
-  .category-scroller::-webkit-scrollbar {
-    display: none;
+  .media-actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
   }
 
-  .cat-pill-btn {
-    flex: 0 0 auto;
-    min-height: var(--tap-min);
-    padding: 8px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-family: var(--font-sans);
-    font-size: 16px;
+  .btn-attach-file {
+    min-height: 44px;
+    border: 1.5px solid var(--lotus-green);
+    background-color: #F2FBF7;
+    color: var(--lotus-green-dark);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
     font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .cat-pill-btn.is-selected {
-    background: var(--accent-green);
-    border-color: var(--accent-green);
-    color: #ffffff;
-  }
-
-  /* Photo / File Picker Row */
-  .photo-picker-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 54px;
-    padding: 7px 10px;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-input);
-  }
-
-  .btn-clip {
-    width: 42px;
-    height: 40px;
-    border-radius: 8px;
-    border: 1px solid #364663;
-    background: #232f45;
-    color: #cbd5e1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
     cursor: pointer;
-    flex-shrink: 0;
+    padding: 8px 10px;
   }
 
-  .btn-photo-cam {
-    width: 42px;
-    height: 40px;
-    border-radius: 8px;
+  .btn-take-photo {
+    min-height: 44px;
     border: none;
-    background: var(--accent-blue);
-    color: #ffffff;
+    background-color: var(--cam-blue);
+    color: #FFFFFF;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
     cursor: pointer;
-    flex-shrink: 0;
+    padding: 8px 10px;
   }
 
-  .photo-status-text {
-    font-size: 16px;
-    color: var(--text-muted);
-    white-space: nowrap;
+  .btn-take-photo:active {
+    background-color: var(--cam-blue-dark);
+  }
+
+  .preview-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .preview-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+    color: var(--text-main);
+    max-width: 100%;
+  }
+
+  .preview-thumb {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .preview-name {
     overflow: hidden;
     text-overflow: ellipsis;
-    flex: 1 1 auto;
-    min-width: 0;
+    white-space: nowrap;
+    max-width: 160px;
   }
 
-  .photo-thumb-preview {
-    width: 40px;
-    height: 40px;
-    border-radius: 6px;
-    object-fit: cover;
-    display: none;
-    flex-shrink: 0;
-  }
-
-  .photo-thumb-preview.is-visible {
-    display: block;
-  }
-
-  /* Status Message */
-  .msg-toast {
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-card);
-    color: var(--text-main);
-    font-size: 16px;
-    display: none;
-  }
-
-  .msg-toast.is-visible {
-    display: block;
-  }
-
-  .msg-toast.is-ok {
-    border-color: var(--accent-green);
-    color: #34d399;
-  }
-
-  .msg-toast.is-err {
-    border-color: var(--accent-red);
-    color: #fca5a5;
-  }
-
-  /* Modal for Apps Script URL */
-  .modal-backdrop {
+  .bottom-bar {
     position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 15, 0.78);
-    z-index: 60;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--border-soft);
+    padding: 10px 12px;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
   }
 
-  .modal-backdrop.is-open {
-    display: flex;
-  }
-
-  .modal-card {
-    width: 100%;
-    max-width: 460px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
+  .bottom-bar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
     gap: 10px;
   }
 
-  .btn-modal-cancel {
-    min-height: var(--tap-min);
-    padding: 0 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    cursor: pointer;
-  }
-
-  .btn-modal-save {
-    min-height: var(--tap-min);
-    padding: 0 16px;
-    border-radius: 10px;
+  .btn-add-batch {
+    min-height: 48px;
     border: none;
-    background: var(--accent-green);
-    color: #ffffff;
-    font-family: var(--font-sans);
-    font-size: 16px;
+    border-radius: 10px;
+    background-color: var(--lotus-yellow);
+    color: #1A202C;
+    font-family: inherit;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-save-all {
+    min-height: 48px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--lotus-green);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .toast-msg {
+    position: fixed;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #1A202C;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toast-msg.show {
+    opacity: 1;
+  }
+
+  .hidden-input {
+    display: none;
+  }
+
+  @media (max-width: 420px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
 <body>
 
-  <header class="top-header">
-    <div class="top-header-inner">
-      <div class="brand-left">
-        <div class="brand-logo-box">POS</div>
-        <span class="brand-title">POS CLOUD HUB</span>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="icon-btn-dark" id="openLinkModalBtn" aria-label="ตั้งค่าลิงก์ Google Apps Script">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn-dark" id="resetViewBtn" aria-label="รีเซ็ตหน้าจอ">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn-dark is-active-refresh" id="reloadFormBtn" aria-label="รีโหลดฟอร์ม">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-        </button>
-      </div>
+  <header class="app-header">
+    <div class="app-title-group">
+      <span class="app-badge">POS CLOUD HUB</span>
+      <h1 class="app-title">เพิ่มสินค้า</h1>
     </div>
+    <div class="item-counter" id="itemCounter">ทั้งหมด 1 รายการ</div>
   </header>
 
+  <div class="toast-msg" id="toastMsg"></div>
+
   <main class="container">
-    <div class="link-banner" id="linkBanner">
-      ยังไม่ได้ตั้งค่า URL ของ Google Apps Script กดปุ่มตั้งค่าลิงก์ด้านบนเพื่อวางลิงก์ Web App (`/exec`)
+    <div class="batch-banner">
+      <span><strong>โหมดเพิ่มต่อเนื่อง:</strong> กดเพิ่มทีละ 10 รายการ การ์ดใหม่จะอยู่บนสุดและดันการ์ดเก่าลงด้านล่าง</span>
     </div>
 
-    <div class="summary-strip">
-      <div class="counter-pill" id="counterPill">0 / 10 ไอเท็ม</div>
-      <div class="strip-btns">
-        <button type="button" class="strip-btn-red" id="clearQueueBtn" aria-label="ล้างรายการที่รอส่ง">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-        </button>
-        <button type="button" class="strip-btn-green" id="syncBatchBtn" aria-label="บันทึกและส่งข้อมูล">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <section class="card-panel" aria-label="การ์ดเพิ่มสินค้าใหม่">
-      <div class="card-top-bar">
-        <div class="card-top-left">
-          <span class="slot-badge" id="slotBadge">รายการที่ 1 / 10</span>
-          <h1 class="card-heading">การ์ดเพิ่มสินค้าใหม่</h1>
-        </div>
-        <div class="card-op-btns">
-          <button type="button" class="btn-check-sq" id="confirmCardBtn" aria-label="ยืนยันบันทึกสินค้า">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          </button>
-          <button type="button" class="btn-cancel-sq" id="cancelCardBtn" aria-label="ล้างการ์ดนี้">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Barcode Field (Locked 48px Height + Full-Box Scan View) -->
-      <div class="field-block">
-        <label class="field-title" for="barcodeInput">รหัสบาร์โค้ด (เว้นว่างได้ ระบบสร้างอัตโนมัติ)</label>
-        <div class="barcode-box-wrap" id="barcodeBoxWrap">
-          <div class="barcode-normal-row" id="barcodeNormalRow">
-            <input
-              type="text"
-              inputmode="numeric"
-              id="barcodeInput"
-              class="input-field"
-              placeholder="สแกนหรือพิมพ์บาร์โค้ด..."
-              autocomplete="off"
-            />
-            <button type="button" class="btn-cam-open" id="openCamBtn" aria-label="เปิดกล้องสแกนบาร์โค้ด">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-            </button>
-          </div>
-
-          <div class="scan-view-box" id="scanViewBox" aria-live="polite">
-            <div id="readerMount"></div>
-            <div class="scan-rect-frame"></div>
-            <div class="scan-laser-red"></div>
-            <button type="button" class="btn-cam-close" id="closeCamBtn" aria-label="ปิดกล้องสแกนบาร์โค้ด">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Product Name -->
-      <div class="field-block">
-        <label class="field-title" for="productNameInput">ชื่อสินค้า *</label>
-        <input
-          type="text"
-          id="productNameInput"
-          class="input-field"
-          placeholder="เช่น น้ำดื่ม 600ml"
-          required
-        />
-      </div>
-
-      <!-- Price -->
-      <div class="field-block">
-        <label class="field-title" for="productPriceInput">ราคาขาย (บาท) *</label>
-        <input
-          type="number"
-          inputmode="decimal"
-          step="0.01"
-          min="0"
-          id="productPriceInput"
-          class="input-field"
-          placeholder="0.00"
-          required
-        />
-      </div>
-
-      <!-- Category Horizontal Scroll -->
-      <div class="field-block">
-        <span class="field-title">หมวดหมู่ (เลื่อนซ้าย-ขวาเพื่อเลือก)</span>
-        <div class="category-scroller" id="categoryScroller" role="radiogroup" aria-label="หมวดหมู่สินค้า">
-          <button type="button" class="cat-pill-btn is-selected" data-cat="beverage">เครื่องดื่มและนม</button>
-          <button type="button" class="cat-pill-btn" data-cat="dry_food">ข้าวสาร/เครื่องปรุง</button>
-          <button type="button" class="cat-pill-btn" data-cat="snack_candy">ขนมและลูกอม</button>
-          <button type="button" class="cat-pill-btn" data-cat="household">ของใช้ในบ้าน</button>
-          <button type="button" class="cat-pill-btn" data-cat="fresh_misc">ของสดและเบ็ดเตล็ด</button>
-        </div>
-      </div>
-
-      <!-- Photo / File Picker -->
-      <div class="field-block">
-        <span class="field-title">ถ่ายรูป / เลือกรูปสินค้า</span>
-        <div class="photo-picker-box">
-          <button type="button" class="btn-clip" id="pickFileBtn" aria-label="เลือกไฟล์รูปภาพ">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-            </svg>
-          </button>
-          <button type="button" class="btn-photo-cam" id="takePhotoBtn" aria-label="ถ่ายรูปสินค้า">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-          </button>
-          <img id="photoThumb" class="photo-thumb-preview" alt="รูปสินค้า" />
-          <span class="photo-status-text" id="photoStatusText">ไม่ได้เลือกไฟล์ใด</span>
-          <input type="file" id="fileInputGallery" accept="image/*" style="display:none" />
-          <input type="file" id="fileInputCamera" accept="image/*" capture="environment" style="display:none" />
-        </div>
-      </div>
-    </section>
-
-    <div class="msg-toast" id="msgToast" role="status" aria-live="polite"></div>
+    <div class="cards-stack" id="cardsStack"></div>
   </main>
 
-  <div class="modal-backdrop" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
-    <div class="modal-card">
-      <div class="field-title" id="linkModalTitle">ตั้งค่า URL ของ Google Apps Script (`/exec`)</div>
-      <input type="url" id="scriptUrlInput" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div class="modal-actions">
-        <button type="button" class="btn-modal-cancel" id="closeLinkModalBtn">ยกเลิก</button>
-        <button type="button" class="btn-modal-save" id="saveLinkModalBtn">บันทึก</button>
-      </div>
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn-add-batch" id="btnAddBatch">+ เพิ่มทีละ 10 รายการ</button>
+      <button type="button" class="btn-save-all" id="btnSaveAll">บันทึกรายการทั้งหมด</button>
     </div>
   </div>
 
   <script>
-    const MAX_ITEMS = 10;
-    let scriptUrl = localStorage.getItem("pos_cloud_hub_gas_url") || "";
-    let selectedCategory = "beverage";
-    let selectedPhotoName = "";
-    let html5Qr = null;
-    let isCamRunning = false;
-    let scanFired = false;
-    const queuedItems = [];
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
 
-    const linkBanner = document.getElementById("linkBanner");
-    const openLinkModalBtn = document.getElementById("openLinkModalBtn");
-    const linkModal = document.getElementById("linkModal");
-    const scriptUrlInput = document.getElementById("scriptUrlInput");
-    const closeLinkModalBtn = document.getElementById("closeLinkModalBtn");
-    const saveLinkModalBtn = document.getElementById("saveLinkModalBtn");
-
-    const barcodeNormalRow = document.getElementById("barcodeNormalRow");
-    const scanViewBox = document.getElementById("scanViewBox");
-    const openCamBtn = document.getElementById("openCamBtn");
-    const closeCamBtn = document.getElementById("closeCamBtn");
-    const barcodeInput = document.getElementById("barcodeInput");
-    const productNameInput = document.getElementById("productNameInput");
-    const productPriceInput = document.getElementById("productPriceInput");
-
-    const confirmCardBtn = document.getElementById("confirmCardBtn");
-    const cancelCardBtn = document.getElementById("cancelCardBtn");
-    const clearQueueBtn = document.getElementById("clearQueueBtn");
-    const syncBatchBtn = document.getElementById("syncBatchBtn");
-    const resetViewBtn = document.getElementById("resetViewBtn");
-    const reloadFormBtn = document.getElementById("reloadFormBtn");
-
-    const counterPill = document.getElementById("counterPill");
-    const slotBadge = document.getElementById("slotBadge");
-    const msgToast = document.getElementById("msgToast");
-
-    const pickFileBtn = document.getElementById("pickFileBtn");
-    const takePhotoBtn = document.getElementById("takePhotoBtn");
-    const fileInputGallery = document.getElementById("fileInputGallery");
-    const fileInputCamera = document.getElementById("fileInputCamera");
-    const photoStatusText = document.getElementById("photoStatusText");
-    const photoThumb = document.getElementById("photoThumb");
-
-    function showToast(text, kind = "normal") {
-      msgToast.textContent = text;
-      msgToast.className = "msg-toast is-visible";
-      if (kind === "ok") msgToast.classList.add("is-ok");
-      if (kind === "err") msgToast.classList.add("is-err");
-    }
-
-    function refreshBannerAndCounters() {
-      if (!scriptUrl) {
-        linkBanner.classList.add("is-visible");
-      } else {
-        linkBanner.classList.remove("is-visible");
-      }
-      counterPill.textContent = queuedItems.length + " / " + MAX_ITEMS + " ไอเท็ม";
-      const nextSlot = Math.min(queuedItems.length + 1, MAX_ITEMS);
-      slotBadge.textContent = "รายการที่ " + nextSlot + " / " + MAX_ITEMS;
-    }
-
-    function beepSuccess() {
+    function playBeep(freq = 1046, duration = 0.11) {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.08);
-      } catch (_) {}
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    async function closeScanner() {
-      if (html5Qr && isCamRunning) {
-        try { await html5Qr.stop(); } catch (_) {}
-        try { await html5Qr.clear(); } catch (_) {}
-      }
-      isCamRunning = false;
-      scanFired = false;
-      scanViewBox.classList.remove("is-active");
-      barcodeNormalRow.classList.remove("is-hidden");
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    async function openScanner() {
-      if (!window.Html5Qrcode) {
-        showToast("ไม่พบโมดูลสแกนบาร์โค้ด", "err");
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง", "err");
-        return;
-      }
+    const SVG_CAMERA = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`;
+    const SVG_PAPERCLIP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>`;
 
-      await closeScanner();
-      scanFired = false;
-      barcodeNormalRow.classList.add("is-hidden");
-      scanViewBox.classList.add("is-active");
+    let cardSeq = 0;
+    let cardsData = [];
+    let activeScanId = null;
+    let activeStream = null;
+    let scanRafId = null;
+    let barcodeDetectorInstance = null;
 
+    if ('BarcodeDetector' in window) {
       try {
-        html5Qr = new Html5Qrcode("readerMount", {
-          formatsToSupport: [
-            Html5QrcodeSupportedFormats.EAN_13,
-            Html5QrcodeSupportedFormats.EAN_8,
-            Html5QrcodeSupportedFormats.CODE_128,
-            Html5QrcodeSupportedFormats.CODE_39,
-            Html5QrcodeSupportedFormats.UPC_A,
-            Html5QrcodeSupportedFormats.UPC_E,
-            Html5QrcodeSupportedFormats.ITF,
-            Html5QrcodeSupportedFormats.CODABAR,
-            Html5QrcodeSupportedFormats.QR_CODE
-          ],
-          verbose: false
+        barcodeDetectorInstance = new window.BarcodeDetector({
+          formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
         });
-
-        const boxW = Math.max(180, scanViewBox.clientWidth - 72);
-        const boxH = 40;
-
-        await html5Qr.start(
-          { facingMode: "environment" },
-          {
-            fps: 12,
-            qrbox: { width: boxW, height: boxH },
-            aspectRatio: 4.0
-          },
-          async (decodedText) => {
-            if (scanFired) return;
-            scanFired = true;
-            const code = String(decodedText || "").trim();
-            if (!code) {
-              scanFired = false;
-              return;
-            }
-            barcodeInput.value = code;
-            beepSuccess();
-            await closeScanner();
-            barcodeInput.dispatchEvent(new Event("change", { bubbles: true }));
-            productNameInput.focus();
-            showToast("สแกนได้: " + code, "ok");
-          },
-          () => {}
-        );
-
-        isCamRunning = true;
       } catch (e) {
-        await closeScanner();
-        showToast("เปิดกล้องไม่สำเร็จ: " + (e && e.message ? e.message : "ตรวจสอบสิทธิ์กล้อง"), "err");
+        barcodeDetectorInstance = null;
       }
     }
 
-    openCamBtn.addEventListener("click", openScanner);
-    closeCamBtn.addEventListener("click", closeScanner);
-
-    document.querySelectorAll(".cat-pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-pill-btn").forEach((b) => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
-        selectedCategory = btn.getAttribute("data-cat") || "beverage";
-      });
-    });
-
-    function handlePhotoFile(file) {
-      if (!file) return;
-      selectedPhotoName = file.name;
-      photoStatusText.textContent = file.name;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        photoThumb.src = ev.target.result;
-        photoThumb.classList.add("is-visible");
+    function createEmptyCard() {
+      cardSeq += 1;
+      return {
+        id: 'card_' + cardSeq,
+        orderNo: cardSeq,
+        barcode: '',
+        name: '',
+        price: '',
+        cost: '',
+        attachments: []
       };
-      reader.readAsDataURL(file);
     }
 
-    pickFileBtn.addEventListener("click", () => fileInputGallery.click());
-    takePhotoBtn.addEventListener("click", () => fileInputCamera.click());
-    fileInputGallery.addEventListener("change", (e) => handlePhotoFile(e.target.files[0]));
-    fileInputCamera.addEventListener("change", (e) => handlePhotoFile(e.target.files[0]));
-
-    async function resetCardFields() {
-      await closeScanner();
-      barcodeInput.value = "";
-      productNameInput.value = "";
-      productPriceInput.value = "";
-      selectedPhotoName = "";
-      photoStatusText.textContent = "ไม่ได้เลือกไฟล์ใด";
-      photoThumb.removeAttribute("src");
-      photoThumb.classList.remove("is-visible");
-      fileInputGallery.value = "";
-      fileInputCamera.value = "";
+    async function stopScanner() {
+      if (scanRafId) {
+        cancelAnimationFrame(scanRafId);
+        scanRafId = null;
+      }
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      const prevId = activeScanId;
+      activeScanId = null;
+      if (prevId) {
+        syncCardScannerUI(prevId, false);
+      }
     }
 
-    confirmCardBtn.addEventListener("click", async () => {
-      if (queuedItems.length >= MAX_ITEMS) {
-        showToast("ครบ " + MAX_ITEMS + " รายการแล้ว กรุณากดบันทึกส่งข้อมูล", "err");
-        return;
-      }
-      const name = productNameInput.value.trim();
-      const price = parseFloat(productPriceInput.value);
-      if (!name) {
-        showToast("กรุณากรอกชื่อสินค้า", "err");
-        productNameInput.focus();
-        return;
-      }
-      if (Number.isNaN(price) || price < 0) {
-        showToast("กรุณากรอกราคาขายให้ถูกต้อง", "err");
-        productPriceInput.focus();
-        return;
-      }
-      const barcode = barcodeInput.value.trim() || ("AUTO-" + Date.now().toString().slice(-6));
-      queuedItems.push({
-        barcode,
-        name,
-        price,
-        category: selectedCategory,
-        photo_name: selectedPhotoName
-      });
-      refreshBannerAndCounters();
-      await resetCardFields();
-      showToast("เพิ่มรายการ: " + name + " (" + price.toFixed(2) + " ฿)", "ok");
-    });
+    function syncCardScannerUI(cardId, scanning) {
+      const box = document.getElementById('scanBox_' + cardId);
+      const btn = document.getElementById('scanBtn_' + cardId);
+      const video = document.getElementById('scanVideo_' + cardId);
+      if (!box || !btn || !video) return;
 
-    cancelCardBtn.addEventListener("click", async () => {
-      await resetCardFields();
-      msgToast.className = "msg-toast";
-    });
-
-    clearQueueBtn.addEventListener("click", async () => {
-      queuedItems.length = 0;
-      await resetCardFields();
-      refreshBannerAndCounters();
-      showToast("ล้างรายการที่รอส่งแล้ว");
-    });
-
-    syncBatchBtn.addEventListener("click", async () => {
-      if (queuedItems.length === 0) {
-        showToast("ยังไม่มีรายการสินค้าในคิว", "err");
-        return;
-      }
-      if (!scriptUrl) {
-        showToast("กรุณาตั้งค่า URL ของ Google Apps Script ก่อนส่งข้อมูล", "err");
-        return;
-      }
-      try {
-        await fetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: queuedItems })
-        });
-        const sentCount = queuedItems.length;
-        queuedItems.length = 0;
-        refreshBannerAndCounters();
-        showToast("ส่งข้อมูลสินค้า " + sentCount + " รายการเรียบร้อยแล้ว", "ok");
-      } catch (_) {
-        showToast("ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบลิงก์และอินเทอร์เน็ต", "err");
-      }
-    });
-
-    openLinkModalBtn.addEventListener("click", () => {
-      scriptUrlInput.value = scriptUrl;
-      linkModal.classList.add("is-open");
-    });
-
-    closeLinkModalBtn.addEventListener("click", () => {
-      linkModal.classList.remove("is-open");
-    });
-
-    saveLinkModalBtn.addEventListener("click", () => {
-      scriptUrl = scriptUrlInput.value.trim();
-      if (scriptUrl) {
-        localStorage.setItem("pos_cloud_hub_gas_url", scriptUrl);
+      if (scanning) {
+        box.classList.add('active');
+        btn.classList.add('is-scanning');
+        btn.setAttribute('aria-label', 'ปิดกล้องสแกนบาร์โค้ด');
       } else {
-        localStorage.removeItem("pos_cloud_hub_gas_url");
+        box.classList.remove('active');
+        btn.classList.remove('is-scanning');
+        btn.setAttribute('aria-label', 'เปิดกล้องสแกนบาร์โค้ด');
+        video.srcObject = null;
       }
-      linkModal.classList.remove("is-open");
-      refreshBannerAndCounters();
-      showToast(scriptUrl ? "บันทึกลิงก์ Google Apps Script แล้ว" : "ล้างลิงก์ Google Apps Script แล้ว", "ok");
-    });
+    }
 
-    resetViewBtn.addEventListener("click", async () => {
-      await closeScanner();
-      refreshBannerAndCounters();
-      showToast("รีเซ็ตหน้าจอเรียบร้อยแล้ว");
-    });
+    async function toggleScanner(cardId) {
+      if (activeScanId === cardId) {
+        await stopScanner();
+        return;
+      }
 
-    reloadFormBtn.addEventListener("click", async () => {
-      await resetCardFields();
-      refreshBannerAndCounters();
-      showToast("รีโหลดการ์ดเพิ่มสินค้าใหม่แล้ว", "ok");
-    });
+      await stopScanner();
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && isCamRunning) {
-        closeScanner();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('อุปกรณ์นี้ไม่รองรับการเปิดกล้อง');
+        return;
+      }
+
+      const video = document.getElementById('scanVideo_' + cardId);
+      if (!video) return;
+
+      try {
+        activeScanId = cardId;
+        syncCardScannerUI(cardId, true);
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+
+        if (activeScanId !== cardId) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+
+        activeStream = stream;
+        video.srcObject = stream;
+        video.setAttribute('playsinline', 'true');
+        await video.play();
+
+        detectLoop(cardId, video);
+      } catch (err) {
+        await stopScanner();
+        showToast('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้อง');
+      }
+    }
+
+    async function detectLoop(cardId, video) {
+      if (activeScanId !== cardId) return;
+
+      if (barcodeDetectorInstance && video.readyState >= 2) {
+        try {
+          const barcodes = await barcodeDetectorInstance.detect(video);
+          if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+            const code = String(barcodes[0].rawValue).trim();
+            const item = cardsData.find(c => c.id === cardId);
+            if (item) {
+              item.barcode = code;
+              const inputEl = document.getElementById('barcodeInput_' + cardId);
+              if (inputEl) inputEl.value = code;
+            }
+            playBeep(1120, 0.12);
+            showToast('สแกนบาร์โค้ดสำเร็จ: ' + code);
+            await stopScanner();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      scanRafId = requestAnimationFrame(() => detectLoop(cardId, video));
+    }
+
+    function renderCards(highlightTopCount = 0) {
+      const stack = document.getElementById('cardsStack');
+      const counter = document.getElementById('itemCounter');
+      counter.textContent = `ทั้งหมด ${cardsData.length} รายการ`;
+
+      stack.innerHTML = '';
+
+      cardsData.forEach((item, idx) => {
+        const cardEl = document.createElement('section');
+        cardEl.className = 'product-card' + (idx < highlightTopCount ? ' newest-card' : '');
+        cardEl.id = item.id;
+
+        const attachmentsHtml = item.attachments.map(att => {
+          const thumb = att.dataUrl
+            ? `<img src="${att.dataUrl}" alt="" class="preview-thumb">`
+            : `<span>${SVG_PAPERCLIP}</span>`;
+          return `<div class="preview-chip">${thumb}<span class="preview-name">${escapeHtml(att.name)}</span></div>`;
+        }).join('');
+
+        cardEl.innerHTML = `
+          <div class="card-top">
+            <div class="card-index">
+              <span>รายการที่ #${item.orderNo}</span>
+              ${idx === 0 ? '<span class="card-pill">ล่าสุด</span>' : ''}
+            </div>
+            ${cardsData.length > 1 ? `<button type="button" class="btn-remove-card" data-action="remove" data-id="${item.id}">ลบ</button>` : ''}
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="barcodeInput_${item.id}">บาร์โค้ดสินค้า</label>
+            <div class="barcode-row">
+              <input
+                type="text"
+                inputmode="numeric"
+                id="barcodeInput_${item.id}"
+                class="input-control barcode-input"
+                placeholder="กรอกหรือสแกนบาร์โค้ด"
+                value="${escapeAttr(item.barcode)}"
+              >
+              <button
+                type="button"
+                id="scanBtn_${item.id}"
+                class="btn-scan-toggle ${activeScanId === item.id ? 'is-scanning' : ''}"
+                aria-label="${activeScanId === item.id ? 'ปิดกล้องสแกนบาร์โค้ด' : 'เปิดกล้องสแกนบาร์โค้ด'}"
+                data-action="toggle-scan"
+                data-id="${item.id}"
+              >${SVG_CAMERA}</button>
+            </div>
+
+            <div class="scanner-square-box ${activeScanId === item.id ? 'active' : ''}" id="scanBox_${item.id}">
+              <video id="scanVideo_${item.id}" class="scanner-video" playsinline muted></video>
+              <div class="laser-focus-line"></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="nameInput_${item.id}">ชื่อสินค้า</label>
+            <input
+              type="text"
+              id="nameInput_${item.id}"
+              class="input-control"
+              placeholder="ระบุชื่อสินค้า"
+              value="${escapeAttr(item.name)}"
+            >
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="costInput_${item.id}">ราคาทุน (บาท)</label>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                id="costInput_${item.id}"
+                class="input-control"
+                placeholder="0.00"
+                value="${escapeAttr(item.cost)}"
+              >
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="priceInput_${item.id}">ราคาขาย (บาท)</label>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                id="priceInput_${item.id}"
+                class="input-control"
+                placeholder="0.00"
+                value="${escapeAttr(item.price)}"
+              >
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label">ไฟล์และรูปภาพสินค้า</label>
+            <div class="media-actions-row">
+              <button type="button" class="btn-attach-file" data-action="attach-file" data-id="${item.id}">
+                ${SVG_PAPERCLIP}
+                <span>แนบไฟล์</span>
+              </button>
+              <button type="button" class="btn-take-photo" data-action="take-photo" data-id="${item.id}">
+                ${SVG_CAMERA}
+                <span>ถ่ายรูปสินค้า</span>
+              </button>
+            </div>
+            <input type="file" id="fileInput_${item.id}" class="hidden-input" multiple>
+            <input type="file" id="cameraInput_${item.id}" class="hidden-input" accept="image/*" capture="environment">
+            <div class="preview-strip" id="previewStrip_${item.id}">${attachmentsHtml}</div>
+          </div>
+        `;
+
+        stack.appendChild(cardEl);
+
+        document.getElementById('barcodeInput_' + item.id).addEventListener('input', e => {
+          item.barcode = e.target.value;
+        });
+        document.getElementById('nameInput_' + item.id).addEventListener('input', e => {
+          item.name = e.target.value;
+        });
+        document.getElementById('costInput_' + item.id).addEventListener('input', e => {
+          item.cost = e.target.value;
+        });
+        document.getElementById('priceInput_' + item.id).addEventListener('input', e => {
+          item.price = e.target.value;
+        });
+
+        document.getElementById('fileInput_' + item.id).addEventListener('change', e => {
+          handleFilesSelected(item, e.target.files, false);
+          e.target.value = '';
+        });
+
+        document.getElementById('cameraInput_' + item.id).addEventListener('change', e => {
+          handleFilesSelected(item, e.target.files, true);
+          e.target.value = '';
+        });
+      });
+
+      if (activeScanId) {
+        const currentVideo = document.getElementById('scanVideo_' + activeScanId);
+        if (currentVideo && activeStream) {
+          currentVideo.srcObject = activeStream;
+          currentVideo.play().catch(() => {});
+        }
+      }
+    }
+
+    function handleFilesSelected(item, fileList, isPhoto) {
+      if (!fileList || fileList.length === 0) return;
+      Array.from(fileList).forEach(file => {
+        const entry = { name: file.name || (isPhoto ? 'photo.jpg' : 'file'), dataUrl: '' };
+        if (file.type && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            entry.dataUrl = ev.target.result;
+            renderCards();
+          };
+          reader.readAsDataURL(file);
+        }
+        item.attachments.push(entry);
+      });
+      renderCards();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    document.getElementById('cardsStack').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const cardId = btn.getAttribute('data-id');
+
+      if (action === 'toggle-scan') {
+        await toggleScanner(cardId);
+      } else if (action === 'remove') {
+        if (activeScanId === cardId) await stopScanner();
+        cardsData = cardsData.filter(c => c.id !== cardId);
+        renderCards();
+        showToast('ลบรายการแล้ว');
+      } else if (action === 'attach-file') {
+        const input = document.getElementById('fileInput_' + cardId);
+        if (input) input.click();
+      } else if (action === 'take-photo') {
+        const input = document.getElementById('cameraInput_' + cardId);
+        if (input) input.click();
       }
     });
 
-    refreshBannerAndCounters();
+    document.getElementById('btnAddBatch').addEventListener('click', async () => {
+      await stopScanner();
+      const batch = [];
+      for (let i = 0; i < 10; i++) {
+        batch.push(createEmptyCard());
+      }
+      cardsData = [...batch, ...cardsData];
+      renderCards(10);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      playBeep(880, 0.08);
+      showToast('เพิ่มการ์ดใหม่ 10 รายการด้านบนสุดแล้ว');
+    });
+
+    document.getElementById('btnSaveAll').addEventListener('click', async () => {
+      await stopScanner();
+      const validItems = cardsData.filter(c => c.barcode.trim() || c.name.trim() || c.price.trim());
+      if (validItems.length === 0) {
+        showToast('กรุณากรอกข้อมูลสินค้าอย่างน้อย 1 รายการ');
+        return;
+      }
+      playBeep(1240, 0.14);
+      showToast(`เตรียมบันทึกข้อมูล ${validItems.length} รายการเรียบร้อย`);
+      console.log('POS_CLOUD_HUB_PRODUCTS:', validItems);
+    });
+
+    cardsData.push(createEmptyCard());
+    renderCards();
   </script>
 </body>
 </html>
