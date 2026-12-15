@@ -610,15 +610,53 @@
       pointer-events: none;
       z-index: 4;
     }
+    .scanner-corner {
+      position: absolute;
+      width: 14px;
+      height: 11px;
+      border-color: #10b981;
+      border-style: solid;
+      filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.8));
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .scanner-corner.tl {
+      top: 4px;
+      left: 6px;
+      border-width: 2.5px 0 0 2.5px;
+      border-top-left-radius: 3px;
+    }
+    .scanner-corner.tr {
+      top: 4px;
+      right: 6px;
+      border-width: 2.5px 2.5px 0 0;
+      border-top-right-radius: 3px;
+    }
+    .scanner-corner.bl {
+      bottom: 4px;
+      left: 6px;
+      border-width: 0 0 2.5px 2.5px;
+      border-bottom-left-radius: 3px;
+    }
+    .scanner-corner.br {
+      bottom: 4px;
+      right: 6px;
+      border-width: 0 2.5px 2.5px 0;
+      border-bottom-right-radius: 3px;
+    }
     .scanner-laser-line {
       position: absolute;
-      left: 6px;
-      right: 6px;
+      left: 10px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      height: 2.5px;
+      height: 2px;
       background: linear-gradient(90deg, #ff1e42 0%, #ff5c77 50%, #ff1e42 100%);
-      box-shadow: 0 0 8px rgba(255, 30, 66, 0.95), 0 0 16px rgba(239, 68, 68, 0.85);
+      box-shadow: 0 0 8px rgba(255, 30, 66, 0.95), 0 0 14px rgba(239, 68, 68, 0.85);
+      animation: laserPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes laserPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
     }
     .scanner-close-btn {
       background: #ef4444;
@@ -974,6 +1012,10 @@
           <div class="scanner-slot-box" aria-label="ช่องสแกนบาร์โค้ด">
             <div id="reader"></div>
             <div class="scanner-reticle-overlay" aria-hidden="true">
+              <span class="scanner-corner tl"></span>
+              <span class="scanner-corner tr"></span>
+              <span class="scanner-corner bl"></span>
+              <span class="scanner-corner br"></span>
               <div class="scanner-laser-line"></div>
             </div>
           </div>
@@ -1238,6 +1280,7 @@
   }
 
   async function stopScannerIfRunning() {
+    clearScannerRefocusInterval();
     const readerEl = document.getElementById("reader");
     const inputRowEl = document.getElementById("barcodeInputRow");
     const scannerRowEl = document.getElementById("scannerActiveRow");
@@ -1283,7 +1326,16 @@
     if (tab === "add") focusBarcodeField(false);
   }
 
-  function applyBarcodeFocusConstraints() {
+  let scannerRefocusInterval = null;
+
+  function clearScannerRefocusInterval() {
+    if (scannerRefocusInterval) {
+      clearInterval(scannerRefocusInterval);
+      scannerRefocusInterval = null;
+    }
+  }
+
+  function applyBarcodeFocusConstraints(forceSingleShot = false) {
     try {
       const readerEl = document.getElementById("reader");
       const videoEl = readerEl ? readerEl.querySelector("video") : null;
@@ -1292,24 +1344,79 @@
       if (!track || typeof track.getCapabilities !== "function") return;
       const caps = track.getCapabilities();
       const advanced = [];
+
       if (Array.isArray(caps.focusMode)) {
-        if (caps.focusMode.includes("continuous")) {
+        if (forceSingleShot && caps.focusMode.includes("single-shot")) {
+          advanced.push({ focusMode: "single-shot" });
+        } else if (caps.focusMode.includes("continuous")) {
           advanced.push({ focusMode: "continuous" });
         } else if (caps.focusMode.includes("auto")) {
           advanced.push({ focusMode: "auto" });
         }
       }
+
+      if (caps.focusDistance && typeof caps.focusDistance.min === "number" && typeof caps.focusDistance.max === "number") {
+        const nearFocus = Math.min(caps.focusDistance.max, Math.max(caps.focusDistance.min, 0.15));
+        if (!Array.isArray(caps.focusMode) || (!caps.focusMode.includes("continuous") && !caps.focusMode.includes("auto"))) {
+          advanced.push({ focusMode: "manual", focusDistance: nearFocus });
+        }
+      }
+
+      if (caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number" && caps.zoom.max > caps.zoom.min) {
+        const idealZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
+        if (idealZoom > caps.zoom.min) {
+          advanced.push({ zoom: idealZoom });
+        }
+      }
+
+      if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes("continuous")) {
+        advanced.push({ exposureMode: "continuous" });
+      }
+      if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes("continuous")) {
+        advanced.push({ whiteBalanceMode: "continuous" });
+      }
+
       if (advanced.length && typeof track.applyConstraints === "function") {
-        track.applyConstraints({ advanced }).catch(() => {});
+        track.applyConstraints({ advanced }).then(() => {
+          if (forceSingleShot && Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous")) {
+            setTimeout(() => {
+              track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+            }, 350);
+          }
+        }).catch(() => {});
       }
     } catch (e) {}
   }
 
+  function startAutoFocusLoop() {
+    clearScannerRefocusInterval();
+    applyBarcodeFocusConstraints(false);
+    scannerRefocusInterval = setInterval(() => {
+      if (!scannerRunning) {
+        clearScannerRefocusInterval();
+        return;
+      }
+      applyBarcodeFocusConstraints(true);
+    }, 2200);
+  }
+
   async function startQrWithConstraint(cameraConfig, qrboxConfig, onSuccess) {
     const config = {
-      fps: 15,
-      disableFlip: false
+      fps: 20,
+      disableFlip: false,
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: true
+      },
+      videoConstraints: {
+        facingMode: { ideal: "environment" },
+        width: { min: 640, ideal: 1280, max: 1920 },
+        height: { min: 480, ideal: 720, max: 1080 }
+      }
     };
+    if (typeof cameraConfig === "string") {
+      config.videoConstraints.deviceId = { exact: cameraConfig };
+      delete config.videoConstraints.facingMode;
+    }
     if (qrboxConfig) {
       config.qrbox = qrboxConfig;
     }
@@ -1479,6 +1586,15 @@
     }
 
     if (started) {
+      const slotBox = document.querySelector(".scanner-slot-box");
+      if (slotBox && !slotBox.dataset.focusBound) {
+        slotBox.dataset.focusBound = "1";
+        slotBox.addEventListener("click", () => {
+          if (scannerRunning) {
+            applyBarcodeFocusConstraints(true);
+          }
+        });
+      }
       setTimeout(() => {
         const v = readerEl ? readerEl.querySelector("video") : null;
         if (v) {
@@ -1486,7 +1602,7 @@
           v.muted = true;
           v.play().catch(() => {});
         }
-        applyBarcodeFocusConstraints();
+        startAutoFocusLoop();
       }, 200);
       return;
     }
