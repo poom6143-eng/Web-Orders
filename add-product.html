@@ -553,22 +553,44 @@
     .barcode-field-wrap {
       width: 100%;
     }
-    #reader {
-      width: 100%;
-      max-width: 100%;
+    .scanner-slot-box {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      min-height: 46px;
+      max-height: 46px;
       box-sizing: border-box;
       border-radius: 10px;
       overflow: hidden;
-      margin-top: 8px;
-      display: none;
       border: 1px solid var(--border);
       background: var(--subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
-    #reader video {
+    #reader {
+      width: 100%;
+      height: 46px;
+      min-height: 46px;
+      max-height: 46px;
+      margin: 0;
+      padding: 0;
+    }
+    #reader > div,
+    #reader video,
+    #reader canvas {
       width: 100% !important;
-      height: auto !important;
-      display: block;
-      object-fit: cover;
+      height: 46px !important;
+      max-height: 46px !important;
+      min-height: 46px !important;
+      display: block !important;
+      object-fit: cover !important;
+    }
+    #reader img[alt="Info icon"],
+    #reader__dashboard_section,
+    #reader__header_message {
+      display: none !important;
     }
     .config-banner {
       background: rgba(245, 158, 11, 0.15);
@@ -779,53 +801,14 @@
     }
 
   
-    .cat-replace-wrap {
-      width: 100%;
-      min-height: 46px;
-      margin-top: 2px;
-      display: flex;
-      align-items: stretch;
-    }
-    .cat-trigger-btn {
-      width: 100%;
-      min-height: 46px;
-      height: 46px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      text-align: left;
-      touch-action: manipulation;
-    }
-    .cat-trigger-btn:active {
-      border-color: var(--primary);
-    }
-    .cat-trigger-chevron {
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
     .cat-scroll-strip {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-      height: 46px;
-      min-height: 46px;
+      gap: 8px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 0;
-      margin: 0;
+      padding: 4px 2px 6px;
+      margin-top: 2px;
       scroll-snap-type: x proximity;
     }
     .cat-scroll-strip::-webkit-scrollbar {
@@ -833,15 +816,14 @@
     }
     .cat-scroll-pill {
       flex: 0 0 auto;
-      height: 46px;
       min-height: 46px;
-      padding: 0 13px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--subtle);
       color: var(--muted);
       font-weight: 600;
-      font-size: 13.5px;
+      font-size: 14px;
       white-space: nowrap;
       cursor: pointer;
       display: inline-flex;
@@ -945,7 +927,7 @@
 
       <input type="hidden" id="editId" value="" />
       <label for="barcode">รหัสบาร์โค้ด (เว้นว่างได้ ระบบสร้างอัตโนมัติ)</label>
-      <div class="barcode-field-wrap" id="barcodeFieldWrap" style="position:relative;">
+      <div class="barcode-field-wrap" id="barcodeFieldWrap">
         <div class="row-inline" id="barcodeInputRow">
           <input type="text" id="barcode" inputmode="numeric" enterkeyhint="next" placeholder="สแกนหรือพิมพ์บาร์โค้ด..." />
           <button type="button" id="barcodeScanBtn" class="btn btn-blue scan-icon-btn" onclick="toggleScanner()" aria-label="สแกนบาร์โค้ด" title="สแกนบาร์โค้ด">
@@ -955,13 +937,15 @@
             </svg>
           </button>
         </div>
-        <div id="reader" style="display:none; position:absolute; top:0; left:0; width:100%; height:46px; margin-top:0; border-radius:10px; z-index:5;"></div>
-        <button type="button" id="closeScannerCameraBtn" class="btn btn-blue scan-icon-btn" onclick="stopScannerIfRunning()" aria-label="ปิดกล้องสแกนบาร์โค้ด" title="ปิดกล้องสแกนบาร์โค้ด" style="display:none; position:absolute; top:0; right:0; z-index:10;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 4h-6L7.2 6.5H4.5A2.5 2.5 0 0 0 2 9v8.5A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.7L15 4z"/>
-            <circle cx="12" cy="13" r="3.2"/>
-          </svg>
-        </button>
+        <div class="row-inline" id="scannerActiveRow" style="display:none;">
+          <div id="reader" class="scanner-slot-box" aria-label="ช่องสแกนบาร์โค้ด"></div>
+          <button type="button" id="closeScannerCameraBtn" class="btn btn-blue scan-icon-btn" onclick="stopScannerIfRunning()" aria-label="ปิดกล้องสแกนบาร์โค้ด" title="ปิดกล้องสแกนบาร์โค้ด">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 4h-6L7.2 6.5H4.5A2.5 2.5 0 0 0 2 9v8.5A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.7L15 4z"/>
+              <circle cx="12" cy="13" r="3.2"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <label for="name">ชื่อสินค้า *</label>
@@ -970,7 +954,7 @@
       <label for="price">ราคาขาย (บาท) *</label>
       <input type="number" id="price" inputmode="decimal" step="0.5" enterkeyhint="done" placeholder="0.00" />
 
-      <label for="categoryPickerToggleBtn">หมวดหมู่ (กดเพื่อเลือกบนแถบแทนที่)</label>
+      <label for="categoryScrollStrip">หมวดหมู่ (เลื่อนซ้าย-ขวาเพื่อเลือก)</label>
       <select id="category" style="display:none;" aria-hidden="true">
         <option value="beverage">🥤 เครื่องดื่มและนม</option>
         <option value="dry_food">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</option>
@@ -978,18 +962,12 @@
         <option value="household">🧴 ของใช้ในครัวเรือน</option>
         <option value="fresh_misc">🥚 ไข่/ของสด/เบ็ดเตล็ด</option>
       </select>
-      <div id="categoryReplaceWrap" class="cat-replace-wrap">
-        <button type="button" id="categoryPickerToggleBtn" class="cat-trigger-btn" onclick="openCategoryStripInPlace()" aria-expanded="false" aria-controls="categoryScrollStrip">
-          <span id="selectedCategoryLabel">🥤 เครื่องดื่มและนม</span>
-          <span class="cat-trigger-chevron" aria-hidden="true">⌄</span>
-        </button>
-        <div id="categoryScrollStrip" class="cat-scroll-strip" role="listbox" aria-label="เลือกหมวดหมู่สินค้า" style="display:none;">
-          <button type="button" class="cat-scroll-pill active" data-cat="beverage" onclick="selectCategoryPill('beverage', true, true)">🥤 เครื่องดื่มและนม</button>
-          <button type="button" class="cat-scroll-pill" data-cat="dry_food" onclick="selectCategoryPill('dry_food', true, true)">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</button>
-          <button type="button" class="cat-scroll-pill" data-cat="snack_candy" onclick="selectCategoryPill('snack_candy', true, true)">🍿 ขนม/ลูกอม/ของทานเล่น</button>
-          <button type="button" class="cat-scroll-pill" data-cat="household" onclick="selectCategoryPill('household', true, true)">🧴 ของใช้ในครัวเรือน</button>
-          <button type="button" class="cat-scroll-pill" data-cat="fresh_misc" onclick="selectCategoryPill('fresh_misc', true, true)">🥚 ไข่/ของสด/เบ็ดเตล็ด</button>
-        </div>
+      <div id="categoryScrollStrip" class="cat-scroll-strip" role="tablist" aria-label="เลือกหมวดหมู่สินค้า">
+        <button type="button" class="cat-scroll-pill active" data-cat="beverage" onclick="selectCategoryPill('beverage')">🥤 เครื่องดื่มและนม</button>
+        <button type="button" class="cat-scroll-pill" data-cat="dry_food" onclick="selectCategoryPill('dry_food')">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</button>
+        <button type="button" class="cat-scroll-pill" data-cat="snack_candy" onclick="selectCategoryPill('snack_candy')">🍿 ขนม/ลูกอม/ของทานเล่น</button>
+        <button type="button" class="cat-scroll-pill" data-cat="household" onclick="selectCategoryPill('household')">🧴 ของใช้ในครัวเรือน</button>
+        <button type="button" class="cat-scroll-pill" data-cat="fresh_misc" onclick="selectCategoryPill('fresh_misc')">🥚 ไข่/ของสด/เบ็ดเตล็ด</button>
       </div>
 
       <label for="imageInput">ถ่ายรูป / เลือกรูปสินค้า</label>
@@ -1198,26 +1176,10 @@
     setTimeout(() => { t.style.display = "none"; }, 2200);
   }
 
-  function syncReaderBoxToBarcodeInput() {
-    const inputEl = document.getElementById("barcode");
-    const readerEl = document.getElementById("reader");
-    if (!inputEl || !readerEl) return;
-    const rect = inputEl.getBoundingClientRect();
-    const wrapRect = document.getElementById("barcodeFieldWrap").getBoundingClientRect();
-    const leftOffset = Math.max(0, Math.round(rect.left - wrapRect.left));
-    const topOffset = Math.max(0, Math.round(rect.top - wrapRect.top));
-    const widthPx = Math.max(120, Math.round(rect.width));
-    const heightPx = Math.max(40, Math.round(rect.height));
-    readerEl.style.left = leftOffset + "px";
-    readerEl.style.top = topOffset + "px";
-    readerEl.style.width = widthPx + "px";
-    readerEl.style.height = heightPx + "px";
-  }
-
   async function stopScannerIfRunning() {
     const readerEl = document.getElementById("reader");
-    const rowEl = document.getElementById("barcodeInputRow");
-    const closeCamBtn = document.getElementById("closeScannerCameraBtn");
+    const inputRowEl = document.getElementById("barcodeInputRow");
+    const scannerRowEl = document.getElementById("scannerActiveRow");
     if (scannerRunning && html5QrCode) {
       try {
         await html5QrCode.stop();
@@ -1227,14 +1189,13 @@
       } catch (e) {}
     }
     if (readerEl) {
-      readerEl.style.display = "none";
       readerEl.innerHTML = "";
     }
-    if (closeCamBtn) {
-      closeCamBtn.style.display = "none";
+    if (scannerRowEl) {
+      scannerRowEl.style.display = "none";
     }
-    if (rowEl) {
-      rowEl.style.visibility = "visible";
+    if (inputRowEl) {
+      inputRowEl.style.display = "flex";
     }
     html5QrCode = null;
     scannerRunning = false;
@@ -1251,30 +1212,22 @@
 
   async function toggleScanner() {
     const readerEl = document.getElementById("reader");
-    const rowEl = document.getElementById("barcodeInputRow");
+    const inputRowEl = document.getElementById("barcodeInputRow");
+    const scannerRowEl = document.getElementById("scannerActiveRow");
     if (scannerRunning) {
       await stopScannerIfRunning();
       return;
     }
-    syncReaderBoxToBarcodeInput();
-    const rect = document.getElementById("barcode").getBoundingClientRect();
-    const boxW = Math.max(100, Math.floor(rect.width));
-    const boxH = Math.max(38, Math.floor(rect.height));
-    const closeCamBtn = document.getElementById("closeScannerCameraBtn");
-    const wrapRect = document.getElementById("barcodeFieldWrap").getBoundingClientRect();
-    const scanBtnRect = document.getElementById("barcodeScanBtn").getBoundingClientRect();
-    if (rowEl) {
-      rowEl.style.visibility = "hidden";
+    if (inputRowEl) {
+      inputRowEl.style.display = "none";
     }
-    if (closeCamBtn) {
-      closeCamBtn.style.top = Math.max(0, Math.round(scanBtnRect.top - wrapRect.top)) + "px";
-      closeCamBtn.style.left = Math.max(0, Math.round(scanBtnRect.left - wrapRect.left)) + "px";
-      closeCamBtn.style.right = "auto";
-      closeCamBtn.style.width = Math.max(38, Math.round(scanBtnRect.width)) + "px";
-      closeCamBtn.style.height = Math.max(38, Math.round(scanBtnRect.height)) + "px";
-      closeCamBtn.style.display = "inline-flex";
+    if (scannerRowEl) {
+      scannerRowEl.style.display = "flex";
     }
-    readerEl.style.display = "block";
+    await new Promise(r => requestAnimationFrame(r));
+    const rect = readerEl.getBoundingClientRect();
+    const boxW = Math.max(80, Math.floor(rect.width));
+    const boxH = 38;
     html5QrCode = new Html5Qrcode("reader");
     scannerRunning = true;
     html5QrCode.start(
@@ -1282,8 +1235,8 @@
       {
         fps: 10,
         qrbox: {
-          width: Math.max(64, Math.min(boxW - 12, boxW)),
-          height: Math.max(28, Math.min(boxH - 6, boxH))
+          width: Math.max(60, Math.min(boxW - 12, boxW)),
+          height: boxH
         }
       },
       (decodedText) => {
@@ -1342,41 +1295,9 @@
   }
 
 
-  const categoryLabelsMap = {
-    beverage: "🥤 เครื่องดื่มและนม",
-    dry_food: "🌾 ข้าวสาร/เครื่องปรุง/บะหมี่",
-    snack_candy: "🍿 ขนม/ลูกอม/ของทานเล่น",
-    household: "🧴 ของใช้ในครัวเรือน",
-    fresh_misc: "🥚 ไข่/ของสด/เบ็ดเตล็ด"
-  };
-
-  function openCategoryStripInPlace() {
-    const btn = document.getElementById("categoryPickerToggleBtn");
-    const strip = document.getElementById("categoryScrollStrip");
-    if (!btn || !strip) return;
-    btn.style.display = "none";
-    btn.setAttribute("aria-expanded", "true");
-    strip.style.display = "flex";
-    const activePill = strip.querySelector(".cat-scroll-pill.active");
-    if (activePill) {
-      activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    }
-  }
-
-  function closeCategoryStripInPlace() {
-    const btn = document.getElementById("categoryPickerToggleBtn");
-    const strip = document.getElementById("categoryScrollStrip");
-    if (!btn || !strip) return;
-    strip.style.display = "none";
-    btn.style.display = "flex";
-    btn.setAttribute("aria-expanded", "false");
-  }
-
-  function selectCategoryPill(catValue, scrollIntoView = false, collapseAfterPick = false) {
+  function selectCategoryPill(catValue, scrollIntoView = false) {
     const sel = document.getElementById("category");
     if (sel) sel.value = catValue;
-    const lbl = document.getElementById("selectedCategoryLabel");
-    if (lbl) lbl.textContent = categoryLabelsMap[catValue] || catValue;
     const pills = document.querySelectorAll("#categoryScrollStrip .cat-scroll-pill");
     pills.forEach(pill => {
       const isMatch = pill.dataset.cat === catValue;
@@ -1385,9 +1306,6 @@
         pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       }
     });
-    if (collapseAfterPick) {
-      closeCategoryStripInPlace();
-    }
   }
 
   function clearActiveCard() {
@@ -1395,7 +1313,7 @@
     document.getElementById("barcode").value = "";
     document.getElementById("name").value = "";
     document.getElementById("price").value = "";
-    selectCategoryPill("beverage", true, true);
+    selectCategoryPill("beverage", true);
     document.getElementById("imageInput").value = "";
     const camInp = document.getElementById("cameraImageInput"); if (camInp) camInp.value = "";
     const lbl = document.getElementById("fileNameLabel");
@@ -1453,7 +1371,7 @@
     document.getElementById("barcode").value = item.barcode || "";
     document.getElementById("name").value = item.name || "";
     document.getElementById("price").value = !isNaN(item.price) ? item.price : "";
-    selectCategoryPill(item.category || "beverage", true, true);
+    selectCategoryPill(item.category || "beverage", true);
     existingImageUrl = item.image_url || "";
     imageBase64 = item.imageBase64 || "";
     previewDataUrl = item.previewDataUrl || "";
@@ -1668,7 +1586,7 @@
     document.getElementById("barcode").value = item.barcode || "";
     document.getElementById("name").value = item.name || "";
     document.getElementById("price").value = item.price || "";
-    selectCategoryPill(item.category || "fresh_misc", true, true);
+    selectCategoryPill(item.category || "fresh_misc", true);
     existingImageUrl = item.image_url || "";
     imageBase64 = "";
     previewDataUrl = "";
