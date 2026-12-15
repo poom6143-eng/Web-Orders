@@ -177,7 +177,8 @@
       font-weight: 600;
       margin: 12px 0 6px;
     }
-    label:first-of-type { margin-top: 2px; }
+    label:first-of-type,
+    .active-entry-card > div > div > label { margin-top: 2px; }
     input, select {
       width: 100%;
       min-width: 0;
@@ -1031,26 +1032,13 @@
       <label for="name">ชื่อสินค้า *</label>
       <input type="text" id="name" enterkeyhint="next" placeholder="เช่น น้ำดื่ม 600ml" />
 
-      <label for="price">ราคาขาย (บาท) *</label>
+      <div style="display:flex; gap:10px; align-items:flex-start;">
+        <div style="flex:1; min-width:0;">
+          <label for="price">ราคาขาย (บาท) *</label>
       <input type="number" id="price" inputmode="decimal" step="0.5" enterkeyhint="done" placeholder="0.00" />
-
-      <label for="categoryScrollStrip">หมวดหมู่ (เลื่อนซ้าย-ขวาเพื่อเลือก)</label>
-      <select id="category" style="display:none;" aria-hidden="true">
-        <option value="beverage">🥤 เครื่องดื่มและนม</option>
-        <option value="dry_food">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</option>
-        <option value="snack_candy">🍿 ขนม/ลูกอม/ของทานเล่น</option>
-        <option value="household">🧴 ของใช้ในครัวเรือน</option>
-        <option value="fresh_misc">🥚 ไข่/ของสด/เบ็ดเตล็ด</option>
-      </select>
-      <div id="categoryScrollStrip" class="cat-scroll-strip" role="tablist" aria-label="เลือกหมวดหมู่สินค้า">
-        <button type="button" class="cat-scroll-pill active" data-cat="beverage" onclick="selectCategoryPill('beverage')">🥤 เครื่องดื่มและนม</button>
-        <button type="button" class="cat-scroll-pill" data-cat="dry_food" onclick="selectCategoryPill('dry_food')">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</button>
-        <button type="button" class="cat-scroll-pill" data-cat="snack_candy" onclick="selectCategoryPill('snack_candy')">🍿 ขนม/ลูกอม/ของทานเล่น</button>
-        <button type="button" class="cat-scroll-pill" data-cat="household" onclick="selectCategoryPill('household')">🧴 ของใช้ในครัวเรือน</button>
-        <button type="button" class="cat-scroll-pill" data-cat="fresh_misc" onclick="selectCategoryPill('fresh_misc')">🥚 ไข่/ของสด/เบ็ดเตล็ด</button>
-      </div>
-
-      <label for="imageInput">ถ่ายรูป / เลือกรูปสินค้า</label>
+        </div>
+        <div style="flex:1.35; min-width:0;">
+          <label for="imageInput">ถ่ายรูป / เลือกรูปสินค้า</label>
       <input type="file" id="imageInput" accept="image/*" onchange="handleImage(event)" style="display:none;" />
       <input type="file" id="cameraImageInput" accept="image/*" capture="environment" onchange="handleImage(event)" style="display:none;" />
       <div class="file-picker-box" onclick="document.getElementById('imageInput').click()" role="button" tabindex="0" aria-label="แนบรูปสินค้า">
@@ -1068,6 +1056,24 @@
         <span id="fileNameLabel" class="file-name-text">ไม่ได้เลือกไฟล์ใด</span>
       </div>
       <img id="preview" class="preview-img" alt="ตัวอย่างรูปสินค้า" />
+        </div>
+      </div>
+
+      <label for="categoryScrollStrip">หมวดหมู่ (เลื่อนซ้าย-ขวาเพื่อเลือก)</label>
+      <select id="category" style="display:none;" aria-hidden="true">
+        <option value="beverage">🥤 เครื่องดื่มและนม</option>
+        <option value="dry_food">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</option>
+        <option value="snack_candy">🍿 ขนม/ลูกอม/ของทานเล่น</option>
+        <option value="household">🧴 ของใช้ในครัวเรือน</option>
+        <option value="fresh_misc">🥚 ไข่/ของสด/เบ็ดเตล็ด</option>
+      </select>
+      <div id="categoryScrollStrip" class="cat-scroll-strip" role="tablist" aria-label="เลือกหมวดหมู่สินค้า">
+        <button type="button" class="cat-scroll-pill active" data-cat="beverage" onclick="selectCategoryPill('beverage')">🥤 เครื่องดื่มและนม</button>
+        <button type="button" class="cat-scroll-pill" data-cat="dry_food" onclick="selectCategoryPill('dry_food')">🌾 ข้าวสาร/เครื่องปรุง/บะหมี่</button>
+        <button type="button" class="cat-scroll-pill" data-cat="snack_candy" onclick="selectCategoryPill('snack_candy')">🍿 ขนม/ลูกอม/ของทานเล่น</button>
+        <button type="button" class="cat-scroll-pill" data-cat="household" onclick="selectCategoryPill('household')">🧴 ของใช้ในครัวเรือน</button>
+        <button type="button" class="cat-scroll-pill" data-cat="fresh_misc" onclick="selectCategoryPill('fresh_misc')">🥚 ไข่/ของสด/เบ็ดเตล็ด</button>
+      </div>
 
 
     </div>
