@@ -16,7 +16,7 @@
   <link id="dynamicManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22POS%20CLOUD%20HUB%22%2C%22short_name%22%3A%22POS%20HUB%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%231e293b%22%7D" />
   <title>POS Hub - พักสินค้า & ข้อมูลสินค้า</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'"></script>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --subtle: #162032;
@@ -613,18 +613,6 @@
       pointer-events: none;
       z-index: 4;
     }
-    .scanner-corner {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: #ffffff;
-      border-style: solid;
-      border-width: 0;
-    }
-    .scanner-corner.tl { top: 12px; left: 16px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; }
-    .scanner-corner.tr { top: 12px; right: 16px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
-    .scanner-corner.bl { bottom: 12px; left: 16px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
-    .scanner-corner.br { bottom: 12px; right: 16px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
     .scanner-laser-line {
       position: absolute;
       left: 0;
@@ -1010,12 +998,9 @@
           </button>
         </div>
         <div id="scannerActiveRow" class="scanner-active-frame">
-          <div id="reader" class="scanner-slot-box" aria-label="ช่องสแกนบาร์โค้ด">
+          <div class="scanner-slot-box" aria-label="ช่องสแกนบาร์โค้ด">
+            <div id="reader"></div>
             <div class="scanner-reticle-overlay" aria-hidden="true">
-              <span class="scanner-corner tl"></span>
-              <span class="scanner-corner tr"></span>
-              <span class="scanner-corner bl"></span>
-              <span class="scanner-corner br"></span>
               <div class="scanner-laser-line"></div>
             </div>
           </div>
@@ -1257,24 +1242,54 @@
     setTimeout(() => { t.style.display = "none"; }, 2200);
   }
 
+  function ensureHtml5QrcodeLoaded() {
+    if (typeof Html5Qrcode !== "undefined") return Promise.resolve(true);
+    const urls = [
+      "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js",
+      "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+    ];
+    return new Promise((resolve) => {
+      let idx = 0;
+      const tryNext = () => {
+        if (typeof Html5Qrcode !== "undefined") return resolve(true);
+        if (idx >= urls.length) return resolve(false);
+        const s = document.createElement("script");
+        s.src = urls[idx++];
+        s.async = true;
+        s.onload = () => resolve(typeof Html5Qrcode !== "undefined");
+        s.onerror = () => tryNext();
+        document.head.appendChild(s);
+      };
+      tryNext();
+    });
+  }
+
   async function stopScannerIfRunning() {
     const readerEl = document.getElementById("reader");
     const inputRowEl = document.getElementById("barcodeInputRow");
     const scannerRowEl = document.getElementById("scannerActiveRow");
-    if (scannerRunning && html5QrCode) {
+    if (html5QrCode) {
       try {
-        await html5QrCode.stop();
+        if (scannerRunning) {
+          await html5QrCode.stop();
+        }
       } catch (e) {}
       try {
         await html5QrCode.clear();
       } catch (e) {}
     }
     if (readerEl) {
-      Array.from(readerEl.children).forEach(child => {
-        if (!child.classList || !child.classList.contains("scanner-reticle-overlay")) {
-          child.remove();
-        }
+      const vids = readerEl.querySelectorAll("video");
+      vids.forEach(v => {
+        try {
+          if (v.srcObject && v.srcObject.getTracks) {
+            v.srcObject.getTracks().forEach(t => t.stop());
+          }
+          v.srcObject = null;
+        } catch (e) {}
       });
+      readerEl.innerHTML = "";
     }
     if (scannerRowEl) {
       scannerRowEl.style.display = "none";
@@ -1319,16 +1334,18 @@
   }
 
   async function startQrWithConstraint(cameraConfig, qrboxConfig, onSuccess) {
+    const config = {
+      fps: 15,
+      disableFlip: false
+    };
+    if (qrboxConfig) {
+      config.qrbox = qrboxConfig;
+    }
     return await html5QrCode.start(
       cameraConfig,
-      {
-        fps: 15,
-        qrbox: qrboxConfig,
-        experimentalFeatures: {
-          useBarCodeDetectorIfSupported: true
-        }
-      },
-      onSuccess
+      config,
+      onSuccess,
+      () => {}
     );
   }
 
@@ -1341,7 +1358,8 @@
       return;
     }
 
-    if (typeof Html5Qrcode === "undefined") {
+    const libOk = await ensureHtml5QrcodeLoaded();
+    if (!libOk) {
       showToast("ไม่พบไลบรารีสแกนบาร์โค้ด (ตรวจสอบอินเทอร์เน็ต)", true);
       focusBarcodeField(true);
       return;
@@ -1360,13 +1378,40 @@
     if (scannerRowEl) {
       scannerRowEl.style.display = "flex";
     }
+    if (readerEl) {
+      readerEl.innerHTML = "";
+    }
     await new Promise(r => requestAnimationFrame(r));
-    const rect = readerEl ? readerEl.getBoundingClientRect() : { width: 260, height: 108 };
-    const boxW = Math.max(120, Math.floor(rect.width || 260));
-    const boxH = Math.max(72, Math.floor((rect.height || 108) - 18));
-    const qrboxConfig = {
-      width: Math.max(120, boxW - 20),
-      height: boxH
+
+    // ขอสิทธิ์กล้องโดยตรงก่อน เพื่อให้เบราว์เซอร์แสดง popup อนุญาตกล้องและปลดล็อก deviceId
+    try {
+      const preStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      if (preStream && preStream.getTracks) {
+        preStream.getTracks().forEach(t => t.stop());
+      }
+    } catch (permErr) {
+      const errName = (permErr && permErr.name) ? String(permErr.name) : "";
+      let msg = "เปิดกล้องไม่สำเร็จ";
+      if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
+        msg = "เปิดกล้องไม่สำเร็จ: กรุณาอนุญาตสิทธิ์การใช้กล้อง";
+      } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+        msg = "เปิดกล้องไม่สำเร็จ: ไม่พบกล้องบนอุปกรณ์";
+      } else if (errName === "NotReadableError" || errName === "TrackStartError") {
+        msg = "เปิดกล้องไม่สำเร็จ: กล้องกำลังถูกใช้งานอยู่";
+      }
+      showToast(msg, true);
+      await stopScannerIfRunning();
+      focusBarcodeField(true);
+      return;
+    }
+
+    const qrboxFn = (viewfinderWidth, viewfinderHeight) => {
+      const w = Math.max(60, Math.floor(viewfinderWidth * 0.92));
+      const h = Math.max(52, Math.floor(viewfinderHeight * 0.82));
+      return { width: w, height: h };
     };
 
     let barcodeProcessed = false;
@@ -1390,26 +1435,33 @@
       }
     };
 
-    html5QrCode = new Html5Qrcode("reader", {
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.CODE_93,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.UPC_E,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.CODABAR,
-        Html5QrcodeSupportedFormats.QR_CODE
-      ],
-      verbose: false
-    });
+    const createScannerInstance = () => {
+      if (readerEl) readerEl.innerHTML = "";
+      if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+        return new Html5Qrcode("reader", {
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.CODE_93,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.ITF,
+            Html5QrcodeSupportedFormats.CODABAR,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ],
+          verbose: false
+        });
+      }
+      return new Html5Qrcode("reader", false);
+    };
+
     scannerRunning = true;
 
     const candidates = [
-      { facingMode: { ideal: "environment" } },
       { facingMode: "environment" },
+      { facingMode: { ideal: "environment" } },
       { facingMode: "user" }
     ];
 
@@ -1420,7 +1472,7 @@
         if (backCam && backCam.id) {
           candidates.unshift(backCam.id);
         } else {
-          candidates.push(devices[0].id);
+          candidates.push(devices[devices.length - 1].id);
         }
       }
     } catch (e) {}
@@ -1429,29 +1481,51 @@
     let lastErr = null;
     for (const camCfg of candidates) {
       try {
-        await startQrWithConstraint(camCfg, qrboxConfig, onDecoded);
+        html5QrCode = createScannerInstance();
+        await startQrWithConstraint(camCfg, qrboxFn, onDecoded);
         started = true;
         break;
       } catch (err) {
         lastErr = err;
         try {
-          await html5QrCode.stop();
+          if (html5QrCode) {
+            await html5QrCode.stop();
+          }
         } catch (e) {}
       }
     }
 
+    if (!started) {
+      try {
+        html5QrCode = createScannerInstance();
+        await startQrWithConstraint({ facingMode: "environment" }, null, onDecoded);
+        started = true;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+
     if (started) {
-      setTimeout(() => applyBarcodeFocusConstraints(), 250);
+      setTimeout(() => {
+        const v = readerEl ? readerEl.querySelector("video") : null;
+        if (v) {
+          v.setAttribute("playsinline", "true");
+          v.muted = true;
+          v.play().catch(() => {});
+        }
+        applyBarcodeFocusConstraints();
+      }, 200);
       return;
     }
 
     const errName = (lastErr && lastErr.name) ? String(lastErr.name) : "";
+    const errMsg = String(lastErr && lastErr.message ? lastErr.message : lastErr || "");
     let msg = "เปิดกล้องไม่สำเร็จ";
-    if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
+    if (errName === "NotAllowedError" || errName === "PermissionDeniedError" || /permission|denied/i.test(errMsg)) {
       msg = "เปิดกล้องไม่สำเร็จ: กรุณาอนุญาตสิทธิ์การใช้กล้อง";
-    } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+    } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError" || /not found|no camera/i.test(errMsg)) {
       msg = "เปิดกล้องไม่สำเร็จ: ไม่พบกล้องบนอุปกรณ์";
-    } else if (errName === "NotReadableError" || errName === "TrackStartError") {
+    } else if (errName === "NotReadableError" || errName === "TrackStartError" || /in use|not readable/i.test(errMsg)) {
       msg = "เปิดกล้องไม่สำเร็จ: กล้องกำลังถูกใช้งานอยู่";
     }
     showToast(msg, true);
