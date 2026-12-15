@@ -1530,33 +1530,6 @@
     }
     await new Promise(r => requestAnimationFrame(r));
 
-    // ขอสิทธิ์กล้องโดยตรงก่อน เพื่อให้เบราว์เซอร์แสดง popup อนุญาตกล้องและปลดล็อก deviceId
-    try {
-      const preStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false
-      });
-      if (preStream && preStream.getTracks) {
-        preStream.getTracks().forEach(t => t.stop());
-      }
-      await new Promise(r => setTimeout(r, 120));
-    } catch (permErr) {
-      const errName = (permErr && permErr.name) ? String(permErr.name) : "";
-      let msg = "เปิดกล้องไม่สำเร็จ";
-      if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
-        msg = "เปิดกล้องไม่สำเร็จ: กรุณาอนุญาตสิทธิ์การใช้กล้อง";
-      } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
-        msg = "เปิดกล้องไม่สำเร็จ: ไม่พบกล้องบนอุปกรณ์";
-      } else if (errName === "NotReadableError" || errName === "TrackStartError") {
-        msg = "เปิดกล้องไม่สำเร็จ: กล้องกำลังถูกใช้งานอยู่";
-      }
-      showToast(msg, true);
-      stopNativeDetectorLoop();
-      await stopScannerIfRunning();
-      focusBarcodeField(true);
-      return;
-    }
-
     let barcodeProcessed = false;
     const onDecoded = async (decodedText) => {
       if (barcodeProcessed) return;
@@ -1985,7 +1958,7 @@
   function updateBatchUI() {
     const activeData = readActiveFormData();
     const hasActiveFilled = editingStagedIndex === -1 && Boolean(activeData.name || activeData.barcode || !isNaN(activeData.price) || activeData.imageBase64);
-    const totalCount = stagedItems.length + (hasActiveFilled ? 1 : 0);
+    const totalCount = stagedItems.length + (hasActiveFilledInStrip ? 1 : 0);
     const currentSlotNumber = Math.min(stagedItems.length + 1, MAX_BATCH_ITEMS);
 
     const badge = document.getElementById("batchCountBadge");
@@ -2018,8 +1991,7 @@
     const topStrip = document.getElementById("topStagedNumberStrip");
     if (topStrip) {
       // เรียงจากซ้ายไปขวา 1, 2, 3, 4... ให้ครบทุกช่องที่อยู่ในชุดและรายการปัจจุบัน
-      const activeData = readActiveFormData();
-      const hasActiveFilled = Boolean(activeData.name || activeData.barcode || !isNaN(activeData.price) || activeData.imageBase64);
+      const hasActiveFilledInStrip = Boolean(activeData.name || activeData.barcode || !isNaN(activeData.price) || activeData.imageBase64);
       const totalSlots = Math.min(
         MAX_BATCH_ITEMS,
         stagedItems.length + (editingStagedIndex === -1 && (stagedItems.length > 0 || hasActiveFilled) ? 1 : 0)
