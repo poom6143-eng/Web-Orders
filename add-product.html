@@ -916,6 +916,12 @@
           </button>
         </div>
         <div id="reader" style="display:none; position:absolute; top:0; left:0; width:100%; height:46px; margin-top:0; border-radius:10px; z-index:5;"></div>
+        <button type="button" id="closeScannerCameraBtn" class="btn btn-blue scan-icon-btn" onclick="stopScannerIfRunning()" aria-label="ปิดกล้องสแกนบาร์โค้ด" title="ปิดกล้องสแกนบาร์โค้ด" style="display:none; position:absolute; top:0; right:0; z-index:10;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 4h-6L7.2 6.5H4.5A2.5 2.5 0 0 0 2 9v8.5A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.7L15 4z"/>
+            <circle cx="12" cy="13" r="3.2"/>
+          </svg>
+        </button>
       </div>
 
       <label for="name">ชื่อสินค้า *</label>
@@ -1165,6 +1171,7 @@
   async function stopScannerIfRunning() {
     const readerEl = document.getElementById("reader");
     const rowEl = document.getElementById("barcodeInputRow");
+    const closeCamBtn = document.getElementById("closeScannerCameraBtn");
     if (scannerRunning && html5QrCode) {
       try {
         await html5QrCode.stop();
@@ -1176,6 +1183,9 @@
     if (readerEl) {
       readerEl.style.display = "none";
       readerEl.innerHTML = "";
+    }
+    if (closeCamBtn) {
+      closeCamBtn.style.display = "none";
     }
     if (rowEl) {
       rowEl.style.visibility = "visible";
@@ -1204,8 +1214,19 @@
     const rect = document.getElementById("barcode").getBoundingClientRect();
     const boxW = Math.max(100, Math.floor(rect.width));
     const boxH = Math.max(38, Math.floor(rect.height));
+    const closeCamBtn = document.getElementById("closeScannerCameraBtn");
+    const wrapRect = document.getElementById("barcodeFieldWrap").getBoundingClientRect();
+    const scanBtnRect = document.getElementById("barcodeScanBtn").getBoundingClientRect();
     if (rowEl) {
       rowEl.style.visibility = "hidden";
+    }
+    if (closeCamBtn) {
+      closeCamBtn.style.top = Math.max(0, Math.round(scanBtnRect.top - wrapRect.top)) + "px";
+      closeCamBtn.style.left = Math.max(0, Math.round(scanBtnRect.left - wrapRect.left)) + "px";
+      closeCamBtn.style.right = "auto";
+      closeCamBtn.style.width = Math.max(38, Math.round(scanBtnRect.width)) + "px";
+      closeCamBtn.style.height = Math.max(38, Math.round(scanBtnRect.height)) + "px";
+      closeCamBtn.style.display = "inline-flex";
     }
     readerEl.style.display = "block";
     html5QrCode = new Html5Qrcode("reader");
