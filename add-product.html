@@ -1210,6 +1210,28 @@
     if (tab === "info") loadProducts();
   }
 
+  function applyBarcodeFocusConstraints() {
+    try {
+      const readerEl = document.getElementById("reader");
+      const videoEl = readerEl ? readerEl.querySelector("video") : null;
+      const stream = videoEl && videoEl.srcObject;
+      const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+      if (!track || typeof track.getCapabilities !== "function") return;
+      const caps = track.getCapabilities();
+      const advanced = [];
+      if (Array.isArray(caps.focusMode)) {
+        if (caps.focusMode.includes("continuous")) {
+          advanced.push({ focusMode: "continuous" });
+        } else if (caps.focusMode.includes("auto")) {
+          advanced.push({ focusMode: "auto" });
+        }
+      }
+      if (advanced.length && typeof track.applyConstraints === "function") {
+        track.applyConstraints({ advanced }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
   async function toggleScanner() {
     const readerEl = document.getElementById("reader");
     const inputRowEl = document.getElementById("barcodeInputRow");
@@ -1231,12 +1253,20 @@
     html5QrCode = new Html5Qrcode("reader");
     scannerRunning = true;
     html5QrCode.start(
-      { facingMode: "environment" },
       {
-        fps: 10,
+        facingMode: { ideal: "environment" },
+        focusMode: { ideal: "continuous" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      {
+        fps: 15,
         qrbox: {
           width: Math.max(60, Math.min(boxW - 12, boxW)),
           height: boxH
+        },
+        experimentalFeatures: {
+          useBarCodeDetectorIfSupported: true
         }
       },
       (decodedText) => {
@@ -1250,7 +1280,9 @@
         }
         stopScannerIfRunning();
       }
-    ).catch(() => {
+    ).then(() => {
+      setTimeout(applyBarcodeFocusConstraints, 250);
+    }).catch(() => {
       showToast("เปิดกล้องไม่สำเร็จ", true);
       stopScannerIfRunning();
     });
