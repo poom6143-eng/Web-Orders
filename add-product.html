@@ -553,16 +553,29 @@
     .barcode-field-wrap {
       width: 100%;
     }
+    .scanner-active-frame {
+      display: none;
+      align-items: stretch;
+      width: 100%;
+      height: 112px;
+      min-height: 112px;
+      max-height: 112px;
+      box-sizing: border-box;
+      border: 2.5px solid #10b981;
+      border-radius: 0;
+      overflow: hidden;
+      background: #090d16;
+    }
     .scanner-slot-box {
       flex: 1;
       min-width: 0;
-      height: 82px;
-      min-height: 82px;
-      max-height: 82px;
+      height: 100%;
+      min-height: 100%;
+      max-height: 100%;
       box-sizing: border-box;
       border-radius: 0;
       overflow: hidden;
-      border: 2px solid var(--primary);
+      border: none;
       background: #090d16;
       display: flex;
       align-items: center;
@@ -571,9 +584,9 @@
     }
     #reader {
       width: 100%;
-      height: 82px;
-      min-height: 82px;
-      max-height: 82px;
+      height: 100%;
+      min-height: 100%;
+      max-height: 100%;
       margin: 0;
       padding: 0;
     }
@@ -581,15 +594,17 @@
     #reader video,
     #reader canvas {
       width: 100% !important;
-      height: 82px !important;
-      max-height: 82px !important;
-      min-height: 82px !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      min-height: 100% !important;
       display: block !important;
       object-fit: cover !important;
     }
     #reader img[alt="Info icon"],
     #reader__dashboard_section,
-    #reader__header_message {
+    #reader__header_message,
+    #reader__scan_region img,
+    #qr-shaded-region {
       display: none !important;
     }
     .scanner-reticle-overlay {
@@ -600,16 +615,16 @@
     }
     .scanner-corner {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      border-color: rgba(248, 250, 252, 0.9);
+      width: 24px;
+      height: 24px;
+      border-color: #ffffff;
       border-style: solid;
       border-width: 0;
     }
-    .scanner-corner.tl { top: 10px; left: 12px; border-top-width: 2.5px; border-left-width: 2.5px; }
-    .scanner-corner.tr { top: 10px; right: 12px; border-top-width: 2.5px; border-right-width: 2.5px; }
-    .scanner-corner.bl { bottom: 10px; left: 12px; border-bottom-width: 2.5px; border-left-width: 2.5px; }
-    .scanner-corner.br { bottom: 10px; right: 12px; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+    .scanner-corner.tl { top: 12px; left: 16px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; }
+    .scanner-corner.tr { top: 12px; right: 16px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
+    .scanner-corner.bl { bottom: 12px; left: 16px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
+    .scanner-corner.br { bottom: 12px; right: 16px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
     .scanner-laser-line {
       position: absolute;
       left: 0;
@@ -617,37 +632,37 @@
       top: 50%;
       transform: translateY(-50%);
       height: 3.5px;
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.35) 0%, #ff2e4c 22%, #ff6b7d 50%, #ff2e4c 78%, rgba(239, 68, 68, 0.35) 100%);
-      box-shadow: 0 0 12px rgba(255, 46, 76, 0.95), 0 0 22px rgba(239, 68, 68, 0.65);
+      background: linear-gradient(90deg, #ff1e42 0%, #ff5c77 50%, #ff1e42 100%);
+      box-shadow: 0 0 10px rgba(255, 30, 66, 0.95), 0 0 22px rgba(239, 68, 68, 0.85);
     }
     .scanner-close-panel {
-      width: 68px;
-      min-width: 68px;
-      height: 82px;
+      width: 112px;
+      min-width: 112px;
+      height: 100%;
       border-radius: 0;
-      background: #142236;
-      border: 2px solid var(--primary);
-      border-left: none;
+      border: none;
+      background: #142238;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      padding: 0;
       touch-action: manipulation;
     }
     .scanner-close-panel:active {
-      background: #1c304b;
+      background: #1b2d49;
     }
     .scanner-close-red-badge {
-      width: 44px;
-      height: 36px;
-      border-radius: 6px;
-      background: #e11d48;
+      width: 60px;
+      height: 54px;
+      border-radius: 8px;
+      background: #e11d2a;
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.45);
+      box-shadow: 0 4px 12px rgba(225, 29, 42, 0.45);
     }
     .config-banner {
       background: rgba(245, 158, 11, 0.15);
@@ -994,7 +1009,7 @@
             </svg>
           </button>
         </div>
-        <div id="scannerActiveRow" style="display:none; align-items:stretch; width:100%;">
+        <div id="scannerActiveRow" class="scanner-active-frame">
           <div id="reader" class="scanner-slot-box" aria-label="ช่องสแกนบาร์โค้ด">
             <div class="scanner-reticle-overlay" aria-hidden="true">
               <span class="scanner-corner tl"></span>
@@ -1006,9 +1021,8 @@
           </div>
           <button type="button" id="closeScannerCameraBtn" class="scanner-close-panel" onclick="stopScannerIfRunning()" aria-label="ปิดกล้องสแกนบาร์โค้ด" title="ปิดกล้องสแกนบาร์โค้ด">
             <span class="scanner-close-red-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 4h-6L7.2 6.5H4.5A2.5 2.5 0 0 0 2 9v8.5A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.7L15 4z"/>
-                <circle cx="12" cy="13" r="3.2"/>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+                <path d="M9 4.5 7.4 6.5H4.5A2.5 2.5 0 0 0 2 9v9a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 22 18V9a2.5 2.5 0 0 0-2.5-2.5h-2.9L15 4.5H9zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/>
               </svg>
             </span>
           </button>
@@ -1347,11 +1361,11 @@
       scannerRowEl.style.display = "flex";
     }
     await new Promise(r => requestAnimationFrame(r));
-    const rect = readerEl ? readerEl.getBoundingClientRect() : { width: 240 };
-    const boxW = Math.max(100, Math.floor(rect.width || 240));
-    const boxH = 58;
+    const rect = readerEl ? readerEl.getBoundingClientRect() : { width: 260, height: 108 };
+    const boxW = Math.max(120, Math.floor(rect.width || 260));
+    const boxH = Math.max(72, Math.floor((rect.height || 108) - 18));
     const qrboxConfig = {
-      width: Math.max(100, Math.min(boxW - 16, boxW)),
+      width: Math.max(120, boxW - 20),
       height: boxH
     };
 
