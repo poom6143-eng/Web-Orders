@@ -20,6 +20,8 @@
 
 <meta name="theme-color" content="#FF9500">
 
+<link id="favicon-link" rel="icon" type="image/png">
+
 <link id="dynamic-manifest" rel="manifest">
 
 <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180">
@@ -2752,7 +2754,7 @@
 
         </div>
 
-        <!-- ไอคอนก้อนเมฆสีเขียว (ส่งขึ้นชีท) + ไอคอนแผ่นดิสก์สีฟ้า (บันทึกดราฟ 5 ไอเทม/ดราฟ) + ไอคอนยางลบ (ล้างดราฟ/รายการที่บันทึก) -->
+        <!-- ไอคอนก้อนเมฆสีเขียว (ส่งขึ้นชีท) + ไอคอนแผ่นดิสก์สีฟ้า (บันทึกดราฟ 5 ไอเท็ม/ดราฟ) + ไอคอนยางลบ (ล้างดราฟ/รายการที่บันทึก) -->
 
         <div class="top-action-group">
 
@@ -5306,13 +5308,13 @@
 
 
 
-  // ==================== MOBILE HOME SCREEN ICON GENERATOR ====================
+  // ==================== MOBILE HOME SCREEN ICON GENERATOR (APP สั่งสินค้า) ====================
 
   function initMobileShortcutStandalone() {
 
     try {
 
-      const makeIcon = (size) => {
+      const makeOrderAppIcon = (size) => {
 
         const c = document.createElement('canvas');
 
@@ -5322,27 +5324,143 @@
 
         const ctx = c.getContext('2d');
 
+
+
+        // พื้นหลังสี่เหลี่ยมโค้งมนโทนส้ม-แดงโมเดิร์นของแอปสั่งสินค้า
+
+        const pad = Math.round(size * 0.04);
+
+        const r = Math.round(size * 0.22);
+
         const grad = ctx.createLinearGradient(0, 0, size, size);
 
         grad.addColorStop(0, '#FF9500');
 
-        grad.addColorStop(1, '#FF5E3A');
+        grad.addColorStop(0.55, '#FF6B00');
+
+        grad.addColorStop(1, '#FF3B30');
+
+
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
 
         ctx.fillStyle = grad;
 
-        ctx.fillRect(0, 0, size, size);
+        ctx.fill();
 
 
+
+        // แสงเงาด้านบนเพิ่มมิติให้ไอคอนแอป
+
+        const gloss = ctx.createLinearGradient(0, pad, 0, size * 0.5);
+
+        gloss.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+
+        gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+        ctx.fillStyle = gloss;
+
+        ctx.fill();
+
+
+
+        // วาดกล่องสินค้า / ตะกร้าสั่งสินค้าสีขาวคมชัดตรงกลาง
+
+        const cx = size / 2;
+
+        const cy = size * 0.52;
+
+        const boxW = size * 0.44;
+
+        const boxH = size * 0.36;
+
+        const bx = cx - boxW / 2;
+
+        const by = cy - boxH / 2 + size * 0.02;
+
+
+
+        // หูหิ้ว / สายสะพายด้านบนของถุง/กล่องสั่งสินค้า
+
+        ctx.strokeStyle = '#FFFFFF';
+
+        ctx.lineWidth = Math.max(4, size * 0.045);
+
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+
+        ctx.arc(cx, by, boxW * 0.24, Math.PI, 0, false);
+
+        ctx.stroke();
+
+
+
+        // ตัวกล่อง/ถุงสั่งสินค้าสีขาว
 
         ctx.fillStyle = '#FFFFFF';
 
-        ctx.font = `bold ${Math.round(size * 0.45)}px sans-serif`;
+        ctx.beginPath();
 
-        ctx.textAlign = 'center';
+        ctx.roundRect(bx, by, boxW, boxH, Math.max(6, size * 0.065));
 
-        ctx.textBaseline = 'middle';
+        ctx.fill();
 
-        ctx.fillText('📦', size / 2, size / 2 + size * 0.03);
+
+
+        // แถบคาดด้านบนกล่องให้ดูเป็นแพ็กเกจสินค้า
+
+        ctx.fillStyle = '#FFF3E0';
+
+        ctx.fillRect(bx + boxW * 0.08, by + boxH * 0.14, boxW * 0.84, boxH * 0.14);
+
+
+
+        // เครื่องหมายบวก (+) แสดงการสั่ง/เพิ่มสินค้าด้านล่างกล่อง
+
+        const badgeR = size * 0.14;
+
+        const badgeX = bx + boxW - badgeR * 0.35;
+
+        const badgeY = by + boxH - badgeR * 0.35;
+
+
+
+        ctx.fillStyle = '#10B981';
+
+        ctx.beginPath();
+
+        ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+
+        ctx.fill();
+
+
+
+        ctx.strokeStyle = '#FFFFFF';
+
+        ctx.lineWidth = Math.max(3, size * 0.036);
+
+        const plusLen = badgeR * 0.48;
+
+        ctx.beginPath();
+
+        ctx.moveTo(badgeX - plusLen, badgeY);
+
+        ctx.lineTo(badgeX + plusLen, badgeY);
+
+        ctx.moveTo(badgeX, badgeY - plusLen);
+
+        ctx.lineTo(badgeX, badgeY + plusLen);
+
+        ctx.stroke();
+
+
+
+        ctx.restore();
 
         return c.toDataURL('image/png');
 
@@ -5350,9 +5468,17 @@
 
 
 
-      const icon180 = makeIcon(180);
+      const icon32 = makeOrderAppIcon(64);
 
-      const icon512 = makeIcon(512);
+      const icon180 = makeOrderAppIcon(180);
+
+      const icon512 = makeOrderAppIcon(512);
+
+
+
+      const favLink = document.getElementById('favicon-link');
+
+      if (favLink) favLink.href = icon32;
 
 
 
@@ -5366,7 +5492,7 @@
 
         name: 'POS CLOUD HUB',
 
-        short_name: 'POS HUB',
+        short_name: 'สั่งสินค้า',
 
         start_url: window.location.href,
 
@@ -5378,9 +5504,9 @@
 
         icons: [
 
-          { src: icon180, sizes: '180x180', type: 'image/png' },
+          { src: icon180, sizes: '180x180', type: 'image/png', purpose: 'any' },
 
-          { src: icon512, sizes: '512x512', type: 'image/png' }
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
 
         ]
 
