@@ -61,6 +61,10 @@
     min-height: 100dvh;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
+  /* ซ่อนปุ่มติดตั้งแอปเมื่อเปิดอยู่ในโหมดทางลัดเต็มจอ (standalone / fullscreen) แล้ว */
+  body.is-standalone-app #btnInstallApp {
+    display: none !important;
+  }
   .m-icon {
     width: 1.15em;
     height: 1.15em;
@@ -821,7 +825,7 @@
           <span class="status-dot"></span>
           <span id="statusText">ยังไม่เชื่อม URL</span>
         </div>
-        <button type="button" id="btnInstallApp" class="install-pill-btn" onclick="triggerInstallApp()" title="ติดตั้งแอปลงหน้าจอโฮม">
+        <button type="button" id="btnInstallApp" class="install-pill-btn" onclick="triggerInstallApp()" title="ติดตั้งแอปลงหน้าจอโฮมเพื่อซ่อนแถบลิงก์">
           <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>ติดตั้งแอป</span>
         </button>
@@ -1125,7 +1129,7 @@
     <div class="modal-header">
       <h3>
         <svg class="m-icon m-icon-md" style="color:var(--primary);" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        <span>เพิ่มลงหน้าจอโฮมมือถือ</span>
+        <span>เปิดแบบไม่แสดงแถบลิงก์</span>
       </h3>
       <button class="icon-btn" onclick="closeShortcutGuideModal()">
         <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1136,16 +1140,16 @@
         <div style="font-weight:700; color:#C2410C; margin-bottom:4px;">สำหรับ iPhone / iPad (Safari)</div>
         1. แตะปุ่ม <b>แชร์ (Share)</b> ด้านล่างหน้าจอ<br>
         2. เลื่อนลงแล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b><br>
-        3. กด <b>เพิ่ม (Add)</b> จะได้ไอคอนแอปเปิดใช้งานแบบเต็มจอทันที
+        3. กด <b>เพิ่ม (Add)</b> แล้วเปิดจากไอคอนบนหน้าจอโฮม จะซ่อนแถบลิงก์อัตโนมัติ
       </div>
       <div style="background:#F0F9FF; border:1px solid #E0F2FE; padding:12px; border-radius:14px;">
         <div style="font-weight:700; color:#0369A1; margin-bottom:4px;">สำหรับ Android (Chrome)</div>
         1. แตะปุ่ม <b>เมนู 3 จุด (⋮)</b> มุมขวาบน<br>
         2. เลือก <b>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</b> หรือ <b>"ติดตั้งแอป"</b><br>
-        3. กด <b>เพิ่ม</b> เพื่อสร้างไอคอนทางลัดเข้าหน้านี้โดยตรง
+        3. กด <b>เพิ่ม</b> แล้วเปิดจากไอคอนบนหน้าจอหลัก เพื่อเข้าใช้งานแบบเต็มจอไม่มีแถบลิงก์
       </div>
       <p style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">
-        * แนะนำเปิดผ่านลิงก์ HTTPS จริง (เช่น GitHub Pages) เพื่อให้อ่าน Manifest และไอคอนได้อย่างสมบูรณ์
+        * หากเคยสร้างทางลัดไว้ก่อนหน้า แนะนำให้ลบไอคอนเก่าออกแล้วสร้างใหม่ และเปิดผ่านลิงก์ HTTPS โดยตรง (หลีกเลี่ยงการสร้างทางลัดจากเบราว์เซอร์ในแอปแชท)
       </p>
     </div>
     <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeShortcutGuideModal()">เข้าใจแล้ว</button>
@@ -1256,15 +1260,29 @@
     e.preventDefault();
     deferredInstallPrompt = e;
     const btn = document.getElementById('btnInstallApp');
-    if (btn) btn.style.display = 'inline-flex';
+    if (btn && !isRunningStandalone()) btn.style.display = 'inline-flex';
   });
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     const btn = document.getElementById('btnInstallApp');
     if (btn) btn.style.display = 'none';
+    syncStandaloneModeClass();
     showToast('ติดตั้งแอป POS CLOUD HUB เรียบร้อยแล้ว');
   });
+
+  function isRunningStandalone() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function syncStandaloneModeClass() {
+    const standalone = isRunningStandalone();
+    document.body.classList.toggle('is-standalone-app', standalone);
+  }
 
   async function triggerInstallApp() {
     if (deferredInstallPrompt) {
@@ -1272,7 +1290,7 @@
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
         if (outcome === 'accepted') {
-          showToast('เพิ่มทางลัดไปยังหน้าจอโฮมแล้ว');
+          showToast('เพิ่มทางลัดแบบเต็มจอไปยังหน้าจอโฮมแล้ว');
         } else {
           openShortcutGuideModal();
         }
@@ -2013,9 +2031,19 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // ==================== MOBILE HOME SCREEN ICON & PWA MANIFEST (IMPROVED) ====================
+  // ==================== MOBILE HOME SCREEN ICON & PWA MANIFEST (NO URL BAR) ====================
   function initMobileShortcutStandalone() {
     try {
+      syncStandaloneModeClass();
+      const mqStandalone = window.matchMedia('(display-mode: standalone)');
+      const mqFullscreen = window.matchMedia('(display-mode: fullscreen)');
+      if (mqStandalone && mqStandalone.addEventListener) {
+        mqStandalone.addEventListener('change', syncStandaloneModeClass);
+      }
+      if (mqFullscreen && mqFullscreen.addEventListener) {
+        mqFullscreen.addEventListener('change', syncStandaloneModeClass);
+      }
+
       const makeOrderAppIcon = (size) => {
         const c = document.createElement('canvas');
         c.width = size;
@@ -2067,7 +2095,6 @@
         }
         ctx.fill();
 
-        // ชื่อ Pos / Cloud / Hub อยู่ในกล่อง
         ctx.fillStyle = '#C2410C';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -2114,17 +2141,19 @@
       if (appleLink) appleLink.href = icon180;
 
       const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-      const baseUrl = isHttp ? (window.location.origin + window.location.pathname) : './';
-      const scopeUrl = isHttp ? baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) : './';
+      const cleanPath = isHttp ? (window.location.origin + window.location.pathname) : './';
+      const scopeUrl = isHttp ? cleanPath.substring(0, cleanPath.lastIndexOf('/') + 1) : './';
 
+      // ใช้ standalone เพื่อให้เปิดแบบแอปแยกต่างหากไม่โชว์แถบลิงก์ URL และรองรับ fullscreen เป็นโหมดสำรอง
       const manifest = {
-        id: baseUrl,
+        id: cleanPath,
         name: 'POS CLOUD HUB',
         short_name: 'POS CLOUD HUB',
         description: 'ระบบจัดการสินค้า คลัง และนับสต็อก POS CLOUD HUB',
-        start_url: baseUrl,
+        start_url: cleanPath,
         scope: scopeUrl,
         display: 'standalone',
+        display_override: ['standalone', 'fullscreen'],
         orientation: 'portrait',
         background_color: '#F0F4F8',
         theme_color: '#FF9500',
@@ -2139,6 +2168,9 @@
       const manifestBlob = new Blob([manifestJson], { type: 'application/manifest+json' });
       const manifestUrl = URL.createObjectURL(manifestBlob);
       const manifestLink = document.getElementById('dynamic-manifest');
+      if (manifestLink && manifestLink.href) {
+        try { URL.revokeObjectURL(manifestLink.href); } catch (e) {}
+      }
       if (manifestLink) {
         manifestLink.href = manifestUrl;
       }
