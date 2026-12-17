@@ -777,31 +777,149 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .modal-header h3 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 
-  .toast {
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== Modern Center Toast Notification ===== */
+  .toast-backdrop {
     position: fixed;
-    top: calc(78px + env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%) translateY(-20px);
-    background: #1E293B;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 24px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    z-index: 999;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1990;
     opacity: 0;
     pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: opacity 0.22s ease;
+  }
+  .toast-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.86);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: var(--text-main);
+    padding: 20px 22px;
+    border-radius: 24px;
+    font-size: 14.5px;
+    font-weight: 700;
+    box-shadow: 0 24px 60px rgba(16, 42, 67, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(86vw, 310px);
+    text-align: center;
+    line-height: 1.45;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+  .toast-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    max-width: calc(100vw - 24px);
-    text-align: center;
-    line-height: 1.35;
+    font-size: 24px;
+    background: var(--accent-soft);
+    color: var(--accent);
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.toast-success .toast-icon {
+    background: var(--success-soft);
+    color: #16A34A;
+  }
+  .toast.toast-error .toast-icon {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .toast.toast-info .toast-icon {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .toast-msg {
+    word-break: break-word;
+  }
+
+  /* ===== Modern Center Confirm Dialog ===== */
+  .m-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 2100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .m-confirm-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.18s ease;
+  }
+  .m-confirm-card {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 26px;
+    width: 100%;
+    max-width: 340px;
+    padding: 22px 20px 18px;
+    text-align: center;
+    box-shadow: 0 28px 64px rgba(16, 42, 67, 0.28);
+    animation: popCenter 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popCenter {
+    from { opacity: 0; transform: scale(0.86); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .m-confirm-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .m-confirm-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+  .m-confirm-msg {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .m-confirm-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .m-confirm-actions .btn {
+    flex: 1;
+    border-radius: 14px;
+  }
 
   .empty-state { text-align: center; padding: 32px 14px; color: var(--text-muted); }
   .empty-state .empty-icon-wrap { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 18px; background: #F1F5F9; color: #94A3B8; display: flex; align-items: center; justify-content: center; }
@@ -835,7 +953,23 @@
   </div>
 </header>
 
-<div id="toast" class="toast"></div>
+<div id="toastBackdrop" class="toast-backdrop" onclick="hideToast()"></div>
+<div id="toast" class="toast" onclick="hideToast()">
+  <div class="toast-icon" id="toastIcon">ℹ️</div>
+  <div class="toast-msg" id="toastMsg"></div>
+</div>
+
+<div id="modernConfirmModal" class="m-confirm-backdrop">
+  <div class="m-confirm-card">
+    <div class="m-confirm-icon" id="mConfirmIcon">⚠️</div>
+    <div class="m-confirm-title" id="mConfirmTitle">ยืนยันการทำรายการ</div>
+    <div class="m-confirm-msg" id="mConfirmMsg">คุณต้องการดำเนินการต่อใช่หรือไม่?</div>
+    <div class="m-confirm-actions">
+      <button type="button" class="btn btn-outline" id="mConfirmCancel">ยกเลิก</button>
+      <button type="button" class="btn btn-danger-soft" id="mConfirmOk" style="background:linear-gradient(135deg,#FF3B30,#FF2D55); color:#fff;">ยืนยัน</button>
+    </div>
+  </div>
+</div>
 
 <main class="container">
   <section id="tab-add" class="view-section active">
@@ -1588,7 +1722,7 @@
     }
   }
 
-  function clearDraftOrStaged() {
+  async function clearDraftOrStaged() {
     const hasActiveDraft = activeDraftIndex >= 0 && Array.isArray(draftBatches[activeDraftIndex]) && draftBatches[activeDraftIndex].length > 0;
     const hasAnyDraft = draftBatches.some(b => Array.isArray(b) && b.length > 0);
     const hasStaged = stagedItems.length > 0;
@@ -1598,7 +1732,7 @@
       return;
     }
     if (hasActiveDraft) {
-      if (!confirm(`ต้องการล้างสินค้าในดราฟ #${activeDraftIndex + 1} และรายการพักปัจจุบันใช่หรือไม่?`)) return;
+      if (!(await showModernConfirm(`ต้องการล้างสินค้าในดราฟ #${activeDraftIndex + 1} และรายการพักปัจจุบันใช่หรือไม่?`, 'ยืนยันการล้างดราฟ', 'ล้างข้อมูล'))) return;
       draftBatches[activeDraftIndex] = [];
       localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
       stagedItems = [];
@@ -1609,7 +1743,7 @@
       return;
     }
     if (hasStaged) {
-      if (!confirm('ต้องการล้างรายการสินค้าที่พักไว้ในช่อง 1-5 ปัจจุบันใช่หรือไม่?')) return;
+      if (!(await showModernConfirm('ต้องการล้างรายการสินค้าที่พักไว้ในช่อง 1-5 ปัจจุบันใช่หรือไม่?', 'ยืนยันการล้างรายการพัก', 'ล้างรายการ'))) return;
       stagedItems = [];
       saveStagedToLocal();
       resetForm();
@@ -1618,7 +1752,7 @@
       return;
     }
     if (hasAnyDraft) {
-      if (!confirm('ต้องการล้างดราฟที่บันทึกไว้ทั้งหมด (1-5) ใช่หรือไม่?')) return;
+      if (!(await showModernConfirm('ต้องการล้างดราฟที่บันทึกไว้ทั้งหมด (1-5) ใช่หรือไม่?', 'ยืนยันการล้างดราฟทั้งหมด', 'ล้างทั้งหมด'))) return;
       draftBatches = [];
       activeDraftIndex = -1;
       localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
@@ -1964,7 +2098,7 @@
   }
 
   async function deleteProduct(barcode) {
-    if (!confirm(`ต้องการลบสินค้ารหัส ${barcode} ใช่หรือไม่?`)) return;
+    if (!(await showModernConfirm(`ต้องการลบสินค้ารหัส ${barcode} ใช่หรือไม่?`, 'ยืนยันการลบสินค้า', 'ลบสินค้า'))) return;
     cloudProducts = cloudProducts.filter(p => String(p.barcode) !== String(barcode));
     localStorage.setItem('pos_cached_products', JSON.stringify(cloudProducts));
     if (appsScriptUrl) {
@@ -2019,12 +2153,71 @@
     document.getElementById('shortcutModal').classList.remove('open');
   }
 
-  function showToast(msg) {
+  function hideToast() {
     const toast = document.getElementById('toast');
-    toast.textContent = msg;
+    const backdrop = document.getElementById('toastBackdrop');
+    if (toast) toast.classList.remove('show');
+    if (backdrop) backdrop.classList.remove('show');
+    clearTimeout(window._toastTimer);
+  }
+
+  function showToast(msg, type = 'auto') {
+    const toast = document.getElementById('toast');
+    const backdrop = document.getElementById('toastBackdrop');
+    const iconEl = document.getElementById('toastIcon');
+    const msgEl = document.getElementById('toastMsg');
+    if (!toast || !msgEl) return;
+
+    const text = String(msg || '');
+    let detected = type;
+    if (detected === 'auto') {
+      if (/(สำเร็จ|เรียบร้อย|ยินดีต้อนรับ|คัดลอก|อัปเดต|บันทึกแล้ว|โหลดข้อมูล|ซิงค์แล้ว)/.test(text)) detected = 'success';
+      else if (/(ไม่สำเร็จ|ไม่สามารถ|ไม่พบ|ไม่ตรง|ผิดพลาด|กรุณา|ยังไม่มี|ไม่มี|ครบ|หมดเวลา|เงื่อนไข)/.test(text)) detected = 'error';
+      else detected = 'info';
+    }
+
+    toast.classList.remove('toast-success', 'toast-error', 'toast-info');
+    if (detected === 'success') {
+      toast.classList.add('toast-success');
+      if (iconEl) iconEl.innerHTML = `<svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+    } else if (detected === 'error') {
+      toast.classList.add('toast-error');
+      if (iconEl) iconEl.innerHTML = `<svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+    } else {
+      toast.classList.add('toast-info');
+      if (iconEl) iconEl.innerHTML = `<svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+    }
+
+    msgEl.textContent = text;
+    if (backdrop) backdrop.classList.add('show');
     toast.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    window._toastTimer = setTimeout(hideToast, 2200);
+  }
+
+  function showModernConfirm(message, title = 'ยืนยันการทำรายการ', okText = 'ยืนยัน') {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('modernConfirmModal');
+      const titleEl = document.getElementById('mConfirmTitle');
+      const msgEl = document.getElementById('mConfirmMsg');
+      const btnOk = document.getElementById('mConfirmOk');
+      const btnCancel = document.getElementById('mConfirmCancel');
+      if (!modal) return resolve(window.confirm(message));
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      btnOk.textContent = okText;
+      modal.classList.add('open');
+
+      const cleanup = (result) => {
+        modal.classList.remove('open');
+        btnOk.onclick = null;
+        btnCancel.onclick = null;
+        resolve(result);
+      };
+      btnOk.onclick = () => cleanup(true);
+      btnCancel.onclick = () => cleanup(false);
+    });
   }
 
   function escapeHtml(str) {
@@ -2608,8 +2801,8 @@
       }
     };
 
-    window.extHandleLogout = function() {
-      if (confirm('ต้องการออกจากระบบใช่หรือไม่?')) {
+    window.extHandleLogout = async function() {
+      if (await showModernConfirm('ต้องการออกจากระบบใช่หรือไม่?', 'ออกจากระบบ', 'ออกจากระบบ')) {
         if (typeof stopScanner === 'function') stopScanner();
         sessionStorage.removeItem('pos_logged_user');
         localStorage.removeItem('pos_auto_login_user');
@@ -2824,8 +3017,8 @@ function doPost(e) {
       showToast('รีเซ็ตยอดนับกลับเป็นค่าเดิมแล้ว');
     };
 
-    window.extSetAllDraftZero = function() {
-      if (!confirm('ต้องการตั้งค่ายอดนับสินค้าทุกรายการเป็น 0 ใช่หรือไม่?')) return;
+    window.extSetAllDraftZero = async function() {
+      if (!(await showModernConfirm('ต้องการตั้งค่ายอดนับสินค้าทุกรายการเป็น 0 ใช่หรือไม่?', 'ตั้งค่าเป็น 0', 'ยืนยัน'))) return;
       cloudProducts.forEach(p => { extStocktakeDraft[p.barcode] = 0; });
       extUpdateStocktakeChangedBadge();
       extRenderStocktakeList();
