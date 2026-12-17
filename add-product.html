@@ -19,8 +19,8 @@
 <style>
   :root {
     --bg-gradient: linear-gradient(135deg, #F0F4F8 0%, #D9E2EC 100%);
-    --card-bg: rgba(255, 255, 255, 0.92);
-    --card-border: rgba(255, 255, 255, 0.8);
+    --card-bg: rgba(255, 255, 255, 0.96);
+    --card-border: rgba(255, 255, 255, 0.85);
     --text-main: #102A43;
     --text-muted: #627D98;
     --accent: #FF9500;
@@ -36,34 +36,56 @@
     --purple-soft: rgba(175, 82, 222, 0.12);
     --teal: #00C7BE;
     --teal-soft: rgba(0, 199, 190, 0.12);
-    --radius-xl: 26px;
-    --radius-lg: 18px;
-    --radius-md: 14px;
-    --shadow-soft: 0 12px 36px rgba(16, 42, 67, 0.08);
-    --shadow-float: 0 8px 25px rgba(255, 149, 0, 0.35);
-    --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --radius-xl: 24px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --shadow-soft: 0 10px 28px rgba(16, 42, 67, 0.08);
+    --shadow-float: 0 8px 22px rgba(255, 149, 0, 0.34);
+    --transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+    /* Responsive fluid sizing for all mobile screen heights */
+    --vh-gap: clamp(4px, 0.85dvh, 9px);
+    --card-pad: clamp(9px, 1.4dvh, 14px);
+    --ctrl-h: clamp(34px, 4.4dvh, 42px);
+    --slot-h: clamp(23px, 3.1dvh, 30px);
+    --media-h: clamp(68px, 10.2dvh, 88px);
+    --nav-h: clamp(54px, 7.2dvh, 64px);
+    --fs-xs: clamp(10px, 1.32dvh, 12px);
+    --fs-sm: clamp(11px, 1.52dvh, 13px);
+    --fs-base: clamp(12.5px, 1.75dvh, 14.5px);
+    --fs-title: clamp(15px, 2.35dvh, 20px);
   }
-  *, *::before, *::after {
+
+  * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     font-family: 'Prompt', sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
+
   html, body {
-    max-width: 100%;
-    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    touch-action: manipulation;
   }
+
   body {
     background: var(--bg-gradient);
     color: var(--text-main);
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
   }
+
+  /* ซ่อนปุ่มติดตั้งแอปเมื่อเปิดอยู่ในโหมดทางลัดเต็มจอ (standalone / fullscreen) แล้ว */
   body.is-standalone-app #btnInstallApp {
     display: none !important;
   }
+
   .m-icon {
     width: 1.15em;
     height: 1.15em;
@@ -76,22 +98,22 @@
     vertical-align: -0.18em;
     flex-shrink: 0;
   }
-  .m-icon-sm { width: 14px; height: 14px; stroke-width: 2.2; }
-  .m-icon-md { width: 18px; height: 18px; stroke-width: 2.1; }
-  .m-icon-lg { width: 22px; height: 22px; stroke-width: 2; }
-  .m-icon-xl { width: 32px; height: 32px; stroke-width: 1.75; }
+  .m-icon-sm { width: 13px; height: 13px; stroke-width: 2.2; }
+  .m-icon-md { width: 17px; height: 17px; stroke-width: 2.1; }
+  .m-icon-lg { width: 20px; height: 20px; stroke-width: 2; }
+  .m-icon-xl { width: 30px; height: 30px; stroke-width: 1.75; }
 
   .app-header {
-    background: rgba(255, 255, 255, 0.9);
+    flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(255,255,255,0.7);
-    position: sticky;
-    top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.75);
     z-index: 100;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(12px, 3.5vw, 18px) 10px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    padding: calc(clamp(5px, 0.9dvh, 8px) + env(safe-area-inset-top, 0px)) clamp(10px, 3vw, 16px) clamp(5px, 0.9dvh, 8px);
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.03);
   }
+
   .header-inner {
     max-width: 820px;
     margin: 0 auto;
@@ -100,6 +122,7 @@
     align-items: center;
     gap: 8px;
   }
+
   .brand {
     display: flex;
     flex-direction: column;
@@ -107,185 +130,231 @@
     width: 100%;
     min-width: 0;
   }
+
   .brand-top-row {
     display: flex;
     align-items: center;
-    gap: clamp(8px, 2.2vw, 10px);
+    gap: clamp(7px, 2vw, 10px);
     width: 100%;
     min-width: 0;
   }
+
   .brand-bottom-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 6px;
-    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: clamp(3px, 0.6dvh, 6px);
+    flex-wrap: nowrap;
+    overflow: hidden;
     width: 100%;
   }
+
   .brand-logo {
-    width: clamp(34px, 9vw, 40px);
-    height: clamp(34px, 9vw, 40px);
+    width: clamp(30px, 4.2dvh, 38px);
+    height: clamp(30px, 4.2dvh, 38px);
     background: linear-gradient(135deg, #FF9500, #FF5E3A);
-    border-radius: 12px;
+    border-radius: 11px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(17px, 4.5vw, 20px);
+    font-size: clamp(15px, 2.2dvh, 19px);
     color: white;
-    box-shadow: 0 4px 12px rgba(255, 149, 0, 0.35);
+    box-shadow: 0 4px 10px rgba(255, 149, 0, 0.32);
     flex-shrink: 0;
   }
+
   .brand-text {
     min-width: 0;
     flex: 1;
   }
+
   .brand-text h1 {
-    font-size: clamp(20px, 6.2vw, 30px);
+    font-size: var(--fs-title);
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.12;
     letter-spacing: -0.3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .brand-text p {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: 4px;
+    padding: 3px 8px;
     border-radius: 20px;
-    font-size: clamp(10.5px, 2.8vw, 11.5px);
+    font-size: var(--fs-xs);
     font-weight: 600;
     background: var(--success-soft);
     color: #1E7E34;
     white-space: nowrap;
-    min-height: 28px;
+    min-height: clamp(22px, 3dvh, 27px);
+    flex-shrink: 0;
   }
+
   .status-pill.offline {
     background: var(--danger-soft);
     color: var(--danger);
   }
+
   .status-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: currentColor;
     flex-shrink: 0;
   }
+
   .install-pill-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
-    min-height: 28px;
+    gap: 4px;
+    padding: 3px 8px;
+    min-height: clamp(22px, 3dvh, 27px);
     border-radius: 20px;
     border: 1px solid rgba(0, 122, 255, 0.28);
     background: var(--primary-soft);
     color: var(--primary);
-    font-size: clamp(10.5px, 2.8vw, 11.5px);
+    font-size: var(--fs-xs);
     font-weight: 700;
     cursor: pointer;
     transition: var(--transition);
     white-space: nowrap;
+    flex-shrink: 0;
   }
+
   .install-pill-btn:hover {
     background: var(--primary);
     color: #FFFFFF;
   }
+
   .icon-btn {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 12px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
     border: 1px solid #E2E8F0;
     background: white;
     color: var(--text-main);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 16px;
     cursor: pointer;
     transition: var(--transition);
     flex-shrink: 0;
   }
+
   .icon-btn:hover {
     background: #F8FAFC;
-    transform: translateY(-1px);
   }
+
   .icon-btn:active {
     transform: scale(0.94);
   }
+
   .container {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
     max-width: 820px;
     margin: 0 auto;
-    padding: clamp(10px, 3vw, 16px);
+    padding: var(--vh-gap) clamp(8px, 2.6vw, 14px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
+
   .view-section {
     display: none;
-    animation: fadeSlideIn 0.28s ease;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
   }
+
   .view-section.active {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    animation: fadeSlideIn 0.2s ease;
   }
+
   @keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
   .card {
+    flex: 1 1 auto;
+    min-height: 0;
     background: var(--card-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--card-border);
-    border-radius: clamp(20px, 5vw, 26px);
-    padding: clamp(14px, 4vw, 20px);
+    border-radius: clamp(16px, 2.4dvh, 22px);
+    padding: var(--card-pad);
     box-shadow: var(--shadow-soft);
-    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--vh-gap);
+    overflow: hidden;
   }
+
+  #tab-info .card,
+  #tab-warehouse .card,
+  #tab-stocktake .card {
+    justify-content: flex-start;
+  }
+
   .card-title {
-    font-size: clamp(14.5px, 3.8vw, 16px);
+    flex: 0 0 auto;
+    font-size: clamp(13.5px, 1.95dvh, 16px);
     font-weight: 700;
-    margin-bottom: 12px;
+    margin-bottom: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
   }
+
   .card-title-left {
     display: flex;
     align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
   }
+
+  .card-title-left > span:first-of-type {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .badge-count {
     background: var(--accent-soft);
     color: #C76A00;
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 20px;
     white-space: nowrap;
   }
+
   .top-action-group {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
   }
+
   .cloud-icon-only-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: clamp(30px, 4dvh, 36px);
+    height: clamp(30px, 4dvh, 36px);
+    border-radius: 10px;
     border: none;
     background: linear-gradient(135deg, #34C759, #10B981);
     color: #FFFFFF;
@@ -293,18 +362,18 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(52, 199, 89, 0.35);
+    box-shadow: 0 4px 12px rgba(52, 199, 89, 0.32);
     transition: var(--transition);
     flex-shrink: 0;
   }
-  .cloud-icon-only-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(52, 199, 89, 0.45); }
+  .cloud-icon-only-btn:hover { transform: translateY(-1px); }
   .cloud-icon-only-btn:active { transform: scale(0.94); }
   .cloud-icon-only-btn:disabled { opacity: 0.7; cursor: wait; }
 
   .disk-icon-only-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: clamp(30px, 4dvh, 36px);
+    height: clamp(30px, 4dvh, 36px);
+    border-radius: 10px;
     border: none;
     background: linear-gradient(135deg, #007AFF, #00A8FF);
     color: #FFFFFF;
@@ -312,17 +381,17 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(0, 122, 255, 0.32);
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
     transition: var(--transition);
     flex-shrink: 0;
   }
-  .disk-icon-only-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0, 122, 255, 0.42); }
+  .disk-icon-only-btn:hover { transform: translateY(-1px); }
   .disk-icon-only-btn:active { transform: scale(0.94); }
 
   .eraser-icon-only-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: clamp(30px, 4dvh, 36px);
+    height: clamp(30px, 4dvh, 36px);
+    border-radius: 10px;
     border: 1.5px solid rgba(255, 59, 48, 0.25);
     background: var(--danger-soft);
     color: var(--danger);
@@ -337,173 +406,183 @@
     background: linear-gradient(135deg, #FF3B30, #FF2D55);
     color: #FFFFFF;
     border-color: transparent;
-    box-shadow: 0 5px 14px rgba(255, 59, 48, 0.32);
-    transform: translateY(-1px);
   }
   .eraser-icon-only-btn:active { transform: scale(0.94); }
 
   .staged-number-strip {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
+    flex: 0 0 auto;
+    display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 6px 0 12px 0;
-    margin-bottom: 14px;
-    border-bottom: 1px dashed #E2E8F0;
-    width: 100%;
-    min-width: 0;
+    gap: clamp(3px, 0.55dvh, 6px);
+    padding: 2px 0 clamp(5px, 0.8dvh, 8px) 0;
+    border-bottom: 1px solid #E2E8F0;
   }
+
   .staged-dual-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     align-items: start;
   }
+
   .staged-col {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: clamp(3px, 0.5dvh, 5px);
     min-width: 0;
   }
+
   .staged-col-right {
     border-left: 1px solid #E2E8F0;
-    padding-left: 10px;
+    padding-left: 8px;
   }
+
   .staged-col-title {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 700;
     color: var(--text-main);
-    line-height: 1.2;
+    line-height: 1.15;
   }
+
   .staged-slots-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(3px, 0.8vw, 5px);
     width: 100%;
   }
+
+  /* Solid rectangular number slots (no dashed borders) */
   .num-chip {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
     width: 100%;
-    min-width: 0;
-    height: clamp(28px, 7.5vw, 32px);
-    border-radius: 7px;
-    border: 1.5px dashed #475569;
-    background: #FFFFFF;
+    height: var(--slot-h);
+    border-radius: 6px;
+    border: 1.5px solid #94A3B8;
+    background: #F8FAFC;
     color: #1E293B;
-    font-size: clamp(11px, 3vw, 12.5px);
+    font-size: var(--fs-xs);
     font-weight: 700;
+    display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: var(--transition);
     position: relative;
   }
+
   .num-chip.filled {
     background: linear-gradient(135deg, #FF9500, #FF6B00);
     border: 1.5px solid #FF9500;
     color: white;
-    box-shadow: 0 4px 10px rgba(255, 149, 0, 0.3);
+    box-shadow: 0 3px 8px rgba(255, 149, 0, 0.28);
   }
+
   .num-chip.filled::after {
     content: '✓';
     position: absolute;
-    top: -5px;
-    right: -5px;
-    width: 14px;
-    height: 14px;
+    top: -4px;
+    right: -4px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: var(--success);
     color: white;
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 1.5px solid white;
   }
+
   .num-chip.editing {
     background: var(--primary);
     border: 1.5px solid var(--primary);
     color: white;
-    transform: scale(1.04);
-    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
+    box-shadow: 0 3px 10px rgba(0, 122, 255, 0.35);
   }
+
   .draft-slot-chip {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
     width: 100%;
-    min-width: 0;
-    height: clamp(28px, 7.5vw, 32px);
-    border-radius: 7px;
-    border: 1.5px dashed #475569;
-    background: #FFFFFF;
+    height: var(--slot-h);
+    border-radius: 6px;
+    border: 1.5px solid #94A3B8;
+    background: #F8FAFC;
     color: #1E293B;
-    font-size: clamp(11px, 3vw, 12.5px);
+    font-size: var(--fs-xs);
     font-weight: 700;
+    display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: var(--transition);
     position: relative;
   }
+
   .draft-slot-chip.saved-blue {
     background: linear-gradient(135deg, #007AFF, #00A8FF);
     border: 1.5px solid #007AFF;
     color: #FFFFFF;
-    box-shadow: 0 4px 10px rgba(0, 122, 255, 0.28);
+    box-shadow: 0 3px 8px rgba(0, 122, 255, 0.25);
   }
+
   .draft-slot-chip.active-draft {
-    outline: 2.5px solid #FF9500;
+    outline: 2px solid #FF9500;
     outline-offset: 1px;
   }
+
   .num-chip-label {
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-muted);
-    white-space: nowrap;
+    line-height: 1.1;
   }
+
   .scanner-overlay-host {
     position: relative;
+    flex: 0 0 auto;
   }
+
   .scanner-wrapper {
     position: absolute;
     inset: 0;
     z-index: 30;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
     background: #FFFFFF;
     border: 2px solid #2C3E66;
-    padding: 5px;
+    padding: 4px;
     box-shadow: 0 4px 16px rgba(16, 42, 67, 0.14);
     display: none;
   }
+
   .scanner-wrapper.active { display: flex; }
+
   .scanner-inner {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 11px;
+    border-radius: 10px;
     overflow: hidden;
     background: #0F172A;
   }
+
   #reader {
     width: 100%;
     height: 100%;
     min-height: 0;
   }
+
   #reader video {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
   }
+
   #reader > div:last-child {
     display: none !important;
   }
+
   .scan-laser {
     position: absolute;
     left: 8%;
@@ -518,7 +597,9 @@
     z-index: 10;
     display: none;
   }
+
   @keyframes laserMove { 0%, 100% { top: 22%; } 50% { top: 78%; } }
+
   .scan-status-overlay {
     position: absolute;
     left: 10px;
@@ -534,357 +615,474 @@
     pointer-events: none;
   }
 
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form-row-3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 0.82fr 1.28fr; gap: 8px; }
-  @media (max-width: 350px) {
-    .form-row-3 { grid-template-columns: 1fr 1fr; }
-    .form-row-3 > .form-group:last-child { grid-column: 1 / -1; }
-    .form-grid { grid-template-columns: 1fr; }
+  .form-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--vh-gap);
+    align-content: space-between;
   }
-  .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .form-group.full { grid-column: 1 / -1; }
+
+  .form-row-3 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 0.82fr 1.28fr;
+    gap: 6px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2px, 0.35dvh, 4px);
+    min-width: 0;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
   label {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-muted);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    line-height: 1.15;
   }
-  .label-with-icon { display: inline-flex; align-items: center; gap: 6px; }
-  .input-row { display: flex; gap: 8px; align-items: stretch; }
+
+  .label-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+  }
+
   input[type="text"], input[type="number"], input[type="url"], select {
     width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
+    height: var(--ctrl-h);
+    min-height: var(--ctrl-h);
+    padding: 0 10px;
     border-radius: var(--radius-md);
     border: 1.5px solid #CBD5E1;
-    background: rgba(255, 255, 255, 0.95);
-    font-size: 16px;
+    background: rgba(255, 255, 255, 0.96);
+    font-size: var(--fs-base);
     font-weight: 500;
     color: var(--text-main);
     transition: var(--transition);
     outline: none;
   }
+
   input:focus, select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent-soft);
     background: #FFFFFF;
   }
-  .m-dropdown { position: relative; width: 100%; user-select: none; }
+
+  .m-dropdown {
+    position: relative;
+    width: 100%;
+    user-select: none;
+  }
+
   .m-dropdown-trigger {
     width: 100%;
-    min-height: 44px;
-    padding: 8px 10px;
+    height: var(--ctrl-h);
+    min-height: var(--ctrl-h);
+    padding: 0 8px;
     border-radius: var(--radius-md);
     border: 1.5px solid #CBD5E1;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.98);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px;
     cursor: pointer;
     transition: var(--transition);
     text-align: left;
     color: var(--text-main);
   }
+
   .m-dropdown-trigger:hover { border-color: #94A3B8; background: #FFFFFF; }
-  .m-dropdown.open .m-dropdown-trigger { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: #FFFFFF; }
-  .m-dropdown-selected { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
-  .m-dropdown-icon-box { width: 25px; height: 25px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .m-dropdown-text { font-size: clamp(12px, 3.2vw, 13.5px); font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .m-dropdown-chevron { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.25, 1); }
-  .m-dropdown.open .m-dropdown-chevron { transform: rotate(180deg); color: var(--accent); }
+  .m-dropdown.open .m-dropdown-trigger { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: #FFFFFF; }
+
+  .m-dropdown-selected {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .m-dropdown-icon-box {
+    width: clamp(20px, 2.8dvh, 24px);
+    height: clamp(20px, 2.8dvh, 24px);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .m-dropdown-text {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m-dropdown-chevron {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .m-dropdown.open .m-dropdown-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
   .m-dropdown-menu {
     position: absolute;
-    top: calc(100% + 6px);
+    bottom: calc(100% + 5px);
     left: 0;
     right: 0;
-    min-width: 220px;
-    background: rgba(255, 255, 255, 0.98);
+    min-width: 210px;
+    background: rgba(255, 255, 255, 0.99);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1.5px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 6px;
-    box-shadow: 0 16px 38px rgba(16, 42, 67, 0.16);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 14px 32px rgba(16, 42, 67, 0.18);
     z-index: 650;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px) scale(0.98);
-    transform-origin: top center;
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    max-height: 260px;
+    transform: translateY(6px) scale(0.98);
+    transition: all 0.18s ease;
+    max-height: 220px;
     overflow-y: auto;
   }
+
   .m-dropdown.align-right .m-dropdown-menu { left: auto; right: 0; }
   .m-dropdown.open .m-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
   .m-dropdown-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 9px 10px;
-    border-radius: 11px;
+    padding: 8px 9px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease;
+    transition: background 0.16s ease;
     color: var(--text-main);
   }
+
   .m-dropdown-item:hover { background: #F1F5F9; }
   .m-dropdown-item.active { background: var(--accent-soft); color: #B45309; }
-  .m-dropdown-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-  .m-dropdown-item-label { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .m-dropdown-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .m-dropdown-item-label { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
   .m-dropdown-item.active .m-dropdown-item-label { font-weight: 700; }
-  .m-dropdown-check { width: 16px; height: 16px; color: var(--accent); opacity: 0; flex-shrink: 0; }
+  .m-dropdown-check { width: 15px; height: 15px; color: var(--accent); opacity: 0; flex-shrink: 0; }
   .m-dropdown-item.active .m-dropdown-check { opacity: 1; }
 
   .photo-upload-box {
-    border: 2px dashed #CBD5E1;
+    border: 1.5px dashed #CBD5E1;
     border-radius: var(--radius-lg);
-    padding: 10px;
-    background: rgba(248, 250, 252, 0.8);
+    padding: clamp(6px, 0.9dvh, 9px);
+    background: rgba(248, 250, 252, 0.9);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
     transition: var(--transition);
   }
-  .photo-upload-box.has-image { border-style: solid; border-color: var(--success); background: rgba(52, 199, 89, 0.05); }
+
+  .photo-upload-box.has-image {
+    border-style: solid;
+    border-color: var(--success);
+    background: rgba(52, 199, 89, 0.05);
+  }
+
   .photo-preview {
     width: 100%;
-    height: 88px;
-    min-height: 88px;
-    max-height: 88px;
-    border-radius: 13px;
+    height: var(--media-h);
+    min-height: var(--media-h);
+    max-height: var(--media-h);
+    border-radius: 11px;
     background: #E2E8F0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     overflow: hidden;
     flex-shrink: 0;
     color: #64748B;
-    border: 1px solid rgba(0,0,0,0.06);
+    border: 1px solid rgba(0, 0, 0, 0.06);
     position: relative;
   }
+
   .photo-preview-label {
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: #475569;
   }
+
   .photo-preview img {
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
     object-fit: cover;
     display: block;
   }
+
   .photo-actions {
     width: 100%;
-    height: 88px;
-    min-height: 88px;
+    height: var(--media-h);
+    min-height: var(--media-h);
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: stretch;
   }
+
   .photo-btn-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: clamp(3px, 0.55dvh, 6px);
     width: 100%;
     height: 100%;
   }
+
   .photo-btn-group .btn {
     width: 100%;
     flex: 1;
     min-height: 0;
-    padding: 4px 6px;
-    font-size: 11.5px;
-    border-radius: 10px;
+    height: auto;
+    padding: 2px 6px;
+    font-size: var(--fs-xs);
+    border-radius: 9px;
   }
+
   .photo-upload-box.has-image .photo-btn-group {
     gap: 0;
   }
+
   .photo-upload-box.has-image .photo-btn-group .btn.photo-remove-full {
     height: 100%;
     width: 100%;
-    border-radius: 13px;
-    font-size: 12.5px;
+    border-radius: 11px;
+    font-size: var(--fs-sm);
     font-weight: 700;
     flex-direction: column;
-    gap: 4px;
-    min-height: 88px;
+    gap: 3px;
+    min-height: var(--media-h);
   }
+
   .stage-btn-vertical {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     width: 100%;
-    height: 88px;
-    min-height: 88px;
-    max-height: 88px;
-    padding: 8px 6px;
-    font-size: 12.5px;
+    height: var(--media-h);
+    min-height: var(--media-h);
+    max-height: var(--media-h);
+    padding: 6px;
+    font-size: var(--fs-sm);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     text-align: center;
-    border-radius: 13px;
+    border-radius: 11px;
   }
 
   .btn {
     border: none;
     border-radius: var(--radius-md);
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 13.5px;
+    min-height: var(--ctrl-h);
+    padding: 6px 12px;
+    font-size: var(--fs-sm);
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
     transition: var(--transition);
     user-select: none;
   }
+
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: linear-gradient(135deg, #007AFF, #005BB5); color: white; box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28); }
-  .btn-danger-scan { background: linear-gradient(135deg, #FF3B30, #D70015); color: white; box-shadow: 0 6px 18px rgba(255, 59, 48, 0.34); }
+  .btn-primary { background: linear-gradient(135deg, #007AFF, #005BB5); color: white; box-shadow: 0 4px 14px rgba(0, 122, 255, 0.25); }
   .btn-accent { background: linear-gradient(135deg, #FF9500, #FF6B00); color: white; box-shadow: var(--shadow-float); }
-  .btn-success { background: linear-gradient(135deg, #34C759, #248A3D); color: white; box-shadow: 0 6px 18px rgba(52, 199, 89, 0.28); }
+  .btn-success { background: linear-gradient(135deg, #34C759, #248A3D); color: white; box-shadow: 0 4px 14px rgba(52, 199, 89, 0.25); }
   .btn-outline { background: white; color: var(--text-main); border: 1.5px solid #CBD5E1; }
   .btn-outline:hover { background: #F8FAFC; }
   .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
-  .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-  .btn-block { width: 100%; min-height: 48px; padding: 13px; font-size: 14.5px; }
+  .btn-sm { min-height: clamp(28px, 3.8dvh, 36px); padding: 4px 8px; font-size: var(--fs-xs); border-radius: 9px; }
+  .btn-block { width: 100%; min-height: 44px; padding: 11px; font-size: 14px; }
 
-  .staged-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .staged-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
   .staged-item {
     background: white;
     border: 1.5px solid #E2E8F0;
-    border-radius: 15px;
-    padding: 10px 12px;
+    border-radius: 14px;
+    padding: 9px 11px;
     display: flex;
     align-items: center;
     gap: 9px;
     transition: var(--transition);
     position: relative;
   }
-  .staged-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+
   .staged-item.active-edit { border-color: var(--primary); background: rgba(0, 122, 255, 0.04); }
-  .staged-thumb { width: 42px; height: 42px; border-radius: 10px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-  .staged-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; display: block; }
+  .staged-thumb { width: 40px; height: 40px; border-radius: 10px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+  .staged-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .staged-info { flex: 1; min-width: 0; }
-  .staged-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .staged-meta { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; align-items: center; }
+  .staged-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .staged-meta { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; align-items: center; }
   .cat-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: #F1F5F9; color: #334155; display: inline-flex; align-items: center; gap: 4px; }
 
-  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-  .stat-box { background: var(--card-bg); border-radius: 16px; padding: 12px 8px; text-align: center; border: 1px solid var(--card-border); box-shadow: 0 6px 20px rgba(0,0,0,0.04); min-width: 0; }
-  .stat-val { font-size: clamp(16px, 4.6vw, 20px); font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat-label { font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; flex: 0 0 auto; }
+  .stat-box { background: var(--card-bg); border-radius: 14px; padding: 10px 6px; text-align: center; border: 1px solid var(--card-border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03); min-width: 0; }
+  .stat-val { font-size: clamp(15px, 4.2vw, 19px); font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-label { font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-  .filter-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; flex: 0 0 auto; }
   .filter-scroll::-webkit-scrollbar { display: none; }
   .filter-chip {
-    padding: 7px 12px;
-    min-height: 34px;
+    padding: 5px 10px;
+    min-height: 30px;
     border-radius: 20px;
     border: 1.5px solid #CBD5E1;
     background: white;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-muted);
     cursor: pointer;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     transition: var(--transition);
   }
   .filter-chip.active { background: var(--text-main); border-color: var(--text-main); color: white; }
 
-  .search-bar { position: relative; margin-bottom: 12px; }
-  .search-bar input { padding-left: 40px; border-radius: 15px; background: white; }
-  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; }
+  .search-bar { position: relative; margin-bottom: 8px; flex: 0 0 auto; }
+  .search-bar input { padding-left: 36px; border-radius: 12px; background: white; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; }
 
-  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
   @media (max-width: 520px) { .product-grid { grid-template-columns: 1fr; } }
+
   .product-card {
     background: white;
-    border-radius: 16px;
-    padding: 12px;
+    border-radius: 14px;
+    padding: 10px;
     border: 1px solid #E2E8F0;
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.03);
-    transition: var(--transition);
+    gap: 8px;
   }
-  .product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.07); }
-  .product-top { display: flex; gap: 10px; align-items: center; }
-  .product-img { width: 54px; height: 54px; border-radius: 13px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-  .product-img img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; display: block; }
+  .product-top { display: flex; gap: 9px; align-items: center; }
+  .product-img { width: 48px; height: 48px; border-radius: 11px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+  .product-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .product-details { flex: 1; min-width: 0; }
-  .product-title { font-size: 14px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .product-barcode { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: monospace; display: flex; align-items: center; gap: 4px; }
-  .product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #E2E8F0; }
-  .product-price-tag { font-size: 16px; font-weight: 800; color: var(--primary); }
+  .product-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-barcode { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: monospace; display: flex; align-items: center; gap: 4px; }
+  .product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #F1F5F9; }
+  .product-price-tag { font-size: 15px; font-weight: 800; color: var(--primary); }
 
   .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(255, 255, 255, 0.96);
+    flex: 0 0 auto;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(0,0,0,0.06);
-    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    padding: 4px 6px calc(5px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
-    box-shadow: 0 -6px 24px rgba(0,0,0,0.05);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
   }
-  .nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+  .nav-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
   .nav-btn {
     border: none;
     background: transparent;
-    min-height: 52px;
-    padding: 6px 2px;
-    border-radius: 12px;
+    height: clamp(44px, 6.2dvh, 54px);
+    min-height: 42px;
+    padding: 4px 2px;
+    border-radius: 11px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     color: var(--text-muted);
-    font-size: clamp(10px, 2.8vw, 11.5px);
+    font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
     transition: var(--transition);
     position: relative;
   }
+
   .nav-btn .nav-icon { display: flex; align-items: center; justify-content: center; line-height: 1; }
   .nav-btn.active { background: var(--accent-soft); color: #C76A00; font-weight: 700; }
+
   .nav-badge {
     position: absolute;
     top: 2px;
-    right: 10%;
+    right: 12%;
     background: var(--danger);
     color: white;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
-    min-width: 16px;
-    height: 16px;
+    min-width: 15px;
+    height: 15px;
     border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 4px;
+    padding: 0 3px;
   }
 
   .modal-backdrop {
@@ -905,12 +1103,12 @@
     width: 100%;
     max-width: 440px;
     padding: 18px;
-    box-shadow: 0 24px 48px rgba(0,0,0,0.2);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
     max-height: 88dvh;
     overflow-y: auto;
   }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .modal-header h3 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .modal-header h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 
   @keyframes fadeIn {
     from { opacity: 0; }
@@ -932,64 +1130,57 @@
     opacity: 1;
     pointer-events: auto;
   }
+
   .toast {
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0.86);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     color: var(--text-main);
-    padding: 20px 22px;
-    border-radius: 24px;
-    font-size: 14.5px;
+    padding: 18px 20px;
+    border-radius: 22px;
+    font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 24px 60px rgba(16, 42, 67, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+    box-shadow: 0 24px 60px rgba(16, 42, 67, 0.24);
     z-index: 2000;
     opacity: 0;
     pointer-events: none;
-    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     width: min(86vw, 310px);
     text-align: center;
-    line-height: 1.45;
+    line-height: 1.4;
   }
+
   .toast.show {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
     pointer-events: auto;
   }
+
   .toast-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    font-size: 22px;
     background: var(--accent-soft);
     color: var(--accent);
   }
-  .toast.toast-success .toast-icon {
-    background: var(--success-soft);
-    color: #16A34A;
-  }
-  .toast.toast-error .toast-icon {
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-  .toast.toast-info .toast-icon {
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
-  .toast-msg {
-    word-break: break-word;
-  }
+
+  .toast.toast-success .toast-icon { background: var(--success-soft); color: #16A34A; }
+  .toast.toast-error .toast-icon { background: var(--danger-soft); color: var(--danger); }
+  .toast.toast-info .toast-icon { background: var(--primary-soft); color: var(--primary); }
+  .toast-msg { word-break: break-word; }
 
   .m-confirm-backdrop {
     position: fixed;
@@ -1003,60 +1194,39 @@
     justify-content: center;
     padding: 16px;
   }
-  .m-confirm-backdrop.open {
-    display: flex;
-    animation: fadeIn 0.18s ease;
-  }
+
+  .m-confirm-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
   .m-confirm-card {
     background: rgba(255, 255, 255, 0.98);
-    border-radius: 26px;
+    border-radius: 24px;
     width: 100%;
     max-width: 340px;
-    padding: 22px 20px 18px;
+    padding: 20px 18px 16px;
     text-align: center;
     box-shadow: 0 28px 64px rgba(16, 42, 67, 0.28);
-    animation: popCenter 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  @keyframes popCenter {
-    from { opacity: 0; transform: scale(0.86); }
-    to { opacity: 1; transform: scale(1); }
-  }
+
   .m-confirm-icon {
-    width: 54px;
-    height: 54px;
-    margin: 0 auto 12px;
-    border-radius: 18px;
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
     background: var(--danger-soft);
     color: var(--danger);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
-  }
-  .m-confirm-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 6px;
-  }
-  .m-confirm-msg {
-    font-size: 13.5px;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 18px;
-  }
-  .m-confirm-actions {
-    display: flex;
-    gap: 10px;
-  }
-  .m-confirm-actions .btn {
-    flex: 1;
-    border-radius: 14px;
+    font-size: 24px;
   }
 
-  .empty-state { text-align: center; padding: 32px 14px; color: var(--text-muted); }
-  .empty-state .empty-icon-wrap { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 18px; background: #F1F5F9; color: #94A3B8; display: flex; align-items: center; justify-content: center; }
-  .loader-spin { display: inline-block; width: 16px; height: 16px; border: 2.2px solid rgba(255,255,255,0.35); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  .m-confirm-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 5px; }
+  .m-confirm-msg { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 16px; }
+  .m-confirm-actions { display: flex; gap: 10px; }
+  .m-confirm-actions .btn { flex: 1; border-radius: 13px; }
+
+  .empty-state { text-align: center; padding: 24px 12px; color: var(--text-muted); }
+  .empty-state .empty-icon-wrap { width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 16px; background: #F1F5F9; color: #94A3B8; display: flex; align-items: center; justify-content: center; }
+  .loader-spin { display: inline-block; width: 15px; height: 15px; border: 2.2px solid rgba(255, 255, 255, 0.35); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
@@ -1111,7 +1281,7 @@
         <div class="card-title-left">
           <svg class="m-icon m-icon-md" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
           <span>กรอกข้อมูลสินค้า</span>
-          <span id="editModeTag" style="display:none; font-size:11px; background:var(--primary-soft); color:var(--primary); padding:3px 9px; border-radius:10px;">โหมดแก้ไขรายการพัก</span>
+          <span id="editModeTag" style="display:none; font-size:10.5px; background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:9px;">โหมดแก้ไขรายการพัก</span>
         </div>
         <div class="top-action-group">
           <button type="button" id="btnPushAll" class="cloud-icon-only-btn" onclick="pushAllStagedToCloud()" title="ส่งข้อมูลขึ้นชีททันที" aria-label="ส่งข้อมูลขึ้นชีททันที">
@@ -1127,41 +1297,7 @@
       </div>
 
       <div class="scanner-overlay-host">
-        <div class="staged-number-strip" id="topStagedNumberStrip" title="แตะที่ตัวเลขเพื่อแก้ไขรายการที่พักไว้">
-          <div class="num-chip-label">พักไว้</div>
-          <div class="staged-dual-columns">
-            <div class="staged-col">
-              <div class="staged-col-title">สินค้าเพิ่ม</div>
-              <div class="staged-slots-grid" id="stagedSlotsGridLeft">
-                <div class="num-chip" onclick="focusNewSlot(1)">1</div>
-                <div class="num-chip" onclick="focusNewSlot(2)">2</div>
-                <div class="num-chip" onclick="focusNewSlot(3)">3</div>
-                <div class="num-chip" onclick="focusNewSlot(4)">4</div>
-                <div class="num-chip" onclick="focusNewSlot(5)">5</div>
-                <div class="num-chip" onclick="focusNewSlot(6)">6</div>
-                <div class="num-chip" onclick="focusNewSlot(7)">7</div>
-                <div class="num-chip" onclick="focusNewSlot(8)">8</div>
-                <div class="num-chip" onclick="focusNewSlot(9)">9</div>
-                <div class="num-chip" onclick="focusNewSlot(10)">10</div>
-              </div>
-            </div>
-            <div class="staged-col staged-col-right">
-              <div class="staged-col-title">สินค้าบันทึกดราฟ</div>
-              <div class="staged-slots-grid" id="stagedSlotsGridRight">
-                <div class="draft-slot-chip" onclick="loadDraftSlot(0)">1</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(1)">2</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(2)">3</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(3)">4</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(4)">5</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(5)">6</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(6)">7</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(7)">8</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(8)">9</div>
-                <div class="draft-slot-chip" onclick="loadDraftSlot(9)">10</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="staged-number-strip" id="topStagedNumberStrip" title="แตะที่ตัวเลขเพื่อแก้ไขรายการที่พักไว้"></div>
 
         <div class="scanner-wrapper" id="scannerWrapper" onclick="stopScanner()" title="แตะเพื่อปิดกล้องสแกน">
           <div class="scanner-inner">
@@ -1182,14 +1318,14 @@
               <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
               <span>รหัสบาร์โค้ด (Barcode)</span>
             </span>
-            <span style="color:var(--primary); cursor:pointer; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;" onclick="generateRandomBarcode()">
+            <span style="color:var(--primary); cursor:pointer; font-size:var(--fs-xs); display:inline-flex; align-items:center; gap:3px; flex-shrink:0;" onclick="generateRandomBarcode()">
               <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
               <span>สุ่มรหัส</span>
             </span>
           </label>
           <div class="input-row">
             <input type="text" id="inpBarcode" placeholder="สแกนหรือพิมพ์รหัสบาร์โค้ด..." inputmode="numeric" onchange="lookupExistingBarcode()">
-            <button type="button" id="btnStartScan" class="btn btn-primary btn-sm" style="min-width:46px; padding:0 12px;" onclick="toggleScanner()" title="เปิดกล้องสแกนบาร์โค้ด">
+            <button type="button" id="btnStartScan" class="btn btn-primary btn-sm" style="width:var(--ctrl-h); min-width:var(--ctrl-h); padding:0;" onclick="startScanner()" title="เปิดกล้องสแกนบาร์โค้ด">
               <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
             </button>
           </div>
@@ -1248,7 +1384,7 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:10px;" id="editActionButtonsRow">
+      <div style="display:none; gap:8px;" id="editActionButtonsRow">
         <button type="button" id="btnDeleteEditing" class="btn btn-danger-soft" style="display:none;" onclick="removeCurrentEditingStaged()" title="ลบรายการนี้ออกจากช่องพัก">
           <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
@@ -1378,7 +1514,7 @@
       </button>
     </div>
     <input type="hidden" id="editProdOldBarcode">
-    <div class="form-grid">
+    <div class="form-grid" style="gap:10px;">
       <div class="form-group full">
         <label>รหัสบาร์โค้ด</label>
         <input type="text" id="editProdBarcode">
@@ -1403,7 +1539,7 @@
       <div class="form-group full">
         <label>รูปภาพสินค้า</label>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div class="photo-preview" id="editProdPreview" style="width:54px; height:54px; min-height:54px; max-height:54px;">
+          <div class="photo-preview" id="editProdPreview" style="width:52px; height:52px; min-height:52px; max-height:52px;">
             <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('editFileInput').click()">
@@ -1436,24 +1572,24 @@
         <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div style="font-size:13.5px; line-height:1.6; color:var(--text-main);">
-      <div style="background:#FFF7ED; border:1px solid #FFEDD5; padding:12px; border-radius:14px; margin-bottom:12px;">
-        <div style="font-weight:700; color:#C2410C; margin-bottom:4px;">สำหรับ iPhone / iPad (Safari)</div>
-1. แตะปุ่ม <b>แชร์ (Share)</b> ด้านล่างหน้าจอ<br>
-2. เลื่อนลงแล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b><br>
-3. กด <b>เพิ่ม (Add)</b> แล้วเปิดจากไอคอนบนหน้าจอโฮม จะซ่อนแถบลิงก์อัตโนมัติ
+    <div style="font-size:13px; line-height:1.55; color:var(--text-main);">
+      <div style="background:#FFF7ED; border:1px solid #FFEDD5; padding:11px; border-radius:13px; margin-bottom:10px;">
+        <div style="font-weight:700; color:#C2410C; margin-bottom:3px;">สำหรับ iPhone / iPad (Safari)</div>
+        1. แตะปุ่ม <b>แชร์ (Share)</b> ด้านล่างหน้าจอ<br>
+        2. เลื่อนลงแล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b><br>
+        3. กด <b>เพิ่ม (Add)</b> แล้วเปิดจากไอคอนบนหน้าจอโฮม จะซ่อนแถบลิงก์อัตโนมัติ
       </div>
-      <div style="background:#F0F9FF; border:1px solid #E0F2FE; padding:12px; border-radius:14px;">
-        <div style="font-weight:700; color:#0369A1; margin-bottom:4px;">สำหรับ Android (Chrome)</div>
-1. แตะปุ่ม <b>เมนู 3 จุด (⋮)</b> มุมขวาบน<br>
-2. เลือก <b>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</b> หรือ <b>"ติดตั้งแอป"</b><br>
-3. กด <b>เพิ่ม</b> แล้วเปิดจากไอคอนบนหน้าจอหลัก เพื่อเข้าใช้งานแบบเต็มจอไม่มีแถบลิงก์
+      <div style="background:#F0F9FF; border:1px solid #E0F2FE; padding:11px; border-radius:13px;">
+        <div style="font-weight:700; color:#0369A1; margin-bottom:3px;">สำหรับ Android (Chrome)</div>
+        1. แตะปุ่ม <b>เมนู 3 จุด (⋮)</b> มุมขวาบน<br>
+        2. เลือก <b>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</b> หรือ <b>"ติดตั้งแอป"</b><br>
+        3. กด <b>เพิ่ม</b> แล้วเปิดจากไอคอนบนหน้าจอหลัก เพื่อเข้าใช้งานแบบเต็มจอไม่มีแถบลิงก์
       </div>
-      <p style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">
-- หากเคยสร้างทางลัดไว้ก่อนหน้า แนะนำให้ลบไอคอนเก่าออกแล้วสร้างใหม่ และเปิดผ่านลิงก์ HTTPS โดยตรง (หลีกเลี่ยงการสร้างทางลัดจากเบราว์เซอร์ในแอปแชท)
+      <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+        * หากเคยสร้างทางลัดไว้ก่อนหน้า แนะนำให้ลบไอคอนเก่าออกแล้วสร้างใหม่ และเปิดผ่านลิงก์ HTTPS โดยตรง
       </p>
     </div>
-    <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeShortcutGuideModal()">เข้าใจแล้ว</button>
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeShortcutGuideModal()">เข้าใจแล้ว</button>
   </div>
 </div>
 
@@ -1461,30 +1597,10 @@
   const MAX_STAGED = 10;
   const MAX_DRAFTS = 10;
   const ITEMS_PER_DRAFT = 10;
-
-  function safeJsonParse(raw, fallback) {
-    if (!raw) return fallback;
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed !== null && parsed !== undefined ? parsed : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  let stagedItems = safeJsonParse(localStorage.getItem('pos_staged_items'), []);
-  if (!Array.isArray(stagedItems)) stagedItems = [];
-
-  let rawDrafts = safeJsonParse(localStorage.getItem('pos_draft_batches'), []);
-  if (!Array.isArray(rawDrafts)) rawDrafts = [];
-  let draftBatches = Array.from({ length: MAX_DRAFTS }, (_, i) => {
-    const slot = rawDrafts[i];
-    return Array.isArray(slot) ? slot.slice(0, ITEMS_PER_DRAFT) : [];
-  });
-
+  let stagedItems = JSON.parse(localStorage.getItem('pos_staged_items') || '[]');
+  let draftBatches = JSON.parse(localStorage.getItem('pos_draft_batches') || '[]');
   let activeDraftIndex = -1;
-  let cloudProducts = safeJsonParse(localStorage.getItem('pos_cached_products'), []);
-  if (!Array.isArray(cloudProducts)) cloudProducts = [];
+  let cloudProducts = JSON.parse(localStorage.getItem('pos_cached_products') || '[]');
   let appsScriptUrl = localStorage.getItem('pos_apps_script_url') || '';
 
   let currentPhotoBase64 = '';
@@ -1624,7 +1740,7 @@
     }
   }
 
-  function initBaseApp() {
+  window.addEventListener('DOMContentLoaded', () => {
     initMobileShortcutStandalone();
     selectCategory(selectedCategory);
     selectEditCategory('beverage');
@@ -1632,24 +1748,14 @@
     renderStagedList();
     renderProductList();
     updateStats();
-    updateScanButtonUI(false);
     if (appsScriptUrl) fetchProductsFromCloud(false);
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initBaseApp);
-  } else {
-    initBaseApp();
-  }
+  });
 
   function switchTab(tabName) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    const targetSec = document.getElementById(`tab-${tabName}`);
-    const targetNav = document.getElementById(`nav-${tabName}`);
-    if (targetSec) targetSec.classList.add('active');
-    if (targetNav) targetNav.classList.add('active');
-    if (tabName === 'add') renderStagedList();
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    document.getElementById(`nav-${tabName}`).classList.add('active');
     if (tabName !== 'add' && isScanning) stopScanner();
     if (tabName === 'info') {
       renderProductList();
@@ -1677,37 +1783,12 @@
     renderProductList();
   }
 
-  function updateScanButtonUI(active) {
-    const btn = document.getElementById('btnStartScan');
-    if (!btn) return;
-    if (active) {
-      btn.classList.remove('btn-primary');
-      btn.classList.add('btn-danger-scan');
-      btn.title = 'ปิดกล้องสแกนบาร์โค้ด';
-      btn.setAttribute('aria-label', 'ปิดกล้องสแกนบาร์โค้ด');
-    } else {
-      btn.classList.remove('btn-danger-scan');
-      btn.classList.add('btn-primary');
-      btn.title = 'เปิดกล้องสแกนบาร์โค้ด';
-      btn.setAttribute('aria-label', 'เปิดกล้องสแกนบาร์โค้ด');
-    }
-  }
-
-  function toggleScanner() {
-    if (isScanning) {
-      stopScanner();
-    } else {
-      startScanner();
-    }
-  }
-
   function startScanner() {
     if (isScanning) return;
     const wrapperEl = document.getElementById('scannerWrapper');
     const laserEl = document.getElementById('scanLaser');
     if (wrapperEl) wrapperEl.classList.add('active');
     if (laserEl) laserEl.style.display = 'block';
-    updateScanButtonUI(true);
     html5QrcodeScanner = new Html5Qrcode("reader");
     const config = { fps: 12, qrbox: { width: 220, height: 120 } };
     html5QrcodeScanner.start(
@@ -1721,7 +1802,7 @@
         stopScanner();
       },
       () => {}
-    ).then(() => { isScanning = true; updateScanButtonUI(true); })
+    ).then(() => { isScanning = true; })
      .catch(() => {
        showToast('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้อง');
        stopScanner();
@@ -1735,7 +1816,6 @@
       html5QrcodeScanner.stop().then(() => html5QrcodeScanner.clear()).catch(() => {});
     }
     isScanning = false;
-    updateScanButtonUI(false);
     if (wrapperEl) wrapperEl.classList.remove('active');
     if (laserEl) laserEl.style.display = 'none';
   }
@@ -1861,12 +1941,6 @@
     return -1;
   }
 
-  function saveDraftsToLocal() {
-    try {
-      localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
-    } catch (e) {}
-  }
-
   function addOrUpdateStagedItem() {
     const barcode = document.getElementById('inpBarcode').value.trim() || ('ITEM-' + Date.now().toString().slice(-6));
     const name = document.getElementById('inpName').value.trim();
@@ -1928,6 +2002,9 @@
       if (emptyIdx >= 0) {
         draftBatches[emptyIdx] = snapshot;
         targetSlot = emptyIdx;
+      } else if (draftBatches.length < MAX_DRAFTS) {
+        draftBatches.push(snapshot);
+        targetSlot = draftBatches.length - 1;
       } else {
         showToast(`บันทึกดราฟได้สูงสุด ${MAX_DRAFTS} ช่อง (ช่องละ ${ITEMS_PER_DRAFT} ไอเท็ม) แตะช่องดราฟ 1-10 เพื่อเลือกทับ`);
         return;
@@ -1936,7 +2013,7 @@
       draftBatches[targetSlot] = snapshot;
     }
 
-    saveDraftsToLocal();
+    localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
     const nextFreeSlot = findNextFreeDraftSlot(targetSlot);
     activeDraftIndex = nextFreeSlot;
     stagedItems = [];
@@ -1963,7 +2040,7 @@
     if (hasActiveDraft) {
       if (!(await showModernConfirm(`ต้องการล้างสินค้าในดราฟ #${activeDraftIndex + 1} และรายการพักปัจจุบันใช่หรือไม่?`, 'ยืนยันการล้างดราฟ', 'ล้างข้อมูล'))) return;
       draftBatches[activeDraftIndex] = [];
-      saveDraftsToLocal();
+      localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
       stagedItems = [];
       saveStagedToLocal();
       resetForm();
@@ -1982,9 +2059,9 @@
     }
     if (hasAnyDraft) {
       if (!(await showModernConfirm(`ต้องการล้างดราฟที่บันทึกไว้ทั้งหมด (1-${MAX_DRAFTS}) ใช่หรือไม่?`, 'ยืนยันการล้างดราฟทั้งหมด', 'ล้างทั้งหมด'))) return;
-      draftBatches = Array.from({ length: MAX_DRAFTS }, () => []);
+      draftBatches = [];
       activeDraftIndex = -1;
-      saveDraftsToLocal();
+      localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
       renderStagedList();
       showToast('ล้างดราฟที่บันทึกไว้ทั้งหมดเรียบร้อยแล้ว');
     }
@@ -2023,14 +2100,11 @@
     updatePhotoPreviewUI(currentPhotoBase64);
 
     document.getElementById('editModeTag').style.display = 'inline-block';
-    document.getElementById('editModeTag').textContent = `กำลังแก้ไขลำดับ #${index + 1}`;
+    document.getElementById('editModeTag').textContent = `แก้ไข #${index + 1}`;
     document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>บันทึก #${index + 1}</span>`;
     document.getElementById('btnAddStage').className = 'btn btn-primary stage-btn-vertical';
-    document.getElementById('btnDeleteEditing').style.display = 'inline-flex';
-    document.getElementById('btnCancelEdit').style.display = 'inline-flex';
 
     renderStagedList();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function removeCurrentEditingStaged() {
@@ -2058,21 +2132,15 @@
     document.getElementById('editModeTag').style.display = 'none';
     document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>พักสินค้า</span>`;
     document.getElementById('btnAddStage').className = 'btn btn-accent stage-btn-vertical';
-    document.getElementById('btnDeleteEditing').style.display = 'none';
-    document.getElementById('btnCancelEdit').style.display = 'none';
     renderStagedList();
   }
 
   function saveStagedToLocal() {
-    try {
-      localStorage.setItem('pos_staged_items', JSON.stringify(stagedItems));
-    } catch (e) {}
+    localStorage.setItem('pos_staged_items', JSON.stringify(stagedItems));
   }
 
   function renderTopNumberStrip() {
     const strip = document.getElementById('topStagedNumberStrip');
-    if (!strip) return;
-
     let leftGridHtml = '';
     for (let i = 0; i < MAX_STAGED; i++) {
       const num = i + 1;
@@ -2098,11 +2166,11 @@
       <div class="staged-dual-columns">
         <div class="staged-col">
           <div class="staged-col-title">สินค้าเพิ่ม</div>
-          <div class="staged-slots-grid" id="stagedSlotsGridLeft">${leftGridHtml}</div>
+          <div class="staged-slots-grid">${leftGridHtml}</div>
         </div>
         <div class="staged-col staged-col-right">
           <div class="staged-col-title">สินค้าบันทึกดราฟ</div>
-          <div class="staged-slots-grid" id="stagedSlotsGridRight">${rightGridHtml}</div>
+          <div class="staged-slots-grid">${rightGridHtml}</div>
         </div>
       </div>
     `;
@@ -2150,14 +2218,10 @@
           price: item.price,
           unit: item.unit,
           image: item.image,
-          stock: idx >= 0 ? (cloudProducts[idx].stock ?? 0) : 0,
           updatedAt: new Date().toISOString()
         };
         if (idx >= 0) cloudProducts[idx] = prodData;
         else cloudProducts.unshift(prodData);
-        if (typeof window.extSetProductStockCache === 'function') {
-          window.extSetProductStockCache(prodData.barcode, prodData.stock);
-        }
       });
       localStorage.setItem('pos_cached_products', JSON.stringify(cloudProducts));
       stagedItems = [];
@@ -2165,7 +2229,6 @@
       resetForm();
       renderProductList();
       updateStats();
-      if (typeof window.extSyncStockFromProducts === 'function') window.extSyncStockFromProducts();
       btn.disabled = false;
       btn.innerHTML = originalHtml;
       renderStagedList();
@@ -2183,16 +2246,8 @@
       if (result.status === 'success' || result.ok) {
         stagedItems.forEach(item => {
           const idx = cloudProducts.findIndex(p => String(p.barcode) === String(item.barcode));
-          const mergedItem = {
-            ...item,
-            stock: idx >= 0 ? (cloudProducts[idx].stock ?? 0) : 0,
-            updatedAt: new Date().toISOString()
-          };
-          if (idx >= 0) cloudProducts[idx] = mergedItem;
-          else cloudProducts.unshift(mergedItem);
-          if (typeof window.extSetProductStockCache === 'function') {
-            window.extSetProductStockCache(mergedItem.barcode, mergedItem.stock);
-          }
+          if (idx >= 0) cloudProducts[idx] = item;
+          else cloudProducts.unshift(item);
         });
         localStorage.setItem('pos_cached_products', JSON.stringify(cloudProducts));
         stagedItems = [];
@@ -2200,7 +2255,6 @@
         resetForm();
         renderProductList();
         updateStats();
-        if (typeof window.extSyncStockFromProducts === 'function') window.extSyncStockFromProducts();
         showToast('ส่งข้อมูลสินค้าทั้งหมดขึ้น Google Sheets สำเร็จ!');
       } else {
         throw new Error(result.message || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
@@ -2227,7 +2281,6 @@
         localStorage.setItem('pos_cached_products', JSON.stringify(cloudProducts));
         renderProductList();
         updateStats();
-        if (typeof window.extSyncStockFromProducts === 'function') window.extSyncStockFromProducts();
         if (notify) showToast('ซิงค์ข้อมูลสินค้าล่าสุดแล้ว');
       }
     } catch (err) {
@@ -2250,7 +2303,7 @@
             <svg class="m-icon m-icon-xl" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
           </div>
           <div style="font-weight:700; color:var(--text-main);">ไม่พบข้อมูลสินค้า</div>
-          <div style="font-size:12.5px; margin-top:4px;">ลองเปลี่ยนคำค้นหา หรือเพิ่มสินค้าใหม่ที่แท็บ "พักสินค้า"</div>
+          <div style="font-size:12px; margin-top:4px;">ลองเปลี่ยนคำค้นหา หรือเพิ่มสินค้าใหม่ที่แท็บ "พักสินค้า"</div>
         </div>
       `;
       return;
@@ -2262,7 +2315,7 @@
           <div class="product-top">
             <div class="product-img" style="color:${cat.color};">${p.image ? `<img src="${p.image}" alt="">` : cat.icon}</div>
             <div class="product-details">
-              <span class="cat-pill" style="background:${cat.bg}; color:${cat.color}; margin-bottom:4px;">${cat.icon} <span>${cat.label}</span></span>
+              <span class="cat-pill" style="background:${cat.bg}; color:${cat.color}; margin-bottom:3px;">${cat.icon} <span>${cat.label}</span></span>
               <div class="product-title">${escapeHtml(p.name)}</div>
               <div class="product-barcode">
                 <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
@@ -2273,10 +2326,10 @@
           <div class="product-bottom">
             <div class="product-price-tag">${Number(p.price).toLocaleString()} ฿ <span style="font-size:11px; font-weight:500; color:var(--text-muted);">/ ${escapeHtml(p.unit || 'ชิ้น')}</span></div>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="openEditProductModal('${escJsAttr(p.barcode)}')" title="แก้ไข">
+              <button class="btn btn-outline btn-sm" onclick="openEditProductModal('${escapeHtml(p.barcode)}')" title="แก้ไข">
                 <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               </button>
-              <button class="btn btn-danger-soft btn-sm" onclick="deleteProduct('${escJsAttr(p.barcode)}')" title="ลบ">
+              <button class="btn btn-danger-soft btn-sm" onclick="deleteProduct('${escapeHtml(p.barcode)}')" title="ลบ">
                 <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               </button>
             </div>
@@ -2319,26 +2372,22 @@
 
   async function saveEditedProduct() {
     const oldBarcode = document.getElementById('editProdOldBarcode').value;
-    const idx = cloudProducts.findIndex(p => String(p.barcode) === String(oldBarcode));
     const updated = {
       barcode: document.getElementById('editProdBarcode').value.trim(),
       name: document.getElementById('editProdName').value.trim(),
       category: document.getElementById('editProdCategory').value,
       price: parseFloat(document.getElementById('editProdPrice').value) || 0,
       unit: document.getElementById('editProdUnit').value.trim() || 'ชิ้น',
-      image: editPhotoBase64,
-      stock: idx >= 0 ? (cloudProducts[idx].stock ?? 0) : 0
+      image: editPhotoBase64
     };
     if (!updated.name || !updated.barcode) {
       showToast('กรุณากรอกข้อมูลให้ครบ');
       return;
     }
+    const idx = cloudProducts.findIndex(p => String(p.barcode) === String(oldBarcode));
     if (idx >= 0) {
       cloudProducts[idx] = updated;
       localStorage.setItem('pos_cached_products', JSON.stringify(cloudProducts));
-      if (typeof window.extSetProductStockCache === 'function') {
-        window.extSetProductStockCache(updated.barcode, updated.stock);
-      }
     }
     if (appsScriptUrl) {
       try {
@@ -2352,7 +2401,6 @@
     closeEditProductModal();
     renderProductList();
     updateStats();
-    if (typeof window.extSyncStockFromProducts === 'function') window.extSyncStockFromProducts();
     showToast('บันทึกการแก้ไขสินค้าเรียบร้อย');
   }
 
@@ -2371,7 +2419,6 @@
     }
     renderProductList();
     updateStats();
-    if (typeof window.extSyncStockFromProducts === 'function') window.extSyncStockFromProducts();
     showToast('ลบสินค้าเรียบร้อย');
   }
 
@@ -2452,7 +2499,7 @@
     if (backdrop) backdrop.classList.add('show');
     toast.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(hideToast, 2200);
+    window._toastTimer = setTimeout(hideToast, 2000);
   }
 
   function showModernConfirm(message, title = 'ยืนยันการทำรายการ', okText = 'ยืนยัน') {
@@ -2482,15 +2529,6 @@
 
   function escapeHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function escJsAttr(str) {
-    return String(str || '')
-      .replace(/\\/g, '\\\\')
-      .replace(/'/g, "'")
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
   }
 
   function initMobileShortcutStandalone() {
@@ -2527,12 +2565,6 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        const gloss = ctx.createLinearGradient(0, pad, 0, size * 0.5);
-        gloss.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
-        gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = gloss;
-        ctx.fill();
-
         const cx = size / 2;
         const cy = size * 0.52;
         const boxW = size * 0.44;
@@ -2564,24 +2596,6 @@
         ctx.fillText('Pos', cx, by + boxH * 0.26);
         ctx.fillText('Cloud', cx, by + boxH * 0.52);
         ctx.fillText('Hub', cx, by + boxH * 0.78);
-
-        const badgeR = size * 0.14;
-        const badgeX = bx + boxW - badgeR * 0.35;
-        const badgeY = by + boxH - badgeR * 0.35;
-        ctx.fillStyle = '#10B981';
-        ctx.beginPath();
-        ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = Math.max(3, size * 0.036);
-        const plusLen = badgeR * 0.48;
-        ctx.beginPath();
-        ctx.moveTo(badgeX - plusLen, badgeY);
-        ctx.lineTo(badgeX + plusLen, badgeY);
-        ctx.moveTo(badgeX, badgeY - plusLen);
-        ctx.lineTo(badgeX, badgeY + plusLen);
-        ctx.stroke();
 
         ctx.restore();
         return c.toDataURL('image/png');
@@ -2641,8 +2655,8 @@
 <style>
   #settingsModal { z-index: 1050 !important; }
   .ext-logout-btn {
-    padding: 5px 10px;
-    min-height: 28px;
+    padding: 3px 8px;
+    min-height: clamp(22px, 3dvh, 27px);
     border-radius: 20px;
     border: 1px solid rgba(255, 59, 48, 0.22);
     background: var(--danger-soft);
@@ -2650,8 +2664,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    font-size: clamp(10.5px, 2.8vw, 11.5px);
+    gap: 4px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
@@ -2659,56 +2673,55 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .ext-logout-btn:hover { background: linear-gradient(135deg, #FF3B30, #FF2D55); color: #FFFFFF; border-color: transparent; box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25); transform: translateY(-1px); }
+  .ext-logout-btn:hover { background: linear-gradient(135deg, #FF3B30, #FF2D55); color: #FFFFFF; border-color: transparent; }
   .ext-logout-btn:active { transform: scale(0.95); }
-  .ext-logout-btn svg { width: 12px; height: 12px; stroke-width: 2.4; flex-shrink: 0; }
+  .ext-logout-btn svg { width: 11px; height: 11px; stroke-width: 2.4; flex-shrink: 0; }
+
   .ext-pass-wrap { position: relative; display: flex; align-items: center; width: 100%; }
   .ext-pass-wrap input[type="password"], .ext-pass-wrap input[type="text"] {
-    width: 100%; min-height: 44px; padding: 10px 44px 10px 13px; border-radius: var(--radius-md);
-    border: 1.5px solid #CBD5E1; background: rgba(255, 255, 255, 0.95); font-size: 16px;
+    width: 100%; min-height: 42px; padding: 8px 40px 8px 12px; border-radius: var(--radius-md);
+    border: 1.5px solid #CBD5E1; background: rgba(255, 255, 255, 0.95); font-size: 15px;
     font-weight: 500; color: var(--text-main); transition: var(--transition); outline: none;
   }
-  .ext-pass-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: #FFFFFF; }
+  .ext-pass-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: #FFFFFF; }
   .ext-eye-toggle {
-    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
-    border-radius: 10px; border: none; background: transparent; color: var(--text-muted);
-    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition);
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+    border-radius: 9px; border: none; background: transparent; color: var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  .ext-eye-toggle:hover { background: rgba(16, 42, 67, 0.06); color: var(--text-main); }
-  .ext-eye-toggle:active { transform: translateY(-50%) scale(0.92); }
-  .ext-eye-toggle svg { width: 19px; height: 19px; stroke-width: 2; }
+  .ext-eye-toggle svg { width: 18px; height: 18px; stroke-width: 2; }
+
   .ext-login-screen {
     position: fixed; inset: 0; background: var(--bg-gradient); z-index: 900; display: flex;
-    align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    align-items: center; justify-content: center; padding: 16px; overflow: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
   }
   .ext-login-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .ext-login-card {
     background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--card-border); border-radius: 26px; width: 100%; max-width: 400px;
-    padding: clamp(20px, 5vw, 28px) clamp(16px, 4.5vw, 24px); box-shadow: 0 20px 50px rgba(16, 42, 67, 0.14);
-    text-align: center; margin: auto;
+    border: 1px solid var(--card-border); border-radius: 24px; width: 100%; max-width: 390px;
+    padding: 22px 18px; box-shadow: 0 20px 50px rgba(16, 42, 67, 0.14);
+    text-align: center;
   }
   .ext-login-logo {
-    width: 58px; height: 58px; margin: 0 auto 10px; background: linear-gradient(135deg, #FF9500, #FF5E3A);
-    border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 28px;
-    color: white; box-shadow: 0 10px 24px rgba(255, 149, 0, 0.38);
+    width: 52px; height: 52px; margin: 0 auto 8px; background: linear-gradient(135deg, #FF9500, #FF5E3A);
+    border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px;
+    color: white; box-shadow: 0 8px 20px rgba(255, 149, 0, 0.35);
   }
-  .ext-login-title { font-size: clamp(19px, 5.5vw, 22px); font-weight: 800; color: var(--text-main); }
-  .ext-login-subtitle { font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; }
-  .ext-login-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
-  .ext-remember-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-main); padding: 2px 0; }
-  .ext-remember-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 600; color: var(--text-main); min-height: 36px; }
-  .ext-remember-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-  .ext-stock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .ext-login-title { font-size: 20px; font-weight: 800; color: var(--text-main); }
+  .ext-login-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+  .ext-login-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .ext-remember-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-main); }
+  .ext-remember-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: var(--text-main); }
+  .ext-remember-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  .ext-stock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .ext-stock-badge.in-stock { background: var(--success-soft); color: #1E7E34; }
   .ext-stock-badge.low-stock { background: var(--accent-soft); color: #C76A00; }
   .ext-stock-badge.out-stock { background: var(--danger-soft); color: var(--danger); }
   .ext-count-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .ext-step-btn { width: 36px; height: 36px; min-width: 36px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: white; font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .ext-step-btn:active { transform: scale(0.92); background: #F1F5F9; }
-  .ext-count-input { width: 56px !important; min-height: 36px !important; padding: 4px 4px !important; text-align: center; font-weight: 800 !important; font-size: 15px !important; }
-  @media (max-width: 380px) { .ext-step-btn { width: 32px; height: 32px; min-width: 32px; } .ext-count-input { width: 48px !important; } }
+  .ext-step-btn { width: 32px; height: 32px; min-width: 32px; border-radius: 9px; border: 1.5px solid #CBD5E1; background: white; font-size: 16px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ext-count-input { width: 50px !important; height: 32px !important; min-height: 32px !important; padding: 2px 4px !important; text-align: center; font-weight: 800 !important; font-size: 14px !important; }
 </style>
 
 <div class="ext-login-screen" id="extLoginScreen">
@@ -2745,7 +2758,7 @@
           <input type="checkbox" id="extRememberMe" checked>
           <span>จดจำรหัสผ่าน</span>
         </label>
-        <button type="button" style="background:none; border:none; min-height:36px; padding:4px 6px; font-size:12px; color:var(--primary); cursor:pointer; font-weight:700; display:inline-flex; align-items:center; gap:5px;" onclick="openSettingsModal()">
+        <button type="button" style="background:none; border:none; padding:4px; font-size:12px; color:var(--primary); cursor:pointer; font-weight:700; display:inline-flex; align-items:center; gap:4px;" onclick="openSettingsModal()">
           <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <span>ตั้งค่า URL ชีต</span>
         </button>
@@ -2754,14 +2767,14 @@
         <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         <span>เข้าสู่ระบบ</span>
       </button>
-      <div id="extLoginSheetStatus" style="text-align:center; font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+      <div id="extLoginSheetStatus" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:2px;">
         เชื่อมต่อฐานข้อมูลรหัสผ่าน: Google Sheet (แท็บ <b>User</b>)
       </div>
     </form>
   </div>
 </div>
 
-<section id="tab-warehouse" class="view-section" style="max-width:820px; margin:0 auto; padding:clamp(10px, 3vw, 16px);">
+<section id="tab-warehouse" class="view-section">
   <div class="stats-row">
     <div class="stat-box">
       <div class="stat-val" id="extWhTotalUnits" style="color:var(--primary);">0</div>
@@ -2812,7 +2825,7 @@
   </div>
 </section>
 
-<section id="tab-stocktake" class="view-section" style="max-width:820px; margin:0 auto; padding:clamp(10px, 3vw, 16px);">
+<section id="tab-stocktake" class="view-section">
   <div class="card">
     <div class="card-title">
       <div class="card-title-left">
@@ -2821,21 +2834,18 @@
       </div>
       <span class="badge-count" id="extStocktakeChangedBadge">แก้ไข 0 รายการ</span>
     </div>
-    <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-      สแกนบาร์โค้ดหรือค้นหาสินค้าด้านล่าง เพื่อกรอกจำนวนนับจริงสำหรับตั้งต้นสต็อกสินค้า
-    </p>
-    <div class="input-row" style="margin-bottom:12px;">
-      <input type="text" id="extStBarcodeInput" placeholder="ยิงบาร์โค้ดหรือพิมพ์ชื่อสินค้า..." oninput="extRenderStocktakeList()" onkeydown="if(event.key==='Enter'){event.preventDefault();extQuickIncrementByBarcode();}">
+    <div class="input-row" style="flex:0 0 auto;">
+      <input type="text" id="extStBarcodeInput" placeholder="ยิงบาร์โค้ดหรือพิมพ์ชื่อสินค้า..." oninput="extRenderStocktakeList()">
       <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="extQuickIncrementByBarcode()" title="บวกเพิ่ม 1 ชิ้นตามบาร์โค้ด">
         +1 บาร์โค้ด
       </button>
     </div>
-    <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-outline btn-sm" style="flex:1; min-width:110px;" onclick="extResetStocktakeDraft()">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; flex:0 0 auto;">
+      <button type="button" class="btn btn-outline btn-sm" style="flex:1; min-width:95px;" onclick="extResetStocktakeDraft()">
         <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         <span>รีเซ็ตค่าเดิม</span>
       </button>
-      <button type="button" class="btn btn-outline btn-sm" style="flex:1; min-width:110px;" onclick="extSetAllDraftZero()">
+      <button type="button" class="btn btn-outline btn-sm" style="flex:1; min-width:95px;" onclick="extSetAllDraftZero()">
         <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
         <span>ตั้งเป็น 0</span>
       </button>
@@ -2853,16 +2863,9 @@
     const TARGET_SPREADSHEET_ID = '1iVTLJm1BweQ6GM5SxtWlyCd2WSGztmUmx-qKAZhgAI8';
     const TARGET_USER_SHEET_NAME = 'User';
     const TARGET_USER_SHEET_GID = '711426367';
-    let extStockMap = safeJsonParse(localStorage.getItem('pos_stock_map'), {});
-    if (!extStockMap || typeof extStockMap !== 'object' || Array.isArray(extStockMap)) extStockMap = {};
+    let extStockMap = JSON.parse(localStorage.getItem('pos_stock_map') || '{}');
     let extStocktakeDraft = {};
     let extCurrentWhFilter = 'all';
-
-    window.extSetProductStockCache = function(barcode, stockVal) {
-      if (!barcode) return;
-      extStockMap[String(barcode)] = Number(stockVal) || 0;
-      try { localStorage.setItem('pos_stock_map', JSON.stringify(extStockMap)); } catch (e) {}
-    };
 
     function mountExtensionUI() {
       const brandBottomRow = document.querySelector('.brand-bottom-row');
@@ -2931,7 +2934,7 @@
         }
       };
 
-      const savedRemember = safeJsonParse(localStorage.getItem('pos_remember_creds'), null);
+      const savedRemember = JSON.parse(localStorage.getItem('pos_remember_creds') || 'null');
       if (savedRemember && savedRemember.user) {
         document.getElementById('extLoginUser').value = savedRemember.user;
         document.getElementById('extLoginPass').value = savedRemember.pass || '';
@@ -2940,13 +2943,12 @@
 
       const activeUser = sessionStorage.getItem('pos_logged_user') || localStorage.getItem('pos_auto_login_user');
       const loginScreen = document.getElementById('extLoginScreen');
-      if (activeUser && loginScreen) loginScreen.classList.add('hidden');
+      if (activeUser) loginScreen.classList.add('hidden');
 
       extUpdateLoginStatusHint();
       extInitStocktakeDraft();
       extRenderWarehouseList();
       extRenderStocktakeList();
-      if (typeof window.renderStagedList === 'function') window.renderStagedList();
     }
 
     function extUpdateLoginStatusHint() {
@@ -3048,7 +3050,7 @@
           if (matched) { isAuthenticated = true; displayName = matched.name || matched.username; }
           else showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ตรงกับในชีต "User"');
         } catch (err) {
-          const cachedUsers = safeJsonParse(localStorage.getItem('pos_cached_users'), {});
+          const cachedUsers = JSON.parse(localStorage.getItem('pos_cached_users') || '{}');
           if (cachedUsers[user.toLowerCase()] && cachedUsers[user.toLowerCase()].pass === pass) {
             isAuthenticated = true; displayName = cachedUsers[user.toLowerCase()].name || user;
             showToast('ออฟไลน์: เข้าสู่ระบบด้วยข้อมูลที่บันทึกไว้');
@@ -3060,7 +3062,7 @@
       btn.innerHTML = origBtnHtml;
 
       if (isAuthenticated) {
-        const cachedUsers = safeJsonParse(localStorage.getItem('pos_cached_users'), {});
+        const cachedUsers = JSON.parse(localStorage.getItem('pos_cached_users') || '{}');
         cachedUsers[user.toLowerCase()] = { pass, name: displayName };
         localStorage.setItem('pos_cached_users', JSON.stringify(cachedUsers));
         if (remember) {
@@ -3072,7 +3074,6 @@
         }
         sessionStorage.setItem('pos_logged_user', displayName);
         document.getElementById('extLoginScreen').classList.add('hidden');
-        if (typeof window.renderStagedList === 'function') window.renderStagedList();
         showToast(`ยินดีต้อนรับคุณ ${displayName}`);
       }
     };
@@ -3082,7 +3083,7 @@
         if (typeof stopScanner === 'function') stopScanner();
         sessionStorage.removeItem('pos_logged_user');
         localStorage.removeItem('pos_auto_login_user');
-        const savedRemember = safeJsonParse(localStorage.getItem('pos_remember_creds'), null);
+        const savedRemember = JSON.parse(localStorage.getItem('pos_remember_creds') || 'null');
         if (!savedRemember) {
           document.getElementById('extLoginUser').value = '';
           document.getElementById('extLoginPass').value = '';
@@ -3132,28 +3133,6 @@ function doPost(e) {
       if (foundRow > 0) prodSheet.getRange(foundRow, 1, 1, 6).setValues([[item.barcode, item.name, item.category, item.price, item.unit, item.image || '']]);
       else prodSheet.appendRow([item.barcode, item.name, item.category, item.price, item.unit, item.image || '', 0]);
     });
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
-  }
-  if (action === 'updateProduct') {
-    var data = prodSheet.getDataRange().getValues();
-    var p = body.product || {};
-    for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(body.oldBarcode)) {
-        var curStock = data[i].length > 6 ? (Number(data[i][6]) || 0) : 0;
-        prodSheet.getRange(i + 1, 1, 1, 7).setValues([[p.barcode, p.name, p.category, Number(p.price) || 0, p.unit || 'ชิ้น', p.image || '', curStock]]);
-        break;
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
-  }
-  if (action === 'deleteProduct') {
-    var data = prodSheet.getDataRange().getValues();
-    for (var i = data.length - 1; i >= 1; i--) {
-      if (String(data[i][0]) === String(body.barcode)) {
-        prodSheet.deleteRow(i + 1);
-        break;
-      }
-    }
     return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
   }
   if (action === 'updateInitialStock') {
@@ -3209,7 +3188,7 @@ function doPost(e) {
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-icon-wrap"><svg class="m-icon m-icon-xl" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div><div style="font-weight:700; color:var(--text-main);">ไม่พบรายการสินค้าในหมวดนี้</div><div style="font-size:12.5px; margin-top:4px;">ไปที่เมนู "นับตั้งต้น" เพื่อกำหนดจำนวนสินค้าในคลัง</div></div>`;
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon-wrap"><svg class="m-icon m-icon-xl" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div><div style="font-weight:700; color:var(--text-main);">ไม่พบรายการสินค้าในหมวดนี้</div><div style="font-size:12px; margin-top:4px;">ไปที่เมนู "นับตั้งต้น" เพื่อกำหนดจำนวนสินค้าในคลัง</div></div>`;
         return;
       }
 
@@ -3228,7 +3207,7 @@ function doPost(e) {
             </div>
             <div style="text-align:right; flex-shrink:0;">
               <div class="ext-stock-badge ${badgeClass}">${qty.toLocaleString()} ${escapeHtml(p.unit || 'ชิ้น')}</div>
-              <div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">${statusLabel}</div>
+              <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${statusLabel}</div>
             </div>
           </div>
         `;
@@ -3258,7 +3237,7 @@ function doPost(e) {
       const keyword = (document.getElementById('extStBarcodeInput')?.value || '').toLowerCase().trim();
       const filtered = cloudProducts.filter(p => !keyword || (p.name || '').toLowerCase().includes(keyword) || String(p.barcode || '').toLowerCase().includes(keyword));
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-icon-wrap"><svg class="m-icon m-icon-xl" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></div><div style="font-weight:700; color:var(--text-main);">ยังไม่มีสินค้าสำหรับนับสต็อก</div><div style="font-size:12.5px; margin-top:4px;">เพิ่มสินค้าในระบบก่อน แล้วกลับมานับจำนวนตั้งต้นที่นี่</div></div>`;
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon-wrap"><svg class="m-icon m-icon-xl" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></div><div style="font-weight:700; color:var(--text-main);">ยังไม่มีสินค้าสำหรับนับสต็อก</div><div style="font-size:12px; margin-top:4px;">เพิ่มสินค้าในระบบก่อน แล้วกลับมานับจำนวนตั้งต้นที่นี่</div></div>`;
         return;
       }
       container.innerHTML = filtered.map(p => {
@@ -3274,9 +3253,9 @@ function doPost(e) {
               <div class="staged-meta"><span>รหัส: ${escapeHtml(p.barcode)}</span><span>• เดิม: <b>${orig}</b> ${escapeHtml(p.unit || 'ชิ้น')}</span></div>
             </div>
             <div class="ext-count-stepper">
-              <button type="button" class="ext-step-btn" onclick="extAdjustDraftQty('${escJsAttr(p.barcode)}', -1)">−</button>
-              <input type="number" class="ext-count-input" min="0" value="${val}" onchange="extSetDraftQty('${escJsAttr(p.barcode)}', this.value)">
-              <button type="button" class="ext-step-btn" onclick="extAdjustDraftQty('${escJsAttr(p.barcode)}', 1)">+</button>
+              <button type="button" class="ext-step-btn" onclick="extAdjustDraftQty('${escapeHtml(p.barcode)}', -1)">−</button>
+              <input type="number" class="ext-count-input" min="0" value="${val}" onchange="extSetDraftQty('${escapeHtml(p.barcode)}', this.value)">
+              <button type="button" class="ext-step-btn" onclick="extAdjustDraftQty('${escapeHtml(p.barcode)}', 1)">+</button>
             </div>
           </div>
         `;
@@ -3352,23 +3331,6 @@ function doPost(e) {
       extRenderStocktakeList();
       extRenderWarehouseList();
       showToast('บันทึกตั้งต้น Stock สินค้าเรียบร้อยแล้ว!');
-    };
-
-    window.extSyncStockFromProducts = function() {
-      let changed = false;
-      cloudProducts.forEach(p => {
-        if (p.stock !== undefined && p.stock !== null && p.stock !== '') {
-          const num = Number(p.stock) || 0;
-          if (extStockMap[p.barcode] !== num) {
-            extStockMap[p.barcode] = num;
-            changed = true;
-          }
-        }
-      });
-      if (changed) localStorage.setItem('pos_stock_map', JSON.stringify(extStockMap));
-      extInitStocktakeDraft();
-      extRenderWarehouseList();
-      extRenderStocktakeList();
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountExtensionUI);
