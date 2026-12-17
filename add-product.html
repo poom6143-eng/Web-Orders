@@ -351,29 +351,44 @@
     margin-bottom: 14px;
     border-bottom: 1px dashed #E2E8F0;
   }
-  .staged-slots-grid {
+  .staged-dual-columns {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: clamp(6px, 2vw, 10px);
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     width: 100%;
+    align-items: start;
   }
-  .bottom-draft-strip {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed #E2E8F0;
+  .staged-col {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
+  }
+  .staged-col-right {
+    border-left: 1px solid #E2E8F0;
+    padding-left: 10px;
+  }
+  .staged-col-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+  }
+  .staged-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    width: 100%;
   }
   .num-chip {
     width: 100%;
-    height: clamp(36px, 9.5vw, 42px);
-    border-radius: 11px;
-    border: 1.5px dashed #1E293B;
+    height: clamp(28px, 7.5vw, 32px);
+    border-radius: 7px;
+    border: 1.5px dashed #475569;
     background: #FFFFFF;
     color: #1E293B;
-    font-size: clamp(13.5px, 3.8vw, 15px);
-    font-weight: 800;
+    font-size: clamp(11px, 3vw, 12.5px);
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -392,12 +407,12 @@
     position: absolute;
     top: -5px;
     right: -5px;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: var(--success);
     color: white;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 900;
     display: flex;
     align-items: center;
@@ -413,13 +428,13 @@
   }
   .draft-slot-chip {
     width: 100%;
-    height: clamp(36px, 9.5vw, 40px);
-    border-radius: 11px;
-    border: 1.5px dashed #1E293B;
+    height: clamp(28px, 7.5vw, 32px);
+    border-radius: 7px;
+    border: 1.5px dashed #475569;
     background: #FFFFFF;
     color: #1E293B;
-    font-size: clamp(13px, 3.6vw, 14.5px);
-    font-weight: 800;
+    font-size: clamp(11px, 3vw, 12.5px);
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -443,21 +458,47 @@
     color: var(--text-muted);
     white-space: nowrap;
   }
-  .scanner-wrapper {
+  .scanner-overlay-host {
     position: relative;
-    border-radius: var(--radius-lg);
+  }
+  .scanner-wrapper {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-radius: 16px;
     overflow: hidden;
-    background: #0F172A;
-    margin-bottom: 12px;
-    border: 2px solid var(--primary);
+    background: #FFFFFF;
+    border: 2px solid #2C3E66;
+    padding: 5px;
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.14);
     display: none;
   }
-  .scanner-wrapper.active { display: block; }
-  #reader { width: 100%; min-height: 200px; }
+  .scanner-wrapper.active { display: flex; }
+  .scanner-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #0F172A;
+  }
+  #reader {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  #reader video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  #reader > div:last-child {
+    display: none !important;
+  }
   .scan-laser {
     position: absolute;
-    left: 10%;
-    right: 10%;
+    left: 8%;
+    right: 8%;
     height: 3px;
     background: #FF3B30;
     box-shadow: 0 0 12px #FF3B30, 0 0 24px #FF9500;
@@ -469,6 +510,20 @@
     display: none;
   }
   @keyframes laserMove { 0%, 100% { top: 22%; } 50% { top: 78%; } }
+  .scan-status-overlay {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+  }
 
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .form-row-3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 0.82fr 1.28fr; gap: 8px; }
@@ -578,30 +633,100 @@
   .photo-upload-box {
     border: 2px dashed #CBD5E1;
     border-radius: var(--radius-lg);
-    padding: 11px;
+    padding: 10px;
     background: rgba(248, 250, 252, 0.8);
-    display: flex;
-    align-items: center;
-    gap: 11px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
     transition: var(--transition);
   }
   .photo-upload-box.has-image { border-style: solid; border-color: var(--success); background: rgba(52, 199, 89, 0.05); }
   .photo-preview {
-    width: 60px;
-    height: 60px;
+    width: 100%;
+    height: 88px;
+    min-height: 88px;
+    max-height: 88px;
     border-radius: 13px;
     background: #E2E8F0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 4px;
     overflow: hidden;
     flex-shrink: 0;
-    color: #94A3B8;
+    color: #64748B;
     border: 1px solid rgba(0,0,0,0.06);
+    position: relative;
   }
-  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-actions { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .photo-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .photo-preview-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .photo-preview img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-actions {
+    width: 100%;
+    height: 88px;
+    min-height: 88px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: stretch;
+  }
+  .photo-btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+  }
+  .photo-btn-group .btn {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    border-radius: 10px;
+  }
+  .photo-upload-box.has-image .photo-btn-group {
+    gap: 0;
+  }
+  .photo-upload-box.has-image .photo-btn-group .btn.photo-remove-full {
+    height: 100%;
+    width: 100%;
+    border-radius: 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 88px;
+  }
+  .stage-btn-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 88px;
+    min-height: 88px;
+    max-height: 88px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    border-radius: 13px;
+  }
 
   .btn {
     border: none;
@@ -643,7 +768,7 @@
   .staged-item:hover { border-color: var(--accent); transform: translateY(-1px); }
   .staged-item.active-edit { border-color: var(--primary); background: rgba(0, 122, 255, 0.04); }
   .staged-thumb { width: 42px; height: 42px; border-radius: 10px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-  .staged-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .staged-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; display: block; }
   .staged-info { flex: 1; min-width: 0; }
   .staged-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .staged-meta { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; align-items: center; }
@@ -694,7 +819,7 @@
   .product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.07); }
   .product-top { display: flex; gap: 10px; align-items: center; }
   .product-img { width: 54px; height: 54px; border-radius: 13px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-  .product-img img { width: 100%; height: 100%; object-fit: cover; }
+  .product-img img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; display: block; }
   .product-details { flex: 1; min-width: 0; }
   .product-title { font-size: 14px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .product-barcode { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: monospace; display: flex; align-items: center; gap: 4px; }
@@ -984,7 +1109,7 @@
           <button type="button" id="btnPushAll" class="cloud-icon-only-btn" onclick="pushAllStagedToCloud()" title="ส่งข้อมูลขึ้นชีททันที" aria-label="ส่งข้อมูลขึ้นชีททันที">
             <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 12 12 20"/><polyline points="9 15 12 12 15 15"/></svg>
           </button>
-          <button type="button" id="btnSaveDraftDisk" class="disk-icon-only-btn" onclick="saveCurrentBatchAsDraft()" title="บันทึกดราฟไว้ก่อน (5 ไอเท็ม / 1 ดราฟ)" aria-label="บันทึกดราฟไว้ก่อน">
+          <button type="button" id="btnSaveDraftDisk" class="disk-icon-only-btn" onclick="saveCurrentBatchAsDraft()" title="บันทึกดราฟไว้ก่อน (10 ไอเท็ม / 1 ดราฟ)" aria-label="บันทึกดราฟไว้ก่อน">
             <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           </button>
           <button type="button" id="btnEraseDrafts" class="eraser-icon-only-btn" onclick="clearDraftOrStaged()" title="ล้างสินค้าที่ดราฟหรือบันทึกไว้" aria-label="ล้างสินค้าที่ดราฟหรือบันทึกไว้">
@@ -993,16 +1118,18 @@
         </div>
       </div>
 
-      <div class="staged-number-strip" id="topStagedNumberStrip" title="แตะที่ตัวเลขเพื่อแก้ไขรายการที่พักไว้"></div>
+      <div class="scanner-overlay-host">
+        <div class="staged-number-strip" id="topStagedNumberStrip" title="แตะที่ตัวเลขเพื่อแก้ไขรายการที่พักไว้"></div>
 
-      <div class="scanner-wrapper" id="scannerWrapper">
-        <div id="reader"></div>
-        <div id="scanLaser" class="scan-laser"></div>
-        <div style="padding:8px; background:#0F172A; display:flex; justify-content:center;">
-          <button type="button" id="btnStopScan" class="btn btn-danger-soft btn-sm" style="width:100%;" onclick="stopScanner()">
-            <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-            <span>ปิดกล้องสแกน</span>
-          </button>
+        <div class="scanner-wrapper" id="scannerWrapper" onclick="stopScanner()" title="แตะเพื่อปิดกล้องสแกน">
+          <div class="scanner-inner">
+            <div id="reader"></div>
+            <div id="scanLaser" class="scan-laser"></div>
+            <div class="scan-status-overlay">
+              <span class="loader-spin" style="width:13px; height:13px; border-width:2px;"></span>
+              <span>กำลังสแกน...</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1051,44 +1178,42 @@
           <div class="photo-upload-box" id="photoUploadBox">
             <div class="photo-preview" id="photoPreview">
               <svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span class="photo-preview-label">รูปภาพ</span>
             </div>
             <div class="photo-actions">
-              <div style="font-size:12px; font-weight:600; color:var(--text-main);" id="photoStatusLabel">ยังไม่ได้เลือกรูปภาพ</div>
               <div class="photo-btn-group">
-                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('fileInputGallery').click()">
+                <button type="button" id="btnPickGallery" class="btn btn-outline btn-sm" onclick="document.getElementById('fileInputGallery').click()">
                   <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <span>เลือกไฟล์ภาพ</span>
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('fileInputCamera').click()">
+                <button type="button" id="btnPickCamera" class="btn btn-outline btn-sm" onclick="document.getElementById('fileInputCamera').click()">
                   <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                  <span>ถ่ายรูป</span>
+                  <span>กล้อง</span>
                 </button>
-                <button type="button" id="btnRemovePhoto" class="btn btn-danger-soft btn-sm" style="display:none;" onclick="clearPhoto()">
-                  <svg class="m-icon m-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <button type="button" id="btnRemovePhoto" class="btn btn-danger-soft btn-sm photo-remove-full" style="display:none;" onclick="clearPhoto()">
+                  <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   <span>ลบ</span>
                 </button>
               </div>
             </div>
+            <button type="button" id="btnAddStage" class="btn btn-accent stage-btn-vertical" onclick="addOrUpdateStagedItem()">
+              <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>พักสินค้า</span>
+            </button>
           </div>
           <input type="file" id="fileInputGallery" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
           <input type="file" id="fileInputCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleImageUpload(event)">
         </div>
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:14px;">
-        <button type="button" id="btnAddStage" class="btn btn-accent btn-block" onclick="addOrUpdateStagedItem()">
-          <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>พักสินค้าลงรายการ</span>
-        </button>
+      <div style="display:flex; gap:8px; margin-top:10px;" id="editActionButtonsRow">
         <button type="button" id="btnDeleteEditing" class="btn btn-danger-soft" style="display:none;" onclick="removeCurrentEditingStaged()" title="ลบรายการนี้ออกจากช่องพัก">
           <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
-        <button type="button" id="btnCancelEdit" class="btn btn-outline" style="display:none;" onclick="resetForm()">
+        <button type="button" id="btnCancelEdit" class="btn btn-outline" style="display:none; flex:1;" onclick="resetForm()">
           ยกเลิก
         </button>
       </div>
-
-      <div class="bottom-draft-strip" id="bottomDraftNumberStrip" title="แตะที่ตัวเลขเพื่อเลือกหรือโหลดดราฟ (5 ไอเท็ม/ดราฟ)"></div>
     </div>
   </section>
 
@@ -1236,7 +1361,7 @@
       <div class="form-group full">
         <label>รูปภาพสินค้า</label>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div class="photo-preview" id="editProdPreview" style="width:54px; height:54px;">
+          <div class="photo-preview" id="editProdPreview" style="width:54px; height:54px; min-height:54px; max-height:54px;">
             <svg class="m-icon m-icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('editFileInput').click()">
@@ -1291,9 +1416,9 @@
 </div>
 
 <script>
-  const MAX_STAGED = 5;
-  const MAX_DRAFTS = 5;
-  const ITEMS_PER_DRAFT = 5;
+  const MAX_STAGED = 10;
+  const MAX_DRAFTS = 10;
+  const ITEMS_PER_DRAFT = 10;
   let stagedItems = JSON.parse(localStorage.getItem('pos_staged_items') || '[]');
   let draftBatches = JSON.parse(localStorage.getItem('pos_draft_batches') || '[]');
   let activeDraftIndex = -1;
@@ -1602,17 +1727,20 @@
   function updatePhotoPreviewUI(base64) {
     const box = document.getElementById('photoUploadBox');
     const preview = document.getElementById('photoPreview');
-    const label = document.getElementById('photoStatusLabel');
+    const btnGallery = document.getElementById('btnPickGallery');
+    const btnCamera = document.getElementById('btnPickCamera');
     const btnRemove = document.getElementById('btnRemovePhoto');
     if (base64) {
       box.classList.add('has-image');
       preview.innerHTML = `<img src="${base64}" alt="product">`;
-      label.textContent = 'พร้อมอัปโหลดรูปภาพสินค้า';
+      if (btnGallery) btnGallery.style.display = 'none';
+      if (btnCamera) btnCamera.style.display = 'none';
       btnRemove.style.display = 'inline-flex';
     } else {
       box.classList.remove('has-image');
-      preview.innerHTML = `<svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
-      label.textContent = 'ยังไม่ได้เลือกรูปภาพ';
+      preview.innerHTML = `<svg class="m-icon m-icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="photo-preview-label">รูปภาพ</span>`;
+      if (btnGallery) btnGallery.style.display = 'inline-flex';
+      if (btnCamera) btnCamera.style.display = 'inline-flex';
       btnRemove.style.display = 'none';
     }
   }
@@ -1680,7 +1808,7 @@
 
   function saveCurrentBatchAsDraft() {
     if (stagedItems.length === 0) {
-      showToast('ยังไม่มีรายการที่พักไว้ให้บันทึกดราฟ (ต้องครบ 5 ไอเท็มต่อ 1 ดราฟ)');
+      showToast(`ยังไม่มีรายการที่พักไว้ให้บันทึกดราฟ (ต้องครบ ${ITEMS_PER_DRAFT} ไอเท็มต่อ 1 ดราฟ)`);
       return;
     }
     if (stagedItems.length < ITEMS_PER_DRAFT) {
@@ -1700,7 +1828,7 @@
         draftBatches.push(snapshot);
         targetSlot = draftBatches.length - 1;
       } else {
-        showToast(`บันทึกดราฟได้สูงสุด ${MAX_DRAFTS} ช่อง (ช่องละ ${ITEMS_PER_DRAFT} ไอเท็ม) แตะช่องดราฟ 1-5 เพื่อเลือกทับ`);
+        showToast(`บันทึกดราฟได้สูงสุด ${MAX_DRAFTS} ช่อง (ช่องละ ${ITEMS_PER_DRAFT} ไอเท็ม) แตะช่องดราฟ 1-10 เพื่อเลือกทับ`);
         return;
       }
     } else {
@@ -1718,7 +1846,7 @@
     if (nextFreeSlot >= 0) {
       showToast(`บันทึกดราฟ #${targetSlot + 1} แล้ว • เด้งไปดราฟว่าง #${nextFreeSlot + 1} พร้อมเพิ่มสินค้า`);
     } else {
-      showToast(`บันทึกดราฟ #${targetSlot + 1} เรียบร้อย (ดราฟทั้ง 5 ช่องเต็มแล้ว)`);
+      showToast(`บันทึกดราฟ #${targetSlot + 1} เรียบร้อย (ดราฟทั้ง ${MAX_DRAFTS} ช่องเต็มแล้ว)`);
     }
   }
 
@@ -1743,7 +1871,7 @@
       return;
     }
     if (hasStaged) {
-      if (!(await showModernConfirm('ต้องการล้างรายการสินค้าที่พักไว้ในช่อง 1-5 ปัจจุบันใช่หรือไม่?', 'ยืนยันการล้างรายการพัก', 'ล้างรายการ'))) return;
+      if (!(await showModernConfirm(`ต้องการล้างรายการสินค้าที่พักไว้ในช่อง 1-${MAX_STAGED} ปัจจุบันใช่หรือไม่?`, 'ยืนยันการล้างรายการพัก', 'ล้างรายการ'))) return;
       stagedItems = [];
       saveStagedToLocal();
       resetForm();
@@ -1752,7 +1880,7 @@
       return;
     }
     if (hasAnyDraft) {
-      if (!(await showModernConfirm('ต้องการล้างดราฟที่บันทึกไว้ทั้งหมด (1-5) ใช่หรือไม่?', 'ยืนยันการล้างดราฟทั้งหมด', 'ล้างทั้งหมด'))) return;
+      if (!(await showModernConfirm(`ต้องการล้างดราฟที่บันทึกไว้ทั้งหมด (1-${MAX_DRAFTS}) ใช่หรือไม่?`, 'ยืนยันการล้างดราฟทั้งหมด', 'ล้างทั้งหมด'))) return;
       draftBatches = [];
       activeDraftIndex = -1;
       localStorage.setItem('pos_draft_batches', JSON.stringify(draftBatches));
@@ -1770,7 +1898,7 @@
       resetForm();
       renderStagedList();
       document.getElementById('inpName').focus();
-      showToast(`เลือกดราฟว่าง #${slotIndex + 1} แล้ว สามารถเพิ่มสินค้าได้เลย (5 ไอเท็ม/ดราฟ)`);
+      showToast(`เลือกดราฟว่าง #${slotIndex + 1} แล้ว สามารถเพิ่มสินค้าได้เลย (${ITEMS_PER_DRAFT} ไอเท็ม/ดราฟ)`);
       return;
     }
     stagedItems = JSON.parse(JSON.stringify(batch.slice(0, ITEMS_PER_DRAFT)));
@@ -1795,8 +1923,8 @@
 
     document.getElementById('editModeTag').style.display = 'inline-block';
     document.getElementById('editModeTag').textContent = `กำลังแก้ไขลำดับ #${index + 1}`;
-    document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>บันทึกการแก้ไขลำดับ #${index + 1}</span>`;
-    document.getElementById('btnAddStage').className = 'btn btn-primary btn-block';
+    document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>บันทึก #${index + 1}</span>`;
+    document.getElementById('btnAddStage').className = 'btn btn-primary stage-btn-vertical';
     document.getElementById('btnDeleteEditing').style.display = 'inline-flex';
     document.getElementById('btnCancelEdit').style.display = 'inline-flex';
 
@@ -1827,8 +1955,8 @@
     clearPhoto();
 
     document.getElementById('editModeTag').style.display = 'none';
-    document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>พักสินค้าลงรายการ</span>`;
-    document.getElementById('btnAddStage').className = 'btn btn-accent btn-block';
+    document.getElementById('btnAddStage').innerHTML = `<svg class="m-icon m-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>พักสินค้า</span>`;
+    document.getElementById('btnAddStage').className = 'btn btn-accent stage-btn-vertical';
     document.getElementById('btnDeleteEditing').style.display = 'none';
     document.getElementById('btnCancelEdit').style.display = 'none';
     renderStagedList();
@@ -1840,33 +1968,39 @@
 
   function renderTopNumberStrip() {
     const strip = document.getElementById('topStagedNumberStrip');
-    const draftLabel = activeDraftIndex >= 0 ? ` • ดราฟ #${activeDraftIndex + 1}` : '';
-    let html = `<div class="num-chip-label">พักไว้ (${stagedItems.length}/${MAX_STAGED} ไอเท็ม/ดราฟ${draftLabel}):</div><div class="staged-slots-grid">`;
+    let leftGridHtml = '';
     for (let i = 0; i < MAX_STAGED; i++) {
       const num = i + 1;
       const item = stagedItems[i];
       const isEditing = (editingStagedIndex === i);
       if (item) {
-        html += `<div class="num-chip filled ${isEditing ? 'editing' : ''}" onclick="editStagedItem(${i})" title="#${num}: ${escapeHtml(item.name)} (แตะเพื่อแก้ไข)">${num}</div>`;
+        leftGridHtml += `<div class="num-chip filled ${isEditing ? 'editing' : ''}" onclick="editStagedItem(${i})" title="#${num}: ${escapeHtml(item.name)} (แตะเพื่อแก้ไข)">${num}</div>`;
       } else {
-        html += `<div class="num-chip" onclick="focusNewSlot(${num})" title="ช่องว่างลำดับที่ ${num}">${num}</div>`;
+        leftGridHtml += `<div class="num-chip" onclick="focusNewSlot(${num})" title="ช่องว่างลำดับที่ ${num}">${num}</div>`;
       }
     }
-    html += `</div>`;
-    strip.innerHTML = html;
 
-    const bottomDraftStrip = document.getElementById('bottomDraftNumberStrip');
-    if (bottomDraftStrip) {
-      let draftHtml = `<div class="num-chip-label">ดราฟ (${ITEMS_PER_DRAFT} ไอเท็ม / 1 ดราฟ):</div><div class="staged-slots-grid">`;
-      for (let d = 0; d < MAX_DRAFTS; d++) {
-        const dNum = d + 1;
-        const hasDraft = Array.isArray(draftBatches[d]) && draftBatches[d].length > 0;
-        const isActiveDraft = (activeDraftIndex === d);
-        draftHtml += `<div class="draft-slot-chip ${hasDraft ? 'saved-blue' : ''} ${isActiveDraft ? 'active-draft' : ''}" onclick="loadDraftSlot(${d})" title="${hasDraft ? `ดราฟ #${dNum} (${draftBatches[d].length}/${ITEMS_PER_DRAFT} ไอเท็ม) - แตะเพื่อโหลด` : `ช่องดราฟ #${dNum} (ว่าง - แตะเพื่อเพิ่มสินค้าได้เลย)`}">${dNum}</div>`;
-      }
-      draftHtml += `</div>`;
-      bottomDraftStrip.innerHTML = draftHtml;
+    let rightGridHtml = '';
+    for (let d = 0; d < MAX_DRAFTS; d++) {
+      const dNum = d + 1;
+      const hasDraft = Array.isArray(draftBatches[d]) && draftBatches[d].length > 0;
+      const isActiveDraft = (activeDraftIndex === d);
+      rightGridHtml += `<div class="draft-slot-chip ${hasDraft ? 'saved-blue' : ''} ${isActiveDraft ? 'active-draft' : ''}" onclick="loadDraftSlot(${d})" title="${hasDraft ? `ดราฟ #${dNum} (${draftBatches[d].length}/${ITEMS_PER_DRAFT} ไอเท็ม) - แตะเพื่อโหลด` : `ช่องดราฟ #${dNum} (ว่าง - แตะเพื่อเพิ่มสินค้าได้เลย)`}">${dNum}</div>`;
     }
+
+    strip.innerHTML = `
+      <div class="num-chip-label">พักไว้</div>
+      <div class="staged-dual-columns">
+        <div class="staged-col">
+          <div class="staged-col-title">สินค้าเพิ่ม</div>
+          <div class="staged-slots-grid">${leftGridHtml}</div>
+        </div>
+        <div class="staged-col staged-col-right">
+          <div class="staged-col-title">สินค้าบันทึกดราฟ</div>
+          <div class="staged-slots-grid">${rightGridHtml}</div>
+        </div>
+      </div>
+    `;
   }
 
   function focusNewSlot(slotNum) {
@@ -1893,7 +2027,7 @@
 
   async function pushAllStagedToCloud() {
     if (stagedItems.length === 0) {
-      showToast('ยังไม่มีรายการที่พักไว้ กรุณาพักสินค้าลงช่อง 1-5 ก่อนส่ง');
+      showToast(`ยังไม่มีรายการที่พักไว้ กรุณาพักสินค้าลงช่อง 1-${MAX_STAGED} ก่อนส่ง`);
       return;
     }
     const btn = document.getElementById('btnPushAll');
