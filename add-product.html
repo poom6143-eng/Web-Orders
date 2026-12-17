@@ -1268,10 +1268,16 @@
 
   async function triggerInstallApp() {
     if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        showToast('กำลังติดตั้งแอป...');
+      try {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('เพิ่มทางลัดไปยังหน้าจอโฮมแล้ว');
+        } else {
+          openShortcutGuideModal();
+        }
+      } catch (e) {
+        openShortcutGuideModal();
       }
       deferredInstallPrompt = null;
     } else {
@@ -2061,8 +2067,15 @@
         }
         ctx.fill();
 
-        ctx.fillStyle = '#FFF3E0';
-        ctx.fillRect(bx + boxW * 0.08, by + boxH * 0.14, boxW * 0.84, boxH * 0.14);
+        // ชื่อ Pos / Cloud / Hub อยู่ในกล่อง
+        ctx.fillStyle = '#C2410C';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const fontSize = Math.max(6, Math.round(boxH * 0.24));
+        ctx.font = `800 ${fontSize}px Prompt, Arial, sans-serif`;
+        ctx.fillText('Pos', cx, by + boxH * 0.26);
+        ctx.fillText('Cloud', cx, by + boxH * 0.52);
+        ctx.fillText('Hub', cx, by + boxH * 0.78);
 
         const badgeR = size * 0.14;
         const badgeX = bx + boxW - badgeR * 0.35;
@@ -2105,8 +2118,9 @@
       const scopeUrl = isHttp ? baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) : './';
 
       const manifest = {
+        id: baseUrl,
         name: 'POS CLOUD HUB',
-        short_name: 'สั่งสินค้า',
+        short_name: 'POS CLOUD HUB',
         description: 'ระบบจัดการสินค้า คลัง และนับสต็อก POS CLOUD HUB',
         start_url: baseUrl,
         scope: scopeUrl,
@@ -2116,26 +2130,17 @@
         theme_color: '#FF9500',
         icons: [
           { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       };
 
       const manifestJson = JSON.stringify(manifest);
-      const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestJson);
+      const manifestBlob = new Blob([manifestJson], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
       const manifestLink = document.getElementById('dynamic-manifest');
       if (manifestLink) {
-        manifestLink.href = manifestDataUri;
-      }
-
-      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-        const swCode = `
-          self.addEventListener('install', (e) => { self.skipWaiting(); });
-          self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-          self.addEventListener('fetch', (e) => { /* pass-through */ });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        manifestLink.href = manifestUrl;
       }
     } catch (e) {}
   }
