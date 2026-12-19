@@ -655,7 +655,11 @@
     try {
       await persistPriceUpdates([item]);
       priceFeedback = { ok: true, text: `บันทึกราคา "${item.name}" เป็น ฿${Number(item.price).toFixed(2)} แล้ว` };
+      priceSelectedKeys.delete(key);
+      isSavingPrice = false; savingPriceKey = ''; renderUpdatePricePanel();
       await showCheckSuccessPopup('บันทึกสำเร็จ', priceFeedback.text);
+      await openCategoryFilterPopup();
+      return;
     } finally {
       isSavingPrice = false; savingPriceKey = ''; renderUpdatePricePanel();
     }
@@ -672,7 +676,11 @@
     try {
       await persistPriceUpdates(changed);
       priceFeedback = { ok: true, text: `บันทึกการอัพเดตราคาทั้งหมด ${changed.length} รายการเรียบร้อยแล้ว` };
+      priceSelectedKeys.clear();
+      isSavingPrice = false; renderUpdatePricePanel();
       await showCheckSuccessPopup('บันทึกสำเร็จ', priceFeedback.text);
+      await openCategoryFilterPopup();
+      return;
     } finally {
       isSavingPrice = false; renderUpdatePricePanel();
     }
