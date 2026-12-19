@@ -529,7 +529,7 @@
       background: var(--lotus-yellow); color: var(--ink-dark); display: inline-flex; align-items: center;
       justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .price-filter-btn.has-filter { background: var(--lotus-green); border-color: var(--lotus-green-dark); color: #ffffff; }
+    .price-filter-btn.has-filter { background: var(--lotus-yellow); border-color: var(--lotus-yellow-dark); color: var(--ink-dark); }
 
     .price-cat-select-wrap {
       display: flex;
@@ -692,6 +692,9 @@
     .custom-modal-btn.cancel { background: #f1f5f9; color: #334155; }
     .custom-modal-btn.confirm { background: var(--lotus-green); color: #fff; }
     .custom-modal-box.is-danger .custom-modal-btn.confirm { background: var(--danger); }
+    .cat-filter-list { display: flex; flex-direction: column; gap: 7px; max-height: 55vh; overflow-y: auto; text-align: left; margin-bottom: 14px; }
+    .cat-filter-option { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--ink-dark); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .cat-filter-option.active { border-color: var(--lotus-green); background: var(--lotus-green-soft); color: var(--lotus-green-dark); font-weight: 800; }
   </style>
 </head>
 <body>
@@ -829,10 +832,7 @@
   const LOCAL_ORDER_COURIER_KEY = 'orders_web_selected_courier_by_order_v1';
   const BATCH_LIMIT = 100;
   const UNIT_OPTIONS = ['ชิ้น', 'แพ็ค', 'ขวด', 'ถุง', 'กล่อง', 'ลัง', 'กก.'];
-  const CATEGORY_OPTIONS = [
-    'เครื่องปรุง', 'น้ำมันพืช', 'น้ำตาล', 'น้ำอัดลม', 'น้ำหวาน', 'น้ำดื่ม',
-    'ขนม', 'บะหมี่กึ่งสำเร็จรูป', 'อาหารสด หมู', 'อาหารสด ไก่', 'เบเกอรี่', 'เหล้า', 'ของใช้'
-  ];
+  const CATEGORY_OPTIONS = [];
 
   let currentLoggedInUser = null;
   let refreshIntervalId = null;
@@ -1062,7 +1062,7 @@
           const barcode = String(p.barcode ?? p.barCode ?? p.Barcode ?? p['เลขบาร์โค้ด'] ?? p['บาร์โค้ด'] ?? '').trim();
           const name = String(p.name ?? p.productName ?? p['ชื่อสินค้า'] ?? '').trim();
           const unit = String(p.unit ?? p['หน่วยขาย'] ?? p['หน่วย'] ?? 'ชิ้น').trim();
-          const category = String(p.category ?? p['หมวดหมู่'] ?? 'ทั่วไป').trim();
+          const category = String(p.category ?? p['หมวดหมู่'] ?? '').trim();
           const image = String(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? '').trim();
           const rawPrice = Number(p.price ?? p.unitPrice ?? p['ราคาขาย'] ?? p['ราคา'] ?? 0);
           const price = Number.isFinite(rawPrice) ? rawPrice : 0;
@@ -1296,6 +1296,51 @@
     }
   }
 
+  function openCategoryFilterPopup() {
+    playTickSound();
+    const sheetCategories = priceCatalogList
+      .map(i => String(i.category || '').trim())
+      .filter(cat => cat && cat !== 'ทั่วไป');
+    const categories = Array.from(new Set(sheetCategories)).sort((a, b) => a.localeCompare(b, 'th'));
+
+    if (activeModalResolver) closeCenterModal(false);
+    return new Promise((resolve) => {
+      activeModalResolver = resolve;
+      const box = document.getElementById('customModalBox');
+      box.classList.remove('is-danger');
+      document.getElementById('customModalTitle').textContent = 'เลือกหมวดหมู่สินค้า';
+      const optionsHtml = [
+        `<button type="button" class="cat-filter-option ${!priceCategoryFilter ? 'active' : ''}" onclick="selectCategoryFromPopup('')"><span>ทั้งหมด (ทุกหมวดหมู่)</span><span>${priceCatalogList.length}</span></button>`,
+        ...categories.map(cat => {
+          const cnt = priceCatalogList.filter(i => i.category === cat).length;
+          const active = priceCategoryFilter === cat ? 'active' : '';
+          return `<button type="button" class="cat-filter-option ${active}" onclick="selectCategoryFromPopup('${escapeHtml(cat.replace(/'/g, "\'"))}')"><span>${escapeHtml(cat)}</span><span>${cnt}</span></button>`;
+        })
+      ].join('');
+      document.getElementById('customModalMsg').innerHTML = '';
+      document.getElementById('customModalMsg').style.display = 'none';
+      const actions = document.getElementById('customModalActions');
+      actions.style.flexDirection = 'column';
+      actions.innerHTML = `<div class="cat-filter-list">${optionsHtml}</div><button type="button" class="custom-modal-btn cancel" onclick="closeCategoryFilterPopup()">ปิด</button>`;
+      document.getElementById('customCenterModal').classList.add('open');
+    });
+  }
+
+  function closeCategoryFilterPopup() {
+    playTickSound();
+    const msg = document.getElementById('customModalMsg');
+    if (msg) msg.style.display = '';
+    const actions = document.getElementById('customModalActions');
+    if (actions) actions.style.flexDirection = '';
+    closeCenterModal(false);
+  }
+
+  function selectCategoryFromPopup(cat) {
+    priceCategoryFilter = String(cat || '');
+    closeCategoryFilterPopup();
+    renderUpdatePricePanel();
+  }
+
   function renderUpdatePricePanel() {
     const panel = document.getElementById('updatePricePanel');
     const badge = document.getElementById('priceSkuBadge');
@@ -1310,10 +1355,10 @@
       return Number.isFinite(draft) && (Math.abs(draft - Number(it.price || 0)) > 0.001 || priceSelectedKeys.has(it.key));
     }).length;
 
-    const categories = Array.from(new Set([
-      ...CATEGORY_OPTIONS,
-      ...priceCatalogList.map(i => i.category).filter(Boolean)
-    ]));
+    const sheetCategories = priceCatalogList
+      .map(i => String(i.category || '').trim())
+      .filter(cat => cat && cat !== 'ทั่วไป');
+    const categories = Array.from(new Set(sheetCategories)).sort((a, b) => a.localeCompare(b, 'th'));
 
     panel.innerHTML = `
       ${priceFeedback ? `<div class="save-feedback ${priceFeedback.ok ? 'ok' : 'err'}">${escapeHtml(priceFeedback.text)}</div>` : ''}
@@ -1325,26 +1370,12 @@
           </span>
           <input type="text" class="order-search-input" style="height:44px; border-radius:11px; border-color:#cbd5e1;" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." value="${escapeHtml(priceSearchQuery)}" oninput="priceSearchQuery = this.value; renderUpdatePricePanel();">
         </div>
-        <button type="button" class="price-filter-btn ${priceCategoryFilter ? 'has-filter' : ''}" onclick="priceShowCategoryBar = !priceShowCategoryBar; renderUpdatePricePanel();" title="กรองหมวดหมู่">
+        <button type="button" class="price-filter-btn ${priceCategoryFilter ? 'has-filter' : ''}" onclick="openCategoryFilterPopup();" title="กรองหมวดหมู่">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
         </button>
       </div>
 
-      ${priceShowCategoryBar ? `
-        <div class="price-cat-select-wrap">
-          <select
-            id="priceCategorySelect"
-            class="price-cat-select"
-            aria-label="เลือกหมวดหมู่สินค้า"
-            onchange="priceCategoryFilter = this.value; renderUpdatePricePanel();"
-          >
-            <option value="" ${!priceCategoryFilter ? 'selected' : ''}>ทั้งหมด (ทุกหมวดหมู่)</option>
-            ${categories.map(cat => `
-              <option value="${escapeHtml(cat)}" ${priceCategoryFilter === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>
-            `).join('')}
-          </select>
-        </div>
-      ` : ''}
+
 
       <div class="price-bulk-card">
         <label class="price-select-all">
@@ -1742,7 +1773,7 @@
                 <td><input class="cell-input" inputmode="numeric" value="${escapeHtml(r.code)}" oninput="batchRows[${i}].code=this.value.replace(/[^0-9]/g,'')"></td>
                 <td><select class="cell-input" onchange="batchRows[${i}].unit=this.value"><option value="">เลือก</option>${UNIT_OPTIONS.map(u => `<option ${r.unit===u?'selected':''}>${u}</option>`).join('')}</select></td>
                 <td><input class="cell-input" type="number" step="0.01" value="${escapeHtml(r.price)}" oninput="batchRows[${i}].price=this.value"></td>
-                <td><select class="cell-input" onchange="batchRows[${i}].category=this.value"><option value="">เลือก</option>${CATEGORY_OPTIONS.map(c => `<option ${r.category===c?'selected':''}>${c}</option>`).join('')}</select></td>
+                <td><select class="cell-input" onchange="batchRows[${i}].category=this.value"><option value="">เลือก</option>${Array.from(new Set(priceCatalogList.map(x => String(x.category || '').trim()).filter(c => c && c !== 'ทั่วไป'))).map(c => `<option ${r.category===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select></td>
                 <td><input class="cell-input" value="${escapeHtml(r.name)}" oninput="batchRows[${i}].name=this.value"></td>
                 <td><button type="button" class="del-row-btn" onclick="batchRows.splice(${i},1); if(!batchRows.length) batchRows=createEmptyBatchRows(1); renderAddProductPanel();">×</button></td>
               </tr>
