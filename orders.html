@@ -1063,7 +1063,7 @@
           const name = String(p.name ?? p.productName ?? p['ชื่อสินค้า'] ?? '').trim();
           const unit = String(p.unit ?? p['หน่วยขาย'] ?? p['หน่วย'] ?? 'ชิ้น').trim();
           const category = String(p.category ?? p['หมวดหมู่'] ?? '').trim();
-          const image = String(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? '').trim();
+          const image = normalizeImageUrl(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? '');
           const rawPrice = Number(p.price ?? p.unitPrice ?? p['ราคาขาย'] ?? p['ราคา'] ?? 0);
           const price = Number.isFinite(rawPrice) ? rawPrice : 0;
 
@@ -1412,8 +1412,9 @@
         const isSel = priceSelectedKeys.has(item.key);
         const draftVal = priceDraftMap[item.key] ?? Number(item.price || 0).toFixed(2);
         const isChanged = Math.abs(Number(draftVal || 0) - Number(item.price || 0)) > 0.001;
-        const thumb = item.image
-          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="price-thumb" loading="lazy" onerror="this.style.display='none';">`
+        const safeThumbSrc = normalizeImageUrl(item.image);
+        const thumb = safeThumbSrc
+          ? `<img src="${escapeHtml(safeThumbSrc)}" alt="${escapeHtml(item.name)}" class="price-thumb" loading="lazy" onerror="handleImageErrorFallback(this, 'price')">`
           : `<div class="price-thumb-ph"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>`;
         return `
           <div class="price-product-card ${isSel ? 'is-selected' : ''}">
@@ -1533,12 +1534,47 @@
     const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[3]}/${m[2]}/${m[1]}` : (str || '-');
   }
+  function normalizeImageUrl(rawUrl) {
+    const raw = String(rawUrl ?? '').trim();
+    if (!raw || raw === '-' || raw.toLowerCase() === 'null' || raw.toLowerCase() === 'undefined') return '';
+    if (raw.startsWith('data:image/') || raw.startsWith('blob:')) return raw;
+
+    let fileId = '';
+    const mFile = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const mOpen = raw.match(/drive\.google\.com\/open\?.*?id=([a-zA-Z0-9_-]+)/);
+    const mUc = raw.match(/drive\.google\.com\/uc\?.*?id=([a-zA-Z0-9_-]+)/);
+    const mThumb = raw.match(/drive\.google\.com\/thumbnail\?.*?id=([a-zA-Z0-9_-]+)/);
+    fileId = (mFile && mFile[1]) || (mOpen && mOpen[1]) || (mUc && mUc[1]) || (mThumb && mThumb[1]) || '';
+
+    if (fileId) {
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+    }
+    return raw;
+  }
+
+  function handleImageErrorFallback(imgEl, sizeClass) {
+    if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+    imgEl.dataset.fallbackApplied = '1';
+    const currentSrc = String(imgEl.getAttribute('src') || '');
+    const idMatch = currentSrc.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (idMatch && currentSrc.includes('thumbnail') && !imgEl.dataset.triedUc) {
+      imgEl.dataset.triedUc = '1';
+      imgEl.dataset.fallbackApplied = '0';
+      imgEl.src = `https://drive.google.com/uc?export=view&id=${idMatch[1]}`;
+      return;
+    }
+    const ph = document.createElement('div');
+    ph.className = sizeClass === 'order' ? 'pick-item-thumb-placeholder' : 'price-thumb-ph';
+    ph.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeClass === 'order' ? '18' : '22'}" height="${sizeClass === 'order' ? '18' : '22'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+    if (imgEl.parentNode) imgEl.parentNode.replaceChild(ph, imgEl);
+  }
+
   function resolveProductMeta(it) {
     const code = String(it.code || '').trim();
     const barcode = String(it.barcode || '').trim();
     const name = normalizeLookupKey(it.name || '');
     const match = productCatalogByCode.get(code) || productCatalogByBarcode.get(barcode) || productCatalogByName.get(name) || {};
-    return { barcode: (barcode && barcode !== '-') ? barcode : (match.barcode || ''), image: it.image || match.image || '' };
+    return { barcode: (barcode && barcode !== '-') ? barcode : (match.barcode || ''), image: normalizeImageUrl(it.image || match.image || '') };
   }
 
   async function pushOrderStatusUpdate(orderId, status, extra = {}) {
@@ -1718,7 +1754,7 @@
             <div class="detail-box">
               ${items.map(it => {
                 const meta = resolveProductMeta(it);
-                return `<div class="product-pick-card"><div class="pick-card-top">${meta.image ? `<img src="${escapeHtml(meta.image)}" class="pick-item-thumb">` : `<div class="pick-item-thumb-placeholder">-</div>`}<div class="pick-card-info"><div class="pick-card-name">${escapeHtml(it.name || '-')}</div><div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(meta.barcode || '-')}</div><div class="pick-card-qty">สั่ง ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div></div></div></div>`;
+                return `<div class="product-pick-card"><div class="pick-card-top">${meta.image ? `<img src="${escapeHtml(meta.image)}" class="pick-item-thumb" onerror="handleImageErrorFallback(this, 'order')">` : `<div class="pick-item-thumb-placeholder">-</div>`}<div class="pick-card-info"><div class="pick-card-name">${escapeHtml(it.name || '-')}</div><div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(meta.barcode || '-')}</div><div class="pick-card-qty">สั่ง ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div></div></div></div>`;
               }).join('')}
             </div>
           ` : ''}
