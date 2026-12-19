@@ -3027,7 +3027,382 @@
       min-height: 30px !important;
       box-shadow: 0 1px 3px rgba(16, 37, 56, 0.1) !important;
     }
+/* Update Price Page Styles */
+    .header-price-btn {
+      border: 1.5px solid var(--lotus-green-dark);
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 0 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      height: 36px;
+      min-height: 36px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(38, 153, 132, 0.22);
+      transition: filter 0.12s ease, transform 0.1s ease;
+    }
+    .header-price-btn:hover { filter: brightness(0.95); }
+    .header-price-btn:active { transform: scale(0.98); }
 
+  #updatePricePageView .price-page-header {
+      background: var(--lotus-yellow);
+      border-bottom: 2px solid var(--lotus-yellow-dark);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    #updatePricePageView .price-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    #updatePricePageView .price-back-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--ink-dark);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-page-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #updatePricePageView .price-sku-pill {
+      background: var(--lotus-green);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-sync-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: #0f4c44;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #updatePricePageView .price-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #updatePricePageView .price-search-box {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 44px;
+    }
+    #updatePricePageView .price-search-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+    #updatePricePageView .price-filter-btn {
+      width: 44px;
+      height: 44px;
+      border: 1.5px solid var(--lotus-yellow-dark);
+      background: var(--lotus-yellow);
+      color: var(--ink-dark);
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-bulk-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #updatePricePageView .price-select-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    #updatePricePageView .price-select-all strong {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-dark);
+    }
+    #updatePricePageView .price-select-all small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    #updatePricePageView .price-bulk-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    #updatePricePageView .price-bulk-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-right: 2px;
+    }
+    #updatePricePageView .price-step-btn {
+      width: 32px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink-dark);
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #updatePricePageView .price-step-input {
+      width: 74px;
+      height: 34px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+    #updatePricePageView .price-apply-btn {
+      height: 34px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #updatePricePageView .price-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #updatePricePageView .price-item-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(16, 37, 56, 0.04);
+    }
+    #updatePricePageView .price-item-card.is-checked {
+      border-color: var(--lotus-green);
+    }
+    #updatePricePageView .price-item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    #updatePricePageView .price-item-thumb,
+    #updatePricePageView img.price-item-thumb {
+      width: 62px !important;
+      height: 62px !important;
+      max-width: 62px !important;
+      max-height: 62px !important;
+      flex: 0 0 62px !important;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      object-fit: contain !important;
+      background: #ffffff;
+    }
+    #updatePricePageView .price-item-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    #updatePricePageView .price-item-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1.3;
+    }
+    #updatePricePageView .price-item-sub {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+    #updatePricePageView .price-item-old {
+      font-size: 13px;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    #updatePricePageView .price-check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-check-box.is-checked {
+      border-color: var(--lotus-green);
+      background: var(--lotus-green);
+    }
+    #updatePricePageView .price-item-bottom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 72px;
+    }
+    #updatePricePageView .price-new-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      white-space: nowrap;
+    }
+    #updatePricePageView .price-new-input-wrap {
+      flex: 1 1 auto;
+      min-width: 90px;
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 0 9px;
+      height: 38px;
+      background: #ffffff;
+    }
+    #updatePricePageView .price-new-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      background: transparent;
+    }
+    #updatePricePageView .price-edit-focus-btn {
+      width: 36px;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-row-save-btn {
+      height: 38px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    #updatePricePageView .price-footer-save-btn {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: block;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    @media (max-width: 520px) {
+      #updatePricePageView .price-item-bottom {
+        padding-left: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3090,6 +3465,7 @@
         </div>
       </div>
       <div class="header-right-tabs">
+        <button type="button" class="header-price-btn" onclick="openUpdatePricePage(true)">อัพเดตราคา</button>
         <button type="button" class="yellow-logout-btn" onclick="handleUserLogout()" title="ออกจากระบบ" aria-label="ออกจากระบบ">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           <span>ออกจากระบบ</span>
@@ -3145,8 +3521,85 @@
       <div class="panel-card" id="addProductPanel"></div>
     </div>
   </div>
-</div>
+<div id="updatePricePageView" style="display:none; background:#f4f6f9; min-height:100dvh;">
+    <header class="price-page-header">
+      <div class="price-header-left">
+        <button type="button" class="price-back-btn" aria-label="กลับหน้ารับออร์เดอร์" onclick="closeUpdatePricePage(true)">&lt;</button>
+        <h1 class="price-page-title">อัพเดตราคาสินค้า</h1>
+        <span id="priceSkuCountPill" class="price-sku-pill">SKU : 0 ITEMS</span>
+      </div>
+      <button type="button" id="syncPriceCatalogBtn" class="price-sync-btn" title="โหลดสินค้าใหม่" aria-label="โหลดสินค้าใหม่" onclick="syncPriceCatalog(true)">⟲</button>
+    </header>
 
+    <div class="price-body">
+      <div id="updatePriceFeedback" style="display:none;"></div>
+
+      <div class="price-search-row">
+        <div class="price-search-box">
+          <span aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="priceSearchInput"
+            class="price-search-input"
+            placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..."
+            oninput="renderUpdatePriceRows()"
+          >
+        </div>
+        <button type="button" class="price-filter-btn" title="กรองเฉพาะรายการที่เลือก" onclick="togglePriceOnlySelectedFilter()">▼</button>
+      </div>
+
+      <div class="price-bulk-card">
+        <label class="price-select-all">
+          <input type="checkbox" id="priceSelectAllCheckbox" onchange="toggleSelectAllPriceItems(this.checked)">
+          <span>
+            <strong>เลือกทั้งหมด</strong>
+            <small id="priceSelectedSummary">(เลือก 0 รายการ)</small>
+          </span>
+        </label>
+
+        <div class="price-bulk-controls">
+          <span class="price-bulk-label">ปรับราคาด่วน:</span>
+          <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(-1)">−</button>
+          <input type="number" id="bulkPriceDeltaInput" class="price-step-input" value="5" step="0.5">
+          <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(1)">+</button>
+          <button type="button" class="price-apply-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
+        </div>
+      </div>
+
+      <div id="updatePriceCardsList" class="price-cards-list">
+        <div class="empty-box">กำลังโหลดรายการสินค้า...</div>
+      </div>
+    </div>
+
+    <div class="price-footer-bar">
+      <button type="button" id="saveAllPricesBtn" class="price-footer-save-btn" onclick="saveUpdatedPrices()">
+        บันทึกการอัพเดตทั้งหมด (0 รายการ)
+      </button>
+    </div>
+  </div>
+
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th style="width:110px;">รหัสสินค้า</th>
+                <th style="width:130px;">บาร์โค้ด</th>
+                <th>ชื่อสินค้า</th>
+                <th style="width:80px;">หน่วย</th>
+                <th style="width:100px;">ราคาเดิม</th>
+                <th style="width:125px;">ราคาใหม่</th>
+                <th style="width:90px;">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="updatePriceTbody">
+              <tr><td colspan="7" class="empty-box">กำลังโหลดรายการสินค้า...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div> 
+  
 <div id="customCenterModal" class="custom-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
   <div id="customModalBox" class="custom-modal-box">
     <div id="customModalIcon" class="custom-modal-icon"></div>
@@ -3155,7 +3608,6 @@
     <div id="customModalActions" class="custom-modal-actions"></div>
   </div>
 </div>
-
 <script>
   const ALLOWED_USERS = new Set(['DM508401', 'DM508402']);
   const AUTH_SESSION_KEY = 'orders_web_picking_auth_user_v1';
@@ -6600,7 +7052,385 @@
     syncSelectAllCheckboxState();
     restoreFocus();
   }
+let priceCatalogList = [];
+  let priceDraftEdits = {};
+  let priceSelectedCodes = new Set();
+  let priceOnlySelectedFilter = false;
+  let isSavingPrices = false;
 
+  function setPriceFeedback(message, type = 'ok') {
+    const box = document.getElementById('updatePriceFeedback');
+    if (!box) return;
+    if (!message) {
+      box.style.display = 'none';
+      box.textContent = '';
+      box.className = '';
+      return;
+    }
+    box.className = `save-feedback ${type === 'err' ? 'err' : 'ok'}`;
+    box.textContent = String(message);
+    box.style.display = 'block';
+  }
+
+  function stepBulkPriceDelta(dir) {
+    const inp = document.getElementById('bulkPriceDeltaInput');
+    if (!inp) return;
+    const cur = Number(inp.value || 0);
+    inp.value = String((Number.isFinite(cur) ? cur : 0) + Number(dir || 0));
+  }
+
+  function togglePriceOnlySelectedFilter() {
+    priceOnlySelectedFilter = !priceOnlySelectedFilter;
+    renderUpdatePriceRows();
+  }
+
+  function toggleSelectAllPriceItems(checked) {
+    if (checked) {
+      priceCatalogList.forEach(p => priceSelectedCodes.add(String(p.code)));
+    } else {
+      priceSelectedCodes.clear();
+    }
+    renderUpdatePriceRows();
+  }
+
+  function togglePriceItemCheck(code) {
+    const key = String(code || '').trim();
+    if (!key) return;
+    if (priceSelectedCodes.has(key)) priceSelectedCodes.delete(key);
+    else priceSelectedCodes.add(key);
+    renderUpdatePriceRows();
+  }
+
+  function applyBulkPriceDelta() {
+    const inp = document.getElementById('bulkPriceDeltaInput');
+    const delta = Number(inp?.value || 0);
+    if (!Number.isFinite(delta) || delta === 0) return;
+
+    const targets = priceSelectedCodes.size > 0
+      ? priceCatalogList.filter(p => priceSelectedCodes.has(String(p.code)))
+      : priceCatalogList;
+
+    targets.forEach(item => {
+      const code = String(item.code);
+      const base = Object.prototype.hasOwnProperty.call(priceDraftEdits, code)
+        ? Number(priceDraftEdits[code])
+        : Number(item.price || 0);
+      const next = Math.max(0, Number((base + delta).toFixed(2)));
+      if (next === Number(item.price || 0)) delete priceDraftEdits[code];
+      else priceDraftEdits[code] = next;
+    });
+    renderUpdatePriceRows();
+  }
+
+  function updatePriceSummaryCount() {
+    const skuPill = document.getElementById('priceSkuCountPill');
+    if (skuPill) skuPill.textContent = `SKU : ${priceCatalogList.length} ITEMS`;
+
+    const selSummary = document.getElementById('priceSelectedSummary');
+    if (selSummary) selSummary.textContent = `(เลือก ${priceSelectedCodes.size} รายการ)`;
+
+    const allChk = document.getElementById('priceSelectAllCheckbox');
+    if (allChk) {
+      allChk.checked = priceCatalogList.length > 0 && priceSelectedCodes.size === priceCatalogList.length;
+    }
+
+    const changedCount = Object.keys(priceDraftEdits).filter(code => {
+      const item = priceCatalogList.find(p => String(p.code) === String(code));
+      if (!item) return false;
+      const val = Number(priceDraftEdits[code]);
+      return Number.isFinite(val) && val >= 0 && val !== Number(item.price || 0);
+    }).length;
+
+    const saveBtn = document.getElementById('saveAllPricesBtn');
+    if (saveBtn && !isSavingPrices) {
+      saveBtn.textContent = `บันทึกการอัพเดตทั้งหมด (${changedCount} รายการ)`;
+    }
+  }
+
+  function renderUpdatePriceRows() {
+    const listEl = document.getElementById('updatePriceCardsList');
+    if (!listEl) return;
+
+    const q = String(document.getElementById('priceSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = priceCatalogList.filter(item => {
+      if (priceOnlySelectedFilter && !priceSelectedCodes.has(String(item.code))) return false;
+      if (!q) return true;
+      return [item.code, item.barcode, item.name].some(v => String(v || '').toLowerCase().includes(q));
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-box">ไม่พบรายการสินค้า</div>';
+      updatePriceSummaryCount();
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+      const code = String(item.code || '');
+      const oldPrice = Number(item.price || 0);
+      const hasDraft = Object.prototype.hasOwnProperty.call(priceDraftEdits, code);
+      const currentVal = hasDraft ? Number(priceDraftEdits[code]) : oldPrice;
+      const isChecked = priceSelectedCodes.has(code);
+      const codeEsc = escapeHtml(code);
+      const thumb = item.image
+        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="price-item-thumb" loading="lazy">`
+        : `<div class="price-item-thumb" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;font-weight:700;">IMG</div>`;
+
+      return `
+        <div class="price-item-card ${isChecked ? 'is-checked' : ''}">
+          <div class="price-item-top">
+            ${thumb}
+            <div class="price-item-meta">
+              <div class="price-item-name">${escapeHtml(item.name || '-')}</div>
+              <div class="price-item-sub">รหัส: ${codeEsc} &nbsp;|&nbsp; บาร์โค้ด: ${escapeHtml(item.barcode || '-')}</div>
+              <div class="price-item-old">ราคาเดิม: ฿${oldPrice.toFixed(2)}</div>
+            </div>
+            <button
+              type="button"
+              class="price-check-box ${isChecked ? 'is-checked' : ''}"
+              aria-label="เลือกรายการ"
+              onclick="togglePriceItemCheck('${codeEsc}')"
+            >${isChecked ? '✓' : ''}</button>
+          </div>
+
+          <div class="price-item-bottom">
+            <span class="price-new-label">ราคาใหม่ :</span>
+            <div class="price-new-input-wrap">
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                inputmode="decimal"
+                id="priceInput_${codeEsc}"
+                class="price-new-input"
+                value="${escapeHtml(currentVal.toFixed(2))}"
+                onchange="handlePriceDraftChange('${codeEsc}', this.value)"
+              >
+              <span style="color:#64748b;font-weight:700;">฿</span>
+            </div>
+            <button type="button" class="price-edit-focus-btn" title="แก้ไขราคา" onclick="document.getElementById('priceInput_${codeEsc}')?.focus()">✎</button>
+            <button type="button" class="price-row-save-btn" onclick="saveSinglePriceRow('${codeEsc}')">✓ บันทึก</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updatePriceSummaryCount();
+  }
+
+  function handlePriceDraftChange(code, rawValue) {
+    const key = String(code || '').trim();
+    const item = priceCatalogList.find(p => String(p.code) === key);
+    if (!item) return;
+    const oldPrice = Number(item.price || 0);
+    const num = Number(rawValue);
+    if (rawValue === '' || !Number.isFinite(num) || num < 0 || num === oldPrice) {
+      delete priceDraftEdits[key];
+    } else {
+      priceDraftEdits[key] = num;
+    }
+    updatePriceSummaryCount();
+  }
+
+  function extractCatalogArray(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.products)) return payload.products;
+    if (Array.isArray(payload?.items)) return payload.items;
+    if (Array.isArray(payload?.data)) return payload.data;
+    return null;
+  }
+
+  async function syncPriceCatalog(showToast = false) {
+    const btn = document.getElementById('syncPriceCatalogBtn');
+    if (btn) btn.disabled = true;
+    setPriceFeedback('กำลังโหลดรายการสินค้า...', 'ok');
+    try {
+      let rows = null;
+      for (const act of ['getProducts', 'getAllProducts', 'getCatalog']) {
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=${act}&_t=${Date.now()}`);
+          const json = await res.json();
+          const list = extractCatalogArray(json);
+          if (list && list.length > 0) { rows = list; break; }
+        } catch (_) {
+          try {
+            const jsonp = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=${act}`);
+            const list = extractCatalogArray(jsonp);
+            if (list && list.length > 0) { rows = list; break; }
+          } catch (__) {}
+        }
+      }
+      if (!Array.isArray(rows)) throw new Error('ไม่พบข้อมูลสินค้าจาก Apps Script');
+
+      const dedup = new Map();
+      rows.forEach(p => {
+        const code = String(p.code ?? p.productCode ?? p['รหัสสินค้า'] ?? p['รหัส'] ?? '').trim();
+        if (!code) return;
+        const barcode = String(p.barcode ?? p.barCode ?? p.Barcode ?? p['เลขบาร์โค้ด'] ?? p['บาร์โค้ด'] ?? '').trim();
+        const name = String(p.name ?? p.productName ?? p['ชื่อสินค้า'] ?? code).trim();
+        const unit = String(p.unit ?? p.saleUnit ?? p['หน่วยขาย'] ?? p['หน่วย'] ?? 'ชิ้น').trim() || 'ชิ้น';
+        const image = String(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? '').trim();
+        const price = Number(String(p.price ?? p.salePrice ?? p['ราคาขาย'] ?? p['ราคา'] ?? 0).replace(/[^0-9.-]/g, ''));
+        dedup.set(code, { code, barcode: barcode && barcode !== '-' ? barcode : '-', name, unit, image, price: Number.isFinite(price) ? price : 0 });
+      });
+
+      priceCatalogList = Array.from(dedup.values());
+      priceDraftEdits = {};
+      priceSelectedCodes.clear();
+      renderUpdatePriceRows();
+      setPriceFeedback(showToast ? `โหลดสินค้าสำเร็จ (${priceCatalogList.length} รายการ)` : '', 'ok');
+    } catch (err) {
+      setPriceFeedback('โหลดสินค้าไม่สำเร็จ: ' + (err?.message || err), 'err');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function sendPriceUpdatesToSheet(updates) {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'updateProductPrices',
+        updatedBy: currentLoggedInUser || '',
+        updates
+      })
+    });
+    updates.forEach(u => {
+      const target = priceCatalogList.find(p => String(p.code) === String(u.code));
+      if (target) target.price = u.newPrice;
+      delete priceDraftEdits[String(u.code)];
+    });
+  }
+
+  async function saveSinglePriceRow(code) {
+    const inp = document.getElementById(`priceInput_${code}`);
+    if (inp) handlePriceDraftChange(code, inp.value);
+    const item = priceCatalogList.find(p => String(p.code) === String(code));
+    if (!item || !Object.prototype.hasOwnProperty.call(priceDraftEdits, code)) {
+      await showCenterAlert('ยังไม่ได้แก้ไขราคาของรายการนี้', { title: 'ไม่มีการเปลี่ยนแปลง' });
+      return;
+    }
+    const newPrice = Number(priceDraftEdits[code]);
+    if (!Number.isFinite(newPrice) || newPrice < 0 || newPrice === Number(item.price || 0)) return;
+
+    await sendPriceUpdatesToSheet([{ code, barcode: item.barcode === '-' ? '' : item.barcode, oldPrice: Number(item.price || 0), newPrice }]);
+    playBeep(true);
+    renderUpdatePriceRows();
+    setPriceFeedback(`บันทึกราคา ${item.name} เป็น ฿${newPrice.toFixed(2)} แล้ว`, 'ok');
+  }
+
+  async function saveUpdatedPrices() {
+    if (isSavingPrices) return;
+    priceCatalogList.forEach(item => {
+      const inp = document.getElementById(`priceInput_${item.code}`);
+      if (inp) handlePriceDraftChange(item.code, inp.value);
+    });
+
+    const updates = Object.entries(priceDraftEdits)
+      .map(([code, newPrice]) => {
+        const item = priceCatalogList.find(p => String(p.code) === String(code));
+        return { code, barcode: item?.barcode && item.barcode !== '-' ? item.barcode : '', oldPrice: Number(item?.price || 0), newPrice: Number(newPrice) };
+      })
+      .filter(u => Number.isFinite(u.newPrice) && u.newPrice >= 0 && u.newPrice !== u.oldPrice);
+
+    if (updates.length === 0) {
+      await showCenterAlert('ยังไม่มีรายการราคาที่ถูกแก้ไข', { title: 'ไม่มีการเปลี่ยนแปลง' });
+      return;
+    }
+
+    isSavingPrices = true;
+    const saveBtn = document.getElementById('saveAllPricesBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก...'; }
+    setPriceFeedback(`กำลังบันทึกราคา ${updates.length} รายการ...`, 'ok');
+
+    try {
+      await sendPriceUpdatesToSheet(updates);
+      playBeep(true);
+      renderUpdatePriceRows();
+      setPriceFeedback(`บันทึกราคาเรียบร้อย ${updates.length} รายการ`, 'ok');
+    } catch (err) {
+      playBeep(false);
+      setPriceFeedback('บันทึกราคาไม่สำเร็จ: ' + (err?.message || err), 'err');
+    } finally {
+      isSavingPrices = false;
+      renderUpdatePriceRows();
+    }
+  }
+
+  async function openUpdatePricePage(pushHistory = true) {
+    await stopCameraScanner();
+    closeUnitDropdown();
+    activeTab = 'updatePrice';
+    expandedOrderId = null;
+    document.getElementById('loginPageView').style.display = 'none';
+    document.getElementById('appShellView').style.display = 'block';
+    document.getElementById('pickingPageView').style.display = 'none';
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('updatePricePageView').style.display = 'block';
+    document.title = 'Order Web Pick | อัพเดตราคาสินค้า';
+    if (pushHistory && window.history?.pushState) {
+      try { window.history.pushState({ page: 'updateprice' }, '', '#updateprice'); } catch (_) {}
+    }
+    if (priceCatalogList.length === 0) await syncPriceCatalog(false);
+    else renderUpdatePriceRows();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  async function closeUpdatePricePage(pushHistory = true) {
+    await stopCameraScanner();
+    closeUnitDropdown();
+    activeTab = 'pending';
+    document.getElementById('updatePricePageView').style.display = 'none';
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('pickingPageView').style.display = 'block';
+    document.title = 'Order Web Pick | จัดออร์เดอร์สินค้า';
+    if (pushHistory && window.history?.pushState) {
+      try { window.history.pushState({ page: 'picking' }, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+    renderScreen({ keepSearchFocus: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  window.addEventListener('popstate', () => {
+    if (!currentLoggedInUser) return;
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash === 'updateprice') openUpdatePricePage(false);
+    else if (activeTab === 'updatePrice') closeUpdatePricePage(false);
+  });
+
+  async function closeUpdatePricePage(pushHistory = true) {
+    await stopCameraScanner();
+    closeUnitDropdown();
+    activeTab = 'pending';
+
+    document.getElementById('updatePricePageView').style.display = 'none';
+    document.getElementById('addProductPageView').style.display = 'none';
+    document.getElementById('pickingPageView').style.display = 'block';
+    document.title = 'Order Web Pick | จัดออร์เดอร์สินค้า';
+
+    if (pushHistory && window.history && window.history.pushState) {
+      try {
+        window.history.pushState(
+          { page: 'picking' },
+          '',
+          window.location.pathname + window.location.search
+        );
+      } catch (_) {}
+    }
+    renderScreen({ keepSearchFocus: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  window.addEventListener('popstate', () => {
+    if (!currentLoggedInUser) return;
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash === 'updateprice') {
+      openUpdatePricePage(false);
+    } else if (activeTab === 'updatePrice') {
+      closeUpdatePricePage(false);
+    }
+  });
   (function initAuthAndApp() {
     try {
       const rememberedUser = String(safeGetStorage(localStorage, REMEMBER_USER_KEY) || '').trim().toUpperCase();
