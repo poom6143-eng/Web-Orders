@@ -150,7 +150,7 @@
     html {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
@@ -162,7 +162,7 @@
       min-height: 100vh;
       min-height: 100svh;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       background: var(--bg-page);
       color: var(--ink-dark);
       padding-left: env(safe-area-inset-left, 0px);
@@ -172,6 +172,10 @@
 
     button, input, select, textarea {
       touch-action: manipulation;
+    }
+
+    #updatePricePageView .price-product-card {
+      scroll-margin-top: 190px;
     }
 
     .login-screen {
@@ -493,6 +497,26 @@
     }
 
     /* Update Price Page Styles */
+    #updatePricePageView {
+      position: relative;
+      width: 100%;
+      overflow-x: visible;
+    }
+    #updatePricePageView .container {
+      overflow-x: visible;
+    }
+    .price-sticky-top-wrap {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      width: 100%;
+      background: var(--bg-page);
+      border-bottom: 1.5px solid var(--border-soft);
+      box-shadow: 0 6px 16px rgba(16, 37, 56, 0.12);
+      transform: translateZ(0);
+      will-change: transform;
+    }
     .price-header-bar {
       background: var(--lotus-yellow);
       border-bottom: 2px solid var(--lotus-yellow-dark);
@@ -501,9 +525,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 25;
+    }
+    .price-sticky-controls {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 10px 8px;
+      background: var(--bg-page);
     }
     .price-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .price-back-btn {
@@ -554,7 +582,7 @@
 
     .price-bulk-card {
       background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 11px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0;
       box-shadow: 0 2px 6px rgba(16, 37, 56, 0.04); flex-wrap: wrap;
     }
     .price-select-all { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
@@ -780,18 +808,21 @@
   </div>
 
   <div id="updatePricePageView" style="display:none;">
-    <header class="price-header-bar">
-      <div class="price-header-left">
-        <button type="button" class="price-back-btn" onclick="closeUpdatePricePage(true)" aria-label="ย้อนกลับ">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    <div class="price-sticky-top-wrap">
+      <header class="price-header-bar">
+        <div class="price-header-left">
+          <button type="button" class="price-back-btn" onclick="closeUpdatePricePage(true)" aria-label="ย้อนกลับ">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="price-header-title">อัพเดตราคาสินค้า</span>
+          <span id="priceSkuBadge" class="price-sku-pill">SKU : 0 ITEMS</span>
+        </div>
+        <button type="button" id="priceRefreshBtn" class="price-header-refresh" onclick="syncPriceCatalog(true)" title="รีเฟรชราคาสินค้า">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
         </button>
-        <span class="price-header-title">อัพเดตราคาสินค้า</span>
-        <span id="priceSkuBadge" class="price-sku-pill">SKU : 0 ITEMS</span>
-      </div>
-      <button type="button" id="priceRefreshBtn" class="price-header-refresh" onclick="syncPriceCatalog(true)" title="รีเฟรชราคาสินค้า">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-      </button>
-    </header>
+      </header>
+      <div id="updatePriceStickyControls" class="price-sticky-controls"></div>
+    </div>
 
     <div class="container">
       <div id="updatePricePanel"></div>
@@ -1360,51 +1391,54 @@
       .filter(cat => cat && cat !== 'ทั่วไป');
     const categories = Array.from(new Set(sheetCategories)).sort((a, b) => a.localeCompare(b, 'th'));
 
-    panel.innerHTML = `
-      ${priceFeedback ? `<div class="save-feedback ${priceFeedback.ok ? 'ok' : 'err'}">${escapeHtml(priceFeedback.text)}</div>` : ''}
-
-      <div class="price-search-row">
-        <div class="order-search-input-wrap">
-          <span class="order-search-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </span>
-          <input type="text" class="order-search-input" style="height:44px; border-radius:11px; border-color:#cbd5e1;" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." value="${escapeHtml(priceSearchQuery)}" oninput="priceSearchQuery = this.value; renderUpdatePricePanel();">
-        </div>
-        <button type="button" class="price-filter-btn ${priceCategoryFilter ? 'has-filter' : ''}" onclick="openCategoryFilterPopup();" title="กรองหมวดหมู่">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-        </button>
-      </div>
-
-
-
-      <div class="price-bulk-card">
-        <label class="price-select-all">
-          <input type="checkbox" class="price-checkbox" ${allFilteredSelected ? 'checked' : ''} onchange="togglePriceSelectAll(this.checked)">
-          <div>
-            <div style="font-size:13.5px; font-weight:800;">เลือกทั้งหมด</div>
-            <div style="font-size:11px; color:#64748b; font-weight:600;">(เลือก ${priceSelectedKeys.size} รายการ)</div>
+    const stickyControls = document.getElementById('updatePriceStickyControls');
+    if (stickyControls) {
+      stickyControls.innerHTML = `
+        <div class="price-search-row">
+          <div class="order-search-input-wrap">
+            <span class="order-search-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </span>
+            <input type="text" class="order-search-input" style="height:44px; border-radius:11px; border-color:#cbd5e1;" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." value="${escapeHtml(priceSearchQuery)}" oninput="priceSearchQuery = this.value; renderUpdatePricePanel();">
           </div>
-        </label>
-        <div class="price-bulk-controls">
-          <span class="price-bulk-label">ปรับราคาด่วน:</span>
-          <button type="button" class="price-step-btn" onclick="adjustBulkDelta(-1)" title="ลด 1 บาท">-</button>
-          <input
-            type="text"
-            inputmode="decimal"
-            id="priceBulkDeltaInput"
-            class="price-delta-input"
-            placeholder="0"
-            value="${escapeHtml(priceBulkDeltaText)}"
-            oninput="handleBulkDeltaInput(this)"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyBulkPriceDelta(); }"
-          >
-          <button type="button" class="price-step-btn" onclick="adjustBulkDelta(1)" title="เพิ่ม 1 บาท">+</button>
-          <button type="button" class="price-apply-bulk-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
-          <button type="button" class="price-clear-bulk-btn" onclick="clearBulkDeltaInput()" title="ล้างช่องปรับราคาด่วน" aria-label="ล้างช่องปรับราคาด่วน">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1L13.1 3.8c.6-.6 1.5-.6 2.1 0l5 5c.6.6.6 1.5 0 2.1L11 20"></path><path d="m8.5 8.5 7 7" stroke-width="1.8"></path></svg>
+          <button type="button" class="price-filter-btn ${priceCategoryFilter ? 'has-filter' : ''}" onclick="openCategoryFilterPopup();" title="กรองหมวดหมู่">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
           </button>
         </div>
-      </div>
+
+        <div class="price-bulk-card">
+          <label class="price-select-all">
+            <input type="checkbox" class="price-checkbox" ${allFilteredSelected ? 'checked' : ''} onchange="togglePriceSelectAll(this.checked)">
+            <div>
+              <div style="font-size:13.5px; font-weight:800;">เลือกทั้งหมด</div>
+              <div style="font-size:11px; color:#64748b; font-weight:600;">(เลือก ${priceSelectedKeys.size} รายการ)</div>
+            </div>
+          </label>
+          <div class="price-bulk-controls">
+            <span class="price-bulk-label">ปรับราคาด่วน:</span>
+            <button type="button" class="price-step-btn" onclick="adjustBulkDelta(-1)" title="ลด 1 บาท">-</button>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="priceBulkDeltaInput"
+              class="price-delta-input"
+              placeholder="0"
+              value="${escapeHtml(priceBulkDeltaText)}"
+              oninput="handleBulkDeltaInput(this)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyBulkPriceDelta(); }"
+            >
+            <button type="button" class="price-step-btn" onclick="adjustBulkDelta(1)" title="เพิ่ม 1 บาท">+</button>
+            <button type="button" class="price-apply-bulk-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
+            <button type="button" class="price-clear-bulk-btn" onclick="clearBulkDeltaInput()" title="ล้างช่องปรับราคาด่วน" aria-label="ล้างช่องปรับราคาด่วน">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1L13.1 3.8c.6-.6 1.5-.6 2.1 0l5 5c.6.6.6 1.5 0 2.1L11 20"></path><path d="m8.5 8.5 7 7" stroke-width="1.8"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    panel.innerHTML = `
+      ${priceFeedback ? `<div class="save-feedback ${priceFeedback.ok ? 'ok' : 'err'}">${escapeHtml(priceFeedback.text)}</div>` : ''}
 
       ${filtered.length === 0 ? `
         <div class="empty-box">ไม่พบสินค้าที่ตรงกับเงื่อนไข</div>
@@ -1414,7 +1448,7 @@
         const isChanged = Math.abs(Number(draftVal || 0) - Number(item.price || 0)) > 0.001;
         const safeThumbSrc = normalizeImageUrl(item.image);
         const thumb = safeThumbSrc
-          ? `<img src="${escapeHtml(safeThumbSrc)}" alt="${escapeHtml(item.name)}" class="price-thumb" loading="lazy" onerror="handleImageErrorFallback(this, 'price')">`
+          ? `<img src="${escapeHtml(safeThumbSrc)}" data-orig-src="${escapeHtml(safeThumbSrc)}" alt="${escapeHtml(item.name)}" class="price-thumb" referrerpolicy="no-referrer" onerror="handleImageErrorFallback(this, 'price')">`
           : `<div class="price-thumb-ph"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>`;
         return `
           <div class="price-product-card ${isSel ? 'is-selected' : ''}">
@@ -1534,37 +1568,82 @@
     const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[3]}/${m[2]}/${m[1]}` : (str || '-');
   }
-  function normalizeImageUrl(rawUrl) {
+  function extractDriveFileId(rawUrl) {
     const raw = String(rawUrl ?? '').trim();
+    if (!raw) return '';
+    const patterns = [
+      /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
+      /drive\.google\.com\/open\?.*?id=([a-zA-Z0-9_-]+)/,
+      /drive\.google\.com\/uc\?.*?id=([a-zA-Z0-9_-]+)/,
+      /drive\.google\.com\/thumbnail\?.*?id=([a-zA-Z0-9_-]+)/,
+      /drive\.usercontent\.google\.com\/download\?.*?id=([a-zA-Z0-9_-]+)/,
+      /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/
+    ];
+    for (const pat of patterns) {
+      const m = raw.match(pat);
+      if (m && m[1]) return m[1];
+    }
+    return '';
+  }
+
+  function normalizeImageUrl(rawUrl) {
+    let raw = String(rawUrl ?? '').trim();
     if (!raw || raw === '-' || raw.toLowerCase() === 'null' || raw.toLowerCase() === 'undefined') return '';
     if (raw.startsWith('data:image/') || raw.startsWith('blob:')) return raw;
 
-    let fileId = '';
-    const mFile = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-    const mOpen = raw.match(/drive\.google\.com\/open\?.*?id=([a-zA-Z0-9_-]+)/);
-    const mUc = raw.match(/drive\.google\.com\/uc\?.*?id=([a-zA-Z0-9_-]+)/);
-    const mThumb = raw.match(/drive\.google\.com\/thumbnail\?.*?id=([a-zA-Z0-9_-]+)/);
-    fileId = (mFile && mFile[1]) || (mOpen && mOpen[1]) || (mUc && mUc[1]) || (mThumb && mThumb[1]) || '';
+    // Handle Google Sheets IMAGE("url") or HYPERLINK("url", ...) formulas if present
+    const formulaMatch = raw.match(/^(?:=)?(?:IMAGE|HYPERLINK)\(\s*["']([^"']+)["']/i);
+    if (formulaMatch && formulaMatch[1]) {
+      raw = formulaMatch[1].trim();
+    }
 
+    // Upgrade insecure http to https when page is https to avoid mixed-content blocks
+    if (window.location.protocol === 'https:' && /^http:\/\//i.test(raw)) {
+      raw = raw.replace(/^http:\/\//i, 'https://');
+    }
+
+    const fileId = extractDriveFileId(raw);
     if (fileId) {
       return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
     }
     return raw;
   }
 
-  function handleImageErrorFallback(imgEl, sizeClass) {
-    if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
-    imgEl.dataset.fallbackApplied = '1';
-    const currentSrc = String(imgEl.getAttribute('src') || '');
-    const idMatch = currentSrc.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (idMatch && currentSrc.includes('thumbnail') && !imgEl.dataset.triedUc) {
-      imgEl.dataset.triedUc = '1';
-      imgEl.dataset.fallbackApplied = '0';
-      imgEl.src = `https://drive.google.com/uc?export=view&id=${idMatch[1]}`;
-      return;
+  function buildImageFallbackChain(imgEl) {
+    if (!imgEl) return [];
+    if (imgEl.dataset.fallbackChain) {
+      try { return JSON.parse(imgEl.dataset.fallbackChain); } catch (_) { return []; }
     }
+    const rawOrig = String(imgEl.dataset.origSrc || imgEl.getAttribute('src') || '').trim();
+    const fileId = extractDriveFileId(rawOrig);
+    const chain = [];
+    if (fileId) {
+      chain.push(`https://lh3.googleusercontent.com/d/${fileId}=w400`);
+      chain.push(`https://drive.google.com/uc?export=view&id=${fileId}`);
+      chain.push(`https://drive.usercontent.google.com/download?id=${fileId}&export=view`);
+    }
+    imgEl.dataset.fallbackChain = JSON.stringify(chain);
+    imgEl.dataset.fallbackIdx = '0';
+    return chain;
+  }
+
+  function handleImageErrorFallback(imgEl, sizeClass) {
+    if (!imgEl) return;
+    const chain = buildImageFallbackChain(imgEl);
+    const idx = Number(imgEl.dataset.fallbackIdx || '0');
+    if (idx < chain.length) {
+      const nextUrl = chain[idx];
+      imgEl.dataset.fallbackIdx = String(idx + 1);
+      if (nextUrl && nextUrl !== imgEl.src) {
+        imgEl.src = nextUrl;
+        return;
+      }
+    }
+    if (imgEl.dataset.fallbackApplied === '1') return;
+    imgEl.dataset.fallbackApplied = '1';
     const ph = document.createElement('div');
     ph.className = sizeClass === 'order' ? 'pick-item-thumb-placeholder' : 'price-thumb-ph';
+    ph.title = 'โหลดรูปไม่สำเร็จ';
     ph.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeClass === 'order' ? '18' : '22'}" height="${sizeClass === 'order' ? '18' : '22'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
     if (imgEl.parentNode) imgEl.parentNode.replaceChild(ph, imgEl);
   }
@@ -1754,7 +1833,7 @@
             <div class="detail-box">
               ${items.map(it => {
                 const meta = resolveProductMeta(it);
-                return `<div class="product-pick-card"><div class="pick-card-top">${meta.image ? `<img src="${escapeHtml(meta.image)}" class="pick-item-thumb" onerror="handleImageErrorFallback(this, 'order')">` : `<div class="pick-item-thumb-placeholder">-</div>`}<div class="pick-card-info"><div class="pick-card-name">${escapeHtml(it.name || '-')}</div><div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(meta.barcode || '-')}</div><div class="pick-card-qty">สั่ง ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div></div></div></div>`;
+                return `<div class="product-pick-card"><div class="pick-card-top">${meta.image ? `<img src="${escapeHtml(meta.image)}" data-orig-src="${escapeHtml(meta.image)}" class="pick-item-thumb" referrerpolicy="no-referrer" onerror="handleImageErrorFallback(this, 'order')">` : `<div class="pick-item-thumb-placeholder">-</div>`}<div class="pick-card-info"><div class="pick-card-name">${escapeHtml(it.name || '-')}</div><div class="pick-card-sub">รหัส: ${escapeHtml(it.code || '-')} | บาร์โค้ด: ${escapeHtml(meta.barcode || '-')}</div><div class="pick-card-qty">สั่ง ${Number(it.qty || 0)} ${escapeHtml(it.unit || 'ชิ้น')}</div></div></div></div>`;
               }).join('')}
             </div>
           ` : ''}
