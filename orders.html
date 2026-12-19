@@ -339,7 +339,7 @@
           <option value="0801917990">1 : 0801917990</option>
           <option value="0637133890">2 : 0637133890</option>
         </select>
-        <button type="button" id="refreshOrdersBtn" class="yellow-refresh-icon-btn" onclick="manualSyncAllData()">↻</button>
+        <button type="button" id="refreshOrdersBtn" class="yellow-refresh-icon-btn" onclick="manualSyncAllData()">⟲</button>
       </div>
       <div class="panel-card" id="mainPanel"><div class="empty-box">Loading...</div></div>
     </div>
@@ -350,10 +350,10 @@
       <header class="price-header-bar">
         <div class="price-header-left">
           <button type="button" class="price-back-btn" onclick="closeUpdatePricePage(true)">‹</button>
-          <span class="price-header-title">อัพเดตราคาสินค้า</span>
+          <span class="price-header-title">จำนวนสินค้า</span>
           <span id="priceSkuBadge" class="price-sku-pill">SKU : 0 ITEMS</span>
         </div>
-        <button type="button" id="priceRefreshBtn" class="price-header-refresh" onclick="syncPriceCatalog(true)">↻</button>
+        <button type="button" id="priceRefreshBtn" class="price-header-refresh" onclick="syncPriceCatalog(true)">⟲</button>
       </header>
       <div id="updatePriceStickyControls" class="price-sticky-controls"></div>
     </div>
@@ -723,7 +723,7 @@
     document.getElementById('updatePriceStickyControls').innerHTML = `
       <div class="price-search-row">
         <div class="order-search-input-wrap">
-          <input type="text" class="order-search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." value="${escapeHtml(priceSearchQuery)}" oninput="priceSearchQuery = this.value; renderUpdatePricePanel();">
+          <input type="text" class="order-search-input" placeholder="ค้นหา..." value="${escapeHtml(priceSearchQuery)}" oninput="priceSearchQuery = this.value; renderUpdatePricePanel();">
         </div>
         <button type="button" class="price-filter-btn ${priceCategoryFilter ? 'has-filter' : ''}" onclick="openCategoryFilterPopup()" title="กรองหมวดหมู่" aria-label="กรองหมวดหมู่">${SVG_FUNNEL_ICON}</button>
         <button type="button" class="price-eraser-top-btn" onclick="clearAllPriceWorkspace()" title="ยางลบทั้งหมด" aria-label="ยางลบทั้งหมด">${SVG_ERASER_ICON}</button>
@@ -765,14 +765,14 @@
                 <input type="number" step="0.01" min="0" id="priceInput_${escapeHtml(item.key)}" class="price-new-input ${isChanged ? 'is-changed' : ''}" value="${escapeHtml(draftVal)}" oninput="updatePriceDraft('${escapeHtml(item.key)}', this.value)">
                 <span class="price-baht-suffix">฿</span>
               </div>
-              <button type="button" class="price-edit-icon-btn" onclick="focusPriceInput('${escapeHtml(item.key)}')">✎</button>
+              <button type="button" class="price-edit-icon-btn" onclick="focusPriceInput('${escapeHtml(item.key)}')">🏷️</button>
               <button type="button" class="price-save-row-btn" ${isSavingPrice ? 'disabled' : ''} onclick="saveSingleProductPrice('${escapeHtml(item.key)}')">${savingPriceKey === item.key ? '...' : '✓ บันทึก'}</button>
             </div>
           </div>
         `;
       }).join('')}
       <div class="price-sticky-footer">
-        <button type="button" class="price-save-all-btn" ${isSavingPrice ? 'disabled' : ''} onclick="saveAllChangedPrices()">${isSavingPrice ? 'กำลังบันทึก...' : `บันทึกการอัพเดตทั้งหมด (${changedCount} รายการ)`}</button>
+        <button type="button" class="price-save-all-btn" ${isSavingPrice ? 'disabled' : ''} onclick="saveAllChangedPrices()">${isSavingPrice ? 'กำลังบันทึก...' : `อัพเดตราคา (${changedCount} รายการ)`}</button>
       </div>
     `;
   }
