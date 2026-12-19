@@ -3167,6 +3167,76 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    #updatePricePageView .price-filter-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    #updatePricePageView .price-filter-wrap.is-active .price-filter-btn {
+      background: var(--lotus-green);
+      border-color: var(--lotus-green-dark);
+      color: #ffffff;
+    }
+    #updatePricePageView .price-category-select {
+      height: 44px;
+      max-width: 150px;
+      padding: 0 10px;
+      margin-left: 6px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    #updatePricePageView .price-category-select:focus {
+      border-color: var(--lotus-green);
+    }
+    #updatePricePageView .price-category-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      max-width: 260px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      z-index: 60;
+      display: none;
+    }
+    #updatePricePageView .price-category-popover.is-open {
+      display: block;
+    }
+    #updatePricePageView .price-category-option {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--ink-dark);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #updatePricePageView .price-category-option:hover {
+      background: #f1f5f9;
+    }
+    #updatePricePageView .price-category-option.is-selected {
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-weight: 700;
+    }
     #updatePricePageView .price-bulk-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -3534,7 +3604,7 @@
     <div class="price-body">
       <div id="updatePriceFeedback" style="display:none;"></div>
 
-      <div class="price-search-row">
+     <div class="price-search-row">
         <div class="price-search-box">
           <span aria-hidden="true">🔍</span>
           <input
@@ -3545,7 +3615,29 @@
             oninput="renderUpdatePriceRows()"
           >
         </div>
-        <button type="button" class="price-filter-btn" title="กรองเฉพาะรายการที่เลือก" onclick="togglePriceOnlySelectedFilter()">▼</button>
+        <div class="price-filter-wrap" id="priceCategoryWrap">
+          <button
+            type="button"
+            id="priceCategoryIconBtn"
+            class="price-filter-btn"
+            title="กรองหมวดหมู่ตามชีท DATA"
+            aria-label="กรองหมวดหมู่ตามชีท DATA"
+            aria-expanded="false"
+            onclick="togglePriceCategoryPopover(event)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          </button>
+          <select
+            id="priceCategorySelect"
+            aria-hidden="true"
+            tabindex="-1"
+            style="display:none;"
+            onchange="handlePriceCategoryChange(this.value)"
+          >
+            <option value="ALL">สินค้าทั้งหมด</option>
+          </select>
+          <div id="priceCategoryPopover" class="price-category-popover" role="listbox" aria-label="เลือกหมวดหมู่"></div>
+        </div>
       </div>
 
       <div class="price-bulk-card">
@@ -7035,6 +7127,90 @@
     syncSelectAllCheckboxState();
     restoreFocus();
   }
+  let priceSelectedCategory = 'ALL';
+
+  function normalizeDataCategory(raw) {
+    const val = String(raw ?? '').trim();
+    return val || 'ทั่วไป';
+  }
+
+  function populatePriceCategoryOptions(preserveSelection = true) {
+    const sel = document.getElementById('priceCategorySelect');
+    if (!sel) return;
+
+    const prev = preserveSelection ? priceSelectedCategory : 'ALL';
+    const categories = Array.from(
+      new Set(
+        priceCatalogList
+          .map(p => normalizeDataCategory(p.category))
+          .filter(Boolean)
+      )
+    ).sort((a, b) => a.localeCompare(b, 'th'));
+
+    sel.innerHTML = [
+      '<option value="ALL">สินค้าทั้งหมด</option>',
+      ...categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+    ].join('');
+
+    priceSelectedCategory = categories.includes(prev) ? prev : 'ALL';
+    sel.value = priceSelectedCategory;
+  }
+
+  function handlePriceCategoryChange(category) {
+    priceSelectedCategory = String(category || 'ALL');
+    renderUpdatePriceRows();
+  }
+  function renderPriceCategoryPopoverOptions() {
+      const pop = document.getElementById('priceCategoryPopover');
+      const sel = document.getElementById('priceCategorySelect');
+      if (!pop || !sel) return;
+
+      const current = String(priceSelectedCategory || 'ALL');
+      const options = Array.from(sel.options).map(opt => ({
+        value: opt.value,
+        label: opt.textContent
+      }));
+
+      pop.innerHTML = options.map(opt => {
+        const active = opt.value === current;
+        return `<button type="button" class="price-category-option ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" onclick="selectPriceCategoryFromPopover('${escapeHtml(opt.value)}')"><span>${escapeHtml(opt.label)}</span><span>${active ? '✓' : ''}</span></button>`;
+      }).join('');
+
+      const wrap = document.getElementById('priceCategoryWrap');
+      if (wrap) wrap.classList.toggle('is-active', current !== 'ALL');
+    }
+
+    function togglePriceCategoryPopover(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('priceCategoryPopover');
+      const btn = document.getElementById('priceCategoryIconBtn');
+      if (!pop) return;
+      renderPriceCategoryPopoverOptions();
+      const willOpen = !pop.classList.contains('is-open');
+      pop.classList.toggle('is-open', willOpen);
+      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function closePriceCategoryPopover() {
+      const pop = document.getElementById('priceCategoryPopover');
+      const btn = document.getElementById('priceCategoryIconBtn');
+      if (pop) pop.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function selectPriceCategoryFromPopover(category) {
+      const sel = document.getElementById('priceCategorySelect');
+      if (sel) sel.value = category;
+      handlePriceCategoryChange(category);
+      renderPriceCategoryPopoverOptions();
+      closePriceCategoryPopover();
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('priceCategoryWrap');
+      if (!wrap) return;
+      if (!wrap.contains(e.target)) closePriceCategoryPopover();
+    });
 let priceCatalogList = [];
   let priceDraftEdits = {};
   let priceSelectedCodes = new Set();
@@ -7135,10 +7311,18 @@ let priceCatalogList = [];
     if (!listEl) return;
 
     const q = String(document.getElementById('priceSearchInput')?.value || '').trim().toLowerCase();
-    const filtered = priceCatalogList.filter(item => {
+   const filtered = priceCatalogList.filter(item => {
       if (priceOnlySelectedFilter && !priceSelectedCodes.has(String(item.code))) return false;
+      if (
+        typeof priceSelectedCategory !== 'undefined' &&
+        priceSelectedCategory !== 'ALL' &&
+        normalizeDataCategory(item.category) !== priceSelectedCategory
+      ) {
+        return false;
+      }
       if (!q) return true;
-      return [item.code, item.barcode, item.name].some(v => String(v || '').toLowerCase().includes(q));
+      return [item.code, item.barcode, item.name, item.category]
+        .some(v => String(v || '').toLowerCase().includes(q));
     });
 
     if (filtered.length === 0) {
@@ -7252,13 +7436,24 @@ let priceCatalogList = [];
         const name = String(p.name ?? p.productName ?? p['ชื่อสินค้า'] ?? code).trim();
         const unit = String(p.unit ?? p.saleUnit ?? p['หน่วยขาย'] ?? p['หน่วย'] ?? 'ชิ้น').trim() || 'ชิ้น';
         const image = String(p.image ?? p.imageUrl ?? p.img ?? p.picture ?? p['รูปภาพ'] ?? '').trim();
+        const category = normalizeDataCategory(
+          p.category ?? p.cat ?? p.group ?? p.sheet ?? p['หมวดหมู่'] ?? p['หมวดสินค้า'] ?? p['กลุ่มสินค้า'] ?? ''
+        );
         const price = Number(String(p.price ?? p.salePrice ?? p['ราคาขาย'] ?? p['ราคา'] ?? 0).replace(/[^0-9.-]/g, ''));
-        dedup.set(code, { code, barcode: barcode && barcode !== '-' ? barcode : '-', name, unit, image, price: Number.isFinite(price) ? price : 0 });
+        dedup.set(code, {
+          code,
+          barcode: barcode && barcode !== '-' ? barcode : '-',
+          name,
+          unit,
+          image,
+          category,
+          price: Number.isFinite(price) ? price : 0
+        });
       });
-
       priceCatalogList = Array.from(dedup.values());
       priceDraftEdits = {};
       priceSelectedCodes.clear();
+      populatePriceCategoryOptions(false);
       renderUpdatePriceRows();
       setPriceFeedback(showToast ? `โหลดสินค้าสำเร็จ (${priceCatalogList.length} รายการ)` : '', 'ok');
     } catch (err) {
