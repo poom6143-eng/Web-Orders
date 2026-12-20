@@ -7150,7 +7150,7 @@
     syncSelectAllCheckboxState();
     restoreFocus();
   }
-  let priceSelectedCategory = 'ALL';
+let priceSelectedCategory = 'ALL';
 
   function normalizeDataCategory(raw) {
     const val = String(raw ?? '').trim();
@@ -7183,58 +7183,60 @@
     priceSelectedCategory = String(category || 'ALL');
     renderUpdatePriceRows();
   }
+
   function renderPriceCategoryPopoverOptions() {
-      const pop = document.getElementById('priceCategoryPopover');
-      const sel = document.getElementById('priceCategorySelect');
-      if (!pop || !sel) return;
+    const pop = document.getElementById('priceCategoryPopover');
+    const sel = document.getElementById('priceCategorySelect');
+    if (!pop || !sel) return;
 
-      const current = String(priceSelectedCategory || 'ALL');
-      const options = Array.from(sel.options).map(opt => ({
-        value: opt.value,
-        label: opt.textContent
-      }));
+    const current = String(priceSelectedCategory || 'ALL');
+    const options = Array.from(sel.options).map(opt => ({
+      value: opt.value,
+      label: opt.textContent
+    }));
 
-      pop.innerHTML = options.map(opt => {
-        const active = opt.value === current;
-        return `<button type="button" class="price-category-option ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" onclick="selectPriceCategoryFromPopover('${escapeHtml(opt.value)}')"><span>${escapeHtml(opt.label)}</span><span>${active ? '✓' : ''}</span></button>`;
-      }).join('');
+    pop.innerHTML = options.map(opt => {
+      const active = opt.value === current;
+      return `<button type="button" class="price-category-option ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" onclick="selectPriceCategoryFromPopover('${escapeHtml(opt.value)}')"><span>${escapeHtml(opt.label)}</span><span>${active ? '✓' : ''}</span></button>`;
+    }).join('');
 
-      const wrap = document.getElementById('priceCategoryWrap');
-      if (wrap) wrap.classList.toggle('is-active', current !== 'ALL');
-    }
+    const wrap = document.getElementById('priceCategoryWrap');
+    if (wrap) wrap.classList.toggle('is-active', current !== 'ALL');
+  }
 
-    function togglePriceCategoryPopover(event) {
-      if (event) event.stopPropagation();
-      const pop = document.getElementById('priceCategoryPopover');
-      const btn = document.getElementById('priceCategoryIconBtn');
-      if (!pop) return;
-      renderPriceCategoryPopoverOptions();
-      const willOpen = !pop.classList.contains('is-open');
-      pop.classList.toggle('is-open', willOpen);
-      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    }
+  function togglePriceCategoryPopover(event) {
+    if (event) event.stopPropagation();
+    const pop = document.getElementById('priceCategoryPopover');
+    const btn = document.getElementById('priceCategoryIconBtn');
+    if (!pop) return;
+    renderPriceCategoryPopoverOptions();
+    const willOpen = !pop.classList.contains('is-open');
+    pop.classList.toggle('is-open', willOpen);
+    if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
 
-    function closePriceCategoryPopover() {
-      const pop = document.getElementById('priceCategoryPopover');
-      const btn = document.getElementById('priceCategoryIconBtn');
-      if (pop) pop.classList.remove('is-open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
+  function closePriceCategoryPopover() {
+    const pop = document.getElementById('priceCategoryPopover');
+    const btn = document.getElementById('priceCategoryIconBtn');
+    if (pop) pop.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
 
-    function selectPriceCategoryFromPopover(category) {
-      const sel = document.getElementById('priceCategorySelect');
-      if (sel) sel.value = category;
-      handlePriceCategoryChange(category);
-      renderPriceCategoryPopoverOptions();
-      closePriceCategoryPopover();
-    }
+  function selectPriceCategoryFromPopover(category) {
+    const sel = document.getElementById('priceCategorySelect');
+    if (sel) sel.value = category;
+    handlePriceCategoryChange(category);
+    renderPriceCategoryPopoverOptions();
+    closePriceCategoryPopover();
+  }
 
-    document.addEventListener('click', (e) => {
-      const wrap = document.getElementById('priceCategoryWrap');
-      if (!wrap) return;
-      if (!wrap.contains(e.target)) closePriceCategoryPopover();
-    });
-let priceCatalogList = [];
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('priceCategoryWrap');
+    if (!wrap) return;
+    if (!wrap.contains(e.target)) closePriceCategoryPopover();
+  });
+
+  let priceCatalogList = [];
   let priceDraftEdits = {};
   let priceSelectedCodes = new Set();
   let priceOnlySelectedFilter = false;
@@ -7334,7 +7336,7 @@ let priceCatalogList = [];
     if (!listEl) return;
 
     const q = String(document.getElementById('priceSearchInput')?.value || '').trim().toLowerCase();
-   const filtered = priceCatalogList.filter(item => {
+    const filtered = priceCatalogList.filter(item => {
       if (priceOnlySelectedFilter && !priceSelectedCodes.has(String(item.code))) return false;
       if (
         typeof priceSelectedCategory !== 'undefined' &&
@@ -7600,38 +7602,6 @@ let priceCatalogList = [];
     else if (activeTab === 'updatePrice') closeUpdatePricePage(false);
   });
 
-  async function closeUpdatePricePage(pushHistory = true) {
-    await stopCameraScanner();
-    closeUnitDropdown();
-    activeTab = 'pending';
-
-    document.getElementById('updatePricePageView').style.display = 'none';
-    document.getElementById('addProductPageView').style.display = 'none';
-    document.getElementById('pickingPageView').style.display = 'block';
-    document.title = 'Order Web Pick | จัดออร์เดอร์สินค้า';
-
-    if (pushHistory && window.history && window.history.pushState) {
-      try {
-        window.history.pushState(
-          { page: 'picking' },
-          '',
-          window.location.pathname + window.location.search
-        );
-      } catch (_) {}
-    }
-    renderScreen({ keepSearchFocus: true });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  window.addEventListener('popstate', () => {
-    if (!currentLoggedInUser) return;
-    const hash = window.location.hash.replace('#', '').toLowerCase();
-    if (hash === 'updateprice') {
-      openUpdatePricePage(false);
-    } else if (activeTab === 'updatePrice') {
-      closeUpdatePricePage(false);
-    }
-  });
   (function initAuthAndApp() {
     try {
       const rememberedUser = String(safeGetStorage(localStorage, REMEMBER_USER_KEY) || '').trim().toUpperCase();
