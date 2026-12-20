@@ -3331,6 +3331,28 @@
       font-weight: 800;
       cursor: pointer;
     }
+#updatePricePageView .price-clear-btn {
+      height: 34px;
+      padding: 0 10px;
+      border: 1.5px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    #updatePricePageView .price-clear-btn svg {
+      width: 14px !important;
+      height: 14px !important;
+      stroke-width: 2.2 !important;
+    }
+
     #updatePricePageView .price-cards-list {
       display: flex;
       flex-direction: column;
@@ -3495,6 +3517,7 @@
       }
     }
   </style>
+</head>
 </head>
 <body>
 
@@ -3677,6 +3700,7 @@
             <input type="number" id="bulkPriceDeltaInput" class="price-step-input" value="5" step="0.5">
             <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(1)">+</button>
             <button type="button" class="price-apply-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
+            <button type="button" id="clearPriceWorkBtn" class="price-clear-btn" onclick="clearPriceUpdateWork({ confirmFirst: true })">ล้างที่ทำค้าง</button>
           </div>
         </div>
       </div>
@@ -3692,11 +3716,6 @@
       </button>
     </div>
   </div>
-
-<div id="updatePriceCardsList" class="price-cards-list">
-        <div class="empty-box">กำลังโหลดรายการสินค้า...</div>
-      </div>
-    </div>
   
 <div id="customCenterModal" class="custom-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
   <div id="customModalBox" class="custom-modal-box">
@@ -7183,60 +7202,58 @@ let priceSelectedCategory = 'ALL';
     priceSelectedCategory = String(category || 'ALL');
     renderUpdatePriceRows();
   }
-
   function renderPriceCategoryPopoverOptions() {
-    const pop = document.getElementById('priceCategoryPopover');
-    const sel = document.getElementById('priceCategorySelect');
-    if (!pop || !sel) return;
+      const pop = document.getElementById('priceCategoryPopover');
+      const sel = document.getElementById('priceCategorySelect');
+      if (!pop || !sel) return;
 
-    const current = String(priceSelectedCategory || 'ALL');
-    const options = Array.from(sel.options).map(opt => ({
-      value: opt.value,
-      label: opt.textContent
-    }));
+      const current = String(priceSelectedCategory || 'ALL');
+      const options = Array.from(sel.options).map(opt => ({
+        value: opt.value,
+        label: opt.textContent
+      }));
 
-    pop.innerHTML = options.map(opt => {
-      const active = opt.value === current;
-      return `<button type="button" class="price-category-option ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" onclick="selectPriceCategoryFromPopover('${escapeHtml(opt.value)}')"><span>${escapeHtml(opt.label)}</span><span>${active ? '✓' : ''}</span></button>`;
-    }).join('');
+      pop.innerHTML = options.map(opt => {
+        const active = opt.value === current;
+        return `<button type="button" class="price-category-option ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" onclick="selectPriceCategoryFromPopover('${escapeHtml(opt.value)}')"><span>${escapeHtml(opt.label)}</span><span>${active ? '✓' : ''}</span></button>`;
+      }).join('');
 
-    const wrap = document.getElementById('priceCategoryWrap');
-    if (wrap) wrap.classList.toggle('is-active', current !== 'ALL');
-  }
+      const wrap = document.getElementById('priceCategoryWrap');
+      if (wrap) wrap.classList.toggle('is-active', current !== 'ALL');
+    }
 
-  function togglePriceCategoryPopover(event) {
-    if (event) event.stopPropagation();
-    const pop = document.getElementById('priceCategoryPopover');
-    const btn = document.getElementById('priceCategoryIconBtn');
-    if (!pop) return;
-    renderPriceCategoryPopoverOptions();
-    const willOpen = !pop.classList.contains('is-open');
-    pop.classList.toggle('is-open', willOpen);
-    if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-  }
+    function togglePriceCategoryPopover(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('priceCategoryPopover');
+      const btn = document.getElementById('priceCategoryIconBtn');
+      if (!pop) return;
+      renderPriceCategoryPopoverOptions();
+      const willOpen = !pop.classList.contains('is-open');
+      pop.classList.toggle('is-open', willOpen);
+      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
 
-  function closePriceCategoryPopover() {
-    const pop = document.getElementById('priceCategoryPopover');
-    const btn = document.getElementById('priceCategoryIconBtn');
-    if (pop) pop.classList.remove('is-open');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
+    function closePriceCategoryPopover() {
+      const pop = document.getElementById('priceCategoryPopover');
+      const btn = document.getElementById('priceCategoryIconBtn');
+      if (pop) pop.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
 
-  function selectPriceCategoryFromPopover(category) {
-    const sel = document.getElementById('priceCategorySelect');
-    if (sel) sel.value = category;
-    handlePriceCategoryChange(category);
-    renderPriceCategoryPopoverOptions();
-    closePriceCategoryPopover();
-  }
+    function selectPriceCategoryFromPopover(category) {
+      const sel = document.getElementById('priceCategorySelect');
+      if (sel) sel.value = category;
+      handlePriceCategoryChange(category);
+      renderPriceCategoryPopoverOptions();
+      closePriceCategoryPopover();
+    }
 
-  document.addEventListener('click', (e) => {
-    const wrap = document.getElementById('priceCategoryWrap');
-    if (!wrap) return;
-    if (!wrap.contains(e.target)) closePriceCategoryPopover();
-  });
-
-  let priceCatalogList = [];
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('priceCategoryWrap');
+      if (!wrap) return;
+      if (!wrap.contains(e.target)) closePriceCategoryPopover();
+    });
+let priceCatalogList = [];
   let priceDraftEdits = {};
   let priceSelectedCodes = new Set();
   let priceOnlySelectedFilter = false;
@@ -7336,7 +7353,7 @@ let priceSelectedCategory = 'ALL';
     if (!listEl) return;
 
     const q = String(document.getElementById('priceSearchInput')?.value || '').trim().toLowerCase();
-    const filtered = priceCatalogList.filter(item => {
+   const filtered = priceCatalogList.filter(item => {
       if (priceOnlySelectedFilter && !priceSelectedCodes.has(String(item.code))) return false;
       if (
         typeof priceSelectedCategory !== 'undefined' &&
@@ -7561,6 +7578,43 @@ let priceSelectedCategory = 'ALL';
     }
   }
 
+  async function clearPriceUpdateWork(options = {}) {
+    const { resetFilters = true, confirmFirst = false, silent = false } = options;
+    const hasDrafts = Object.keys(priceDraftEdits).length > 0;
+    const hasSelected = priceSelectedCodes.size > 0;
+    const bulkInp = document.getElementById('bulkPriceDeltaInput');
+    const searchInp = document.getElementById('priceSearchInput');
+    const hasSearch = Boolean(searchInp && String(searchInp.value || '').trim() !== '');
+    const hasFilter = priceSelectedCategory !== 'ALL' || priceOnlySelectedFilter || hasSearch;
+    const hasBulkVal = Boolean(bulkInp && String(bulkInp.value || '').trim() !== '' && Number(bulkInp.value) !== 0);
+
+    if (confirmFirst && (hasDrafts || hasSelected || hasBulkVal || hasFilter) && typeof showCenterConfirm === 'function') {
+      const ok = await showCenterConfirm('ล้างราคาที่แก้ไว้ รายการที่ติ๊ก และตัวกรองทั้งหมดใช่ไหม', {
+        title: 'ยืนยันการเคลียร์'
+      });
+      if (!ok) return;
+    }
+
+    priceDraftEdits = {};
+    priceSelectedCodes.clear();
+    priceOnlySelectedFilter = false;
+    if (bulkInp) bulkInp.value = '';
+
+    if (resetFilters) {
+      priceSelectedCategory = 'ALL';
+      if (searchInp) searchInp.value = '';
+      const catSel = document.getElementById('priceCategorySelect');
+      if (catSel) catSel.value = 'ALL';
+      if (typeof renderPriceCategoryPopoverOptions === 'function') {
+        renderPriceCategoryPopoverOptions();
+      }
+    }
+
+    renderUpdatePriceRows();
+    if (!silent) setPriceFeedback('ล้างรายการที่ทำค้างไว้เรียบร้อยแล้ว', 'ok');
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 40);
+  }
+
   async function openUpdatePricePage(pushHistory = true) {
     await stopCameraScanner();
     closeUnitDropdown();
@@ -7647,7 +7701,7 @@ let priceSelectedCategory = 'ALL';
           return res;
         };
       }
-      var origTogglePop = window.togglePriceCategoryPopover;
+var origTogglePop = window.togglePriceCategoryPopover;
       if (typeof origTogglePop === 'function') {
         window.togglePriceCategoryPopover = function(event) {
           var res = origTogglePop.apply(this, arguments);
