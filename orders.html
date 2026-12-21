@@ -3852,36 +3852,25 @@ function closeAddProductPageFromHistory() {
 window.addEventListener('popstate', () => {
   if (isHandlingHistoryPop) return;
   isHandlingHistoryPop = true;
-
   try {
     const customModal = document.getElementById('customCenterModal');
     if (customModal && isViewVisible(customModal)) {
-      if (typeof closeCustomCenterModal === 'function') closeCustomCenterModal();
-      else customModal.style.display = 'none';
-      pushedSubViewState = false;
+      closeCenterModal(false);
       return;
     }
-
     const priceView = document.getElementById('updatePricePageView');
     if (priceView && isViewVisible(priceView)) {
-      if (typeof closeUpdatePricePage === 'function') closeUpdatePricePage(false);
-      else priceView.style.display = 'none';
-      pushedSubViewState = false;
+      closeUpdatePricePage(false);
       return;
     }
-
     const addView = document.getElementById('addProductPageView');
     if (addView && isViewVisible(addView)) {
       closeAddProductPageFromHistory();
-      pushedSubViewState = false;
       return;
     }
-
-    pushedSubViewState = false;
   } finally {
-    setTimeout(() => {
-      isHandlingHistoryPop = false;
-    }, 0);
+    pushedSubViewState = false;
+    setTimeout(() => { isHandlingHistoryPop = false; }, 0);
   }
 });
   function safeSetStorage(storage, key, val) {
@@ -3909,6 +3898,46 @@ window.addEventListener('popstate', () => {
       return {};
     }
   }
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const LOCAL_PENDING_SYNC_KEY = 'orders_web_pending_sync_v1';
+
+function enqueuePendingSync(type, payload) {
+  try {
+    const raw = safeGetStorage(localStorage, LOCAL_PENDING_SYNC_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const arr = Array.isArray(list) ? list : [];
+    arr.push({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      type,
+      payload,
+      queuedAt: new Date().toISOString()
+    });
+    safeSetStorage(localStorage, LOCAL_PENDING_SYNC_KEY, JSON.stringify(arr.slice(-200)));
+  } catch (_) {}
+}
+
+function getPendingSyncQueue() {
+  try {
+    const raw = safeGetStorage(localStorage, LOCAL_PENDING_SYNC_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function clearPendingSyncQueue() {
+  safeRemoveStorage(localStorage, LOCAL_PENDING_SYNC_KEY);
+}
 
   function setStoredOrderCourier(orderId, courierVal) {
     const oid = String(orderId || '').trim();
@@ -4383,6 +4412,12 @@ function syncShippingSelector(tabKey = activeTab) {
       payload.courierPhone = phoneVal;
     }
 
+enqueuePendingSync('orderStatus', {
+  orderId: oid,
+  status,
+  carrierPhone: phoneVal || ''
+});
+
     try {
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
@@ -4819,15 +4854,6 @@ function syncShippingSelector(tabKey = activeTab) {
     }
   }
 
-  function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
   function formatFullDate(rawVal) {
     const str = String(rawVal ?? '').trim();
     if (!str || str === '-') return '-';
@@ -5091,6 +5117,10 @@ function syncShippingSelector(tabKey = activeTab) {
         loadOrders()
       ]);
       playBeep(true);
+      const pendingQueue = getPendingSyncQueue();
+      if (pendingQueue.length > 0) {
+        clearPendingSyncQueue();
+      }
     } finally {
       const btnAfter = document.getElementById('refreshOrdersBtn');
       if (btnAfter) {
@@ -7296,15 +7326,21 @@ let priceSelectedCategory = 'ALL';
     }
 
     function togglePriceCategoryPopover(event) {
-      if (event) event.stopPropagation();
-      const pop = document.getElementById('priceCategoryPopover');
-      const btn = document.getElementById('priceCategoryIconBtn');
-      if (!pop) return;
-      renderPriceCategoryPopoverOptions();
-      const willOpen = !pop.classList.contains('is-open');
-      pop.classList.toggle('is-open', willOpen);
-      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    }
+  if (event) event.stopPropagation();
+  const pop = document.getElementById('priceCategoryPopover');
+  const btn = document.getElementById('priceCategoryIconBtn');
+  if (!pop) return;
+  renderPriceCategoryPopoverOptions();
+  const willOpen = !pop.classList.contains('is-open');
+  pop.classList.toggle('is-open', willOpen);
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if (btn && pop.classList.contains('is-open')) {
+    const rect = btn.getBoundingClientRect();
+    pop.style.top = (Math.round(rect.bottom) + 6) + 'px';
+    pop.style.right = Math.max(8, Math.round(window.innerWidth - rect.right)) + 'px';
+    pop.style.left = 'auto';
+  }
+}
 
     function closePriceCategoryPopover() {
       const pop = document.getElementById('priceCategoryPopover');
@@ -7467,32 +7503,32 @@ let priceCatalogList = [];
               <div class="price-item-old">ราคาเดิม: ฿${oldPrice.toFixed(2)}</div>
             </div>
             <button
-              type="button"
-              class="price-check-box ${isChecked ? 'is-checked' : ''}"
-              aria-label="เลือกรายการ"
-              onclick="togglePriceItemCheck('${codeEsc}')"
-            >${isChecked ? '✓' : ''}</button>
-          </div>
+  type="button"
+  class="price-check-box ${isChecked ? 'is-checked' : ''}"
+  aria-label="เลือกรายการ"
+  data-code="${codeEsc}"
+>${isChecked ? '✓' : ''}</button>
+</div>
 
-          <div class="price-item-bottom">
-            <span class="price-new-label">ราคาใหม่ :</span>
-            <div class="price-new-input-wrap">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                inputmode="decimal"
-                id="priceInput_${codeEsc}"
-                class="price-new-input"
-                value="${escapeHtml(currentVal.toFixed(2))}"
-                onchange="handlePriceDraftChange('${codeEsc}', this.value)"
-              >
-              <span style="color:#64748b;font-weight:700;">฿</span>
-            </div>
-            <button type="button" class="price-edit-focus-btn" title="แก้ไขราคา" onclick="document.getElementById('priceInput_${codeEsc}')?.focus()">✎</button>
-            <button type="button" class="price-row-save-btn" onclick="saveSinglePriceRow('${codeEsc}')">✓ บันทึก</button>
-          </div>
-        </div>
+<div class="price-item-bottom">
+  <span class="price-new-label">ราคาใหม่ :</span>
+  <div class="price-new-input-wrap">
+    <input
+      type="number"
+      step="0.01"
+      min="0"
+      inputmode="decimal"
+      id="priceInput_${codeEsc}"
+      class="price-new-input"
+      value="${escapeHtml(currentVal.toFixed(2))}"
+      data-code="${codeEsc}"
+    >
+    <span style="color:#64748b;font-weight:700;">฿</span>
+  </div>
+  <button type="button" class="price-edit-focus-btn" title="แก้ไขราคา" data-focus-target="priceInput_${codeEsc}">✎</button>
+  <button type="button" class="price-row-save-btn" data-code="${codeEsc}">✓ บันทึก</button>
+</div>
+</div>
       `;
     }).join('');
 
@@ -7579,6 +7615,7 @@ let priceCatalogList = [];
   }
 
   async function sendPriceUpdatesToSheet(updates) {
+enqueuePendingSync('priceUpdates', updates);
     await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -7704,6 +7741,10 @@ let priceCatalogList = [];
     }
     if (priceCatalogList.length === 0) await syncPriceCatalog(false);
     else renderUpdatePriceRows();
+    if (typeof syncPriceStickyLayout === 'function') {
+      setTimeout(syncPriceStickyLayout, 40);
+      setTimeout(syncPriceStickyLayout, 220);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -7759,31 +7800,65 @@ let priceCatalogList = [];
       window.addEventListener('resize', syncPriceStickyLayout);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', syncPriceStickyLayout);
       window.addEventListener('load', syncPriceStickyLayout);
-      var origOpen = window.openUpdatePricePage;
-      if (typeof origOpen === 'function') {
-        window.openUpdatePricePage = async function(pushHistory) {
-          var res = await origOpen.apply(this, arguments);
-          setTimeout(syncPriceStickyLayout, 40);
-          setTimeout(syncPriceStickyLayout, 220);
-          return res;
-        };
-      }
-var origTogglePop = window.togglePriceCategoryPopover;
-      if (typeof origTogglePop === 'function') {
-        window.togglePriceCategoryPopover = function(event) {
-          var res = origTogglePop.apply(this, arguments);
-          var btn = document.getElementById('priceCategoryIconBtn');
-          var pop = document.getElementById('priceCategoryPopover');
-          if (btn && pop && pop.classList.contains('is-open')) {
-            var r = btn.getBoundingClientRect();
-            pop.style.top = (Math.round(r.bottom) + 6) + 'px';
-            pop.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
-            pop.style.left = 'auto';
-          }
-          return res;
-        };
-      }
+      window.syncPriceStickyLayout = syncPriceStickyLayout;
     })();
+
+if (!window.__orderWebDelegationBound) {
+  window.__orderWebDelegationBound = true;
+
+  document.addEventListener('click', (e) => {
+    const focusBtn = e.target.closest('.price-edit-focus-btn');
+    if (focusBtn) {
+      const targetId = focusBtn.dataset.focusTarget || '';
+      if (targetId) document.getElementById(targetId)?.focus();
+      return;
+    }
+
+    const checkBtn = e.target.closest('.price-check-box');
+    if (checkBtn) {
+      const code = (checkBtn.dataset.code || '').trim();
+      if (code && typeof togglePriceItemCheck === 'function') togglePriceItemCheck(code);
+      return;
+    }
+
+    const saveBtn = e.target.closest('.price-row-save-btn');
+    if (saveBtn) {
+      const code = (saveBtn.dataset.code || '').trim();
+      if (code && typeof saveSinglePriceRow === 'function') saveSinglePriceRow(code);
+      return;
+    }
+
+    const tabBtn = e.target.closest('.main-nav-tab[data-tab]');
+    if (tabBtn && typeof switchTab === 'function') {
+      switchTab(tabBtn.dataset.tab);
+      return;
+    }
+
+    const actionBtn = e.target.closest('[data-action]');
+    if (!actionBtn) return;
+    const action = actionBtn.dataset.action;
+    if (action === 'login-add-product' && typeof handleLoginAddProduct === 'function') handleLoginAddProduct();
+    if (action === 'open-price-page' && typeof openUpdatePricePage === 'function') openUpdatePricePage(true);
+    if (action === 'logout' && typeof handleUserLogout === 'function') handleUserLogout();
+    if (action === 'sync-all' && typeof manualSyncAllData === 'function') manualSyncAllData();
+  });
+
+  document.addEventListener('change', (e) => {
+    const priceInput = e.target.closest('.price-new-input');
+    if (priceInput) {
+      const code = (priceInput.dataset.code || '').trim();
+      if (code && typeof handlePriceDraftChange === 'function') {
+        handlePriceDraftChange(code, priceInput.value);
+      }
+      return;
+    }
+
+    if (e.target.id === 'courierPhoneSelect' && typeof handleCourierSelectChange === 'function') {
+      handleCourierSelectChange(e.target.value);
+    }
+  });
+}
+
   </script>
 </body>
 </html>
