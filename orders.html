@@ -334,7 +334,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .courier-select-control { height: 36px; padding: 0 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: var(--ink-dark); font-size: 12.5px; font-weight: 700; min-width: 120px; }
+    .courier-select-control { height: 36px; padding: 0 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: var(--ink-dark); font-size: 12.5px; font-weight: 700; min-width: 130px; max-width: 170px; }
     .yellow-refresh-icon-btn { width: 36px; height: 36px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .yellow-refresh-icon-btn.is-syncing svg, .price-sync-btn.is-syncing { animation: spinRefresh 0.75s linear infinite; }
     @keyframes spinRefresh { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -349,9 +349,91 @@
     .empty-state-msg { font-size: 13.5px; font-weight: 700; color: #64748b; }
 
     .history-action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
+    .history-action-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
     .history-select-all-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .history-clear-btn { background: var(--danger); color: #fff; border: none; border-radius: 8px; padding: 0 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; height: 36px; }
-    .history-clear-btn:disabled, .history-clear-btn.is-locked-courier { opacity: 0.48; cursor: not-allowed; }
+    .courier-select-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 38px; border: 1.5px solid #fecaca; background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%); color: #dc2626; border-radius: 11px; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.14); transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .courier-select-wrap:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22); border-color: #f87171; }
+    .courier-select-wrap.has-value { border-color: #b91c1c; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.32); }
+    .courier-select-wrap .courier-select-control { display: none; }
+    .courier-popover {
+      position: fixed;
+      z-index: 220;
+      width: 248px;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
+      padding: 6px;
+      display: none;
+      animation: popoverFadeIn 0.14s ease-out;
+    }
+    .courier-popover.is-open { display: block; }
+    @keyframes popoverFadeIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .courier-popover-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+      padding: 6px 10px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .courier-popover-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .courier-popover-option:hover { background: #f1f5f9; }
+    .courier-popover-option.is-selected { background: #fef2f2; }
+    .courier-opt-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .courier-opt-name { font-size: 13px; font-weight: 800; color: var(--ink-dark); }
+    .courier-opt-phone { font-size: 11.5px; font-weight: 600; color: #64748b; }
+    .courier-popover-option.is-selected .courier-opt-name { color: #dc2626; }
+    .courier-popover-option.is-selected .courier-opt-phone { color: #b91c1c; }
+    .courier-opt-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .courier-popover-clear {
+      width: 100%;
+      border: none;
+      border-top: 1px dashed #e2e8f0;
+      margin-top: 4px;
+      padding: 8px 10px 6px;
+      background: transparent;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 0 0 8px 8px;
+    }
+    .courier-popover-clear:hover { color: #dc2626; background: #fff5f5; }
+    .history-clear-btn { background: linear-gradient(135deg, #2fb59c 0%, var(--lotus-green) 100%); color: #fff; border: 1.5px solid var(--lotus-green-dark); border-radius: 11px; width: 44px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(38, 153, 132, 0.26); transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .history-clear-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(38, 153, 132, 0.35); background: linear-gradient(135deg, var(--lotus-green) 0%, var(--lotus-green-dark) 100%); }
+    .history-clear-btn:disabled, .history-clear-btn.is-locked-courier { opacity: 0.42; cursor: not-allowed; box-shadow: none; transform: none; }
     .order-card { border: 1.5px solid var(--lotus-green); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; background: #ffffff; }
     .order-card.card-checked { background: #f4fbf9; }
     .order-card-main-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -399,29 +481,51 @@
 
     #updatePricePageView .price-page-header { background: var(--lotus-yellow); border-bottom: 2px solid var(--lotus-yellow-dark); padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     #updatePricePageView .price-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 120; }
-    #updatePricePageView .price-sticky-controls { position: fixed; top: 56px; left: 0; right: 0; z-index: 115; background: #f8fafc; padding: 10px 12px 8px; border-bottom: 1px solid #e2e8f0; }
+    #updatePricePageView .price-sticky-controls { position: fixed; top: 56px; left: 0; right: 0; z-index: 115; background: #ffffff; padding: 8px 12px; border-bottom: 1.5px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
     #updatePricePageView .price-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
-    #updatePricePageView .price-back-btn { width: 34px; height: 34px; border: none; background: transparent; color: var(--ink-dark); font-size: 22px; font-weight: 800; cursor: pointer; }
-    #updatePricePageView .price-page-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #updatePricePageView .price-sku-pill { background: var(--lotus-green); color: #ffffff; border-radius: 7px; padding: 4px 9px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
-    #updatePricePageView .price-sync-btn { width: 38px; height: 38px; border: none; border-radius: 9px; background: #0f4c44; color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    #updatePricePageView .price-back-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: #1f2428;
+      color: #f3f4f6;
+      font-family: 'Prompt', 'Arial', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    #updatePricePageView .price-back-pill-btn:hover { background: #2c3339; }
+    #updatePricePageView .price-back-pill-btn:active { transform: scale(0.97); background: #14181b; }
+    #updatePricePageView .price-back-arrow { font-size: 17px; line-height: 1; }
+    #updatePricePageView .price-sku-pill { background: var(--lotus-green); color: #ffffff; border-radius: 9px; height: 36px; padding: 0 10px; font-size: 11.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    #updatePricePageView .price-sync-btn { width: 36px; height: 36px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
+    #updatePricePageView .price-sync-btn.is-syncing svg { animation: spinRefresh 0.75s linear infinite; }
     #updatePricePageView .price-body { max-width: 760px; margin: 0 auto; padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
-    #updatePricePageView .price-search-row { display: flex; align-items: center; gap: 8px; }
-    #updatePricePageView .price-search-box { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0 12px; height: 44px; }
-    #updatePricePageView .price-search-input { width: 100%; border: none; outline: none; background: transparent; font-size: 15px; font-weight: 600; color: var(--ink-dark); }
-    #updatePricePageView .price-filter-btn { width: 44px; height: 44px; border: 1.5px solid var(--lotus-yellow-dark); background: var(--lotus-yellow); color: var(--ink-dark); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    #updatePricePageView .price-search-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+    #updatePricePageView .price-search-box { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 6px 0 10px; height: 44px; }
+    #updatePricePageView .price-search-input { flex: 1 1 auto; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--ink-dark); }
+    #updatePricePageView .price-search-tools { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    #updatePricePageView .price-filter-btn { width: 36px; height: 36px; border: 1.5px solid var(--lotus-yellow-dark); background: var(--lotus-yellow); color: var(--ink-dark); border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
     #updatePricePageView .price-filter-wrap.is-active .price-filter-btn { background: var(--lotus-green); border-color: var(--lotus-green-dark); color: #ffffff; }
     #updatePricePageView .price-category-popover { position: fixed; z-index: 200; min-width: 210px; max-width: 260px; max-height: 280px; overflow-y: auto; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16); padding: 6px; display: none; }
     #updatePricePageView .price-category-popover.is-open { display: block; }
     #updatePricePageView .price-category-option { width: 100%; text-align: left; border: none; background: transparent; color: var(--ink-dark); padding: 9px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
     #updatePricePageView .price-category-option.is-selected { background: var(--lotus-green); color: #ffffff; font-weight: 700; }
-    #updatePricePageView .price-bulk-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    #updatePricePageView .price-bulk-card { background: transparent; border: none; border-radius: 0; padding: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
     #updatePricePageView .price-select-all { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
     #updatePricePageView .price-select-all strong { display: block; font-size: 13px; }
     #updatePricePageView .price-select-all small { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
     #updatePricePageView .price-bulk-controls { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     #updatePricePageView .price-step-btn { width: 32px; height: 34px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    #updatePricePageView .price-step-input { width: 74px; height: 34px; border: 1.5px solid #cbd5e1; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 800; }
+    #updatePricePageView .price-step-input { width: 52px; height: 34px; border: 1.5px solid #cbd5e1; border-radius: 8px; text-align: center; font-size: 13.5px; font-weight: 800; padding: 0 2px; }
     #updatePricePageView .price-apply-btn { height: 34px; padding: 0 12px; border: none; border-radius: 8px; background: #2563eb; color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     #updatePricePageView .price-clear-btn { height: 34px; padding: 0 10px; border: 1.5px solid #fecaca; border-radius: 8px; background: #fef2f2; color: var(--danger); font-size: 12px; font-weight: 800; cursor: pointer; }
     #updatePricePageView .price-cards-list { display: flex; flex-direction: column; gap: 10px; }
@@ -433,14 +537,15 @@
     #updatePricePageView .price-item-meta { flex: 1; min-width: 0; }
     #updatePricePageView .price-item-name { font-size: 15px; font-weight: 800; }
     #updatePricePageView .price-item-sub { font-size: 12px; color: #64748b; font-weight: 600; margin-top: 2px; }
-    #updatePricePageView .price-item-old { font-size: 13px; color: #475569; font-weight: 700; margin-top: 3px; }
+    #updatePricePageView .price-item-old { font-size: 13px; color: #475569; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    #updatePricePageView .price-pipe-sep { color: #cbd5e1; font-weight: 600; flex-shrink: 0; }
     #updatePricePageView .price-check-box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #cbd5e1; background: #ffffff; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     #updatePricePageView .price-check-box.is-checked { border-color: var(--lotus-green); background: var(--lotus-green); }
     #updatePricePageView .price-item-bottom { display: flex; align-items: center; gap: 8px; padding-left: 72px; }
     #updatePricePageView .price-new-input-wrap { flex: 1; min-width: 90px; display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 0 9px; height: 38px; background: #ffffff; }
     #updatePricePageView .price-new-input, #updatePricePageView .price-row-input { width: 100%; border: none; outline: none; font-size: 15px; font-weight: 800; background: transparent; }
     #updatePricePageView .price-edit-focus-btn { width: 36px; height: 38px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; cursor: pointer; }
-    #updatePricePageView .price-row-save-btn { height: 38px; padding: 0 12px; border: none; border-radius: 9px; background: var(--lotus-green); color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    #updatePricePageView .price-row-save-btn { width: 38px; height: 38px; padding: 0; border: none; border-radius: 9px; background: var(--lotus-green); color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #updatePricePageView .price-footer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #e2e8f0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
     #updatePricePageView .price-footer-save-btn { width: 100%; max-width: 760px; margin: 0 auto; display: block; height: 48px; border: none; border-radius: 12px; background: #2563eb; color: #ffffff; font-size: 15.5px; font-weight: 800; cursor: pointer; }
     @media (max-width: 520px) { #updatePricePageView .price-item-bottom { padding-left: 0; } }
@@ -457,9 +562,11 @@
     .custom-modal-btn.confirm { background: var(--lotus-green); color: #ffffff; }
     .custom-modal-box.is-danger .custom-modal-btn.confirm { background: var(--danger); }
 
-    .detail-modal-box { max-width: 540px; text-align: left; }
-    .detail-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .detail-header-info { min-width: 0; flex: 1; }
+    .detail-modal-box { max-width: 540px; text-align: left; max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid var(--lotus-green); border-top: 4px solid var(--lotus-green); border-radius: 12px; padding: 14px 14px 12px; background: #ffffff; }
+    .detail-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border: 1.5px solid var(--lotus-green); border-radius: 8px; padding: 9px 11px; background: #f4fbf9; }
+    .detail-header-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+    .detail-header-info .custom-modal-title { text-align: left; font-size: 14px; margin: 0 0 2px; color: var(--ink-dark); }
+    .detail-header-info .lbl { font-weight: 700; color: var(--ink-dark); }
     .detail-header-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 112px; }
     .detail-confirm-btn {
       height: 36px;
@@ -517,8 +624,12 @@
       outline: none;
     }
     .detail-scan-input:focus { border-color: var(--lotus-green); }
-    .detail-item-list { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
-    .detail-item-row { position: relative; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #f8fafc; }
+    .detail-item-list { flex: 1 1 auto; min-height: 120px; max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+    .detail-item-list::-webkit-scrollbar { width: 5px; }
+    .detail-item-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .detail-item-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .detail-item-list::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .detail-item-row { position: relative; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #f8fafc; }
     .detail-remove-corner-btn {
       position: absolute;
       top: 0;
@@ -555,19 +666,64 @@
     .detail-item-prices { font-size: 12px; font-weight: 700; color: var(--lotus-green-dark); line-height: 1.35; }
     .detail-item-thumb { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 8px; border: 1px solid var(--border-soft); object-fit: contain; background: #ffffff; }
     .detail-item-thumb-placeholder { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 8px; border: 1px dashed #cbd5e1; background: #ffffff; color: #94a3b8; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    .detail-item-qty-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+    .detail-item-qty-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; padding-top: 7px; border-top: 1px dashed #cbd5e1; }
+    .detail-item-qty-stack { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .detail-item-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .detail-qty-stepper { display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 3px 4px; }
+    .detail-step-btn { width: 30px; height: 30px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: var(--ink-dark); font-size: 16px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .detail-step-btn:hover { background: #e2e8f0; }
+    .detail-qty-input { width: 48px; height: 30px; border: 1.5px solid #cbd5e1; border-radius: 7px; text-align: center; font-size: 13px; font-weight: 800; color: var(--ink-dark); background: #f8fafc; padding: 0 4px; outline: none; }
+    .detail-qty-input:focus { border-color: var(--lotus-green); background: #ffffff; }
+    .detail-action-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0;
+    }
+    .detail-action-icon-btn.cut-btn {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+    }
+    .detail-action-icon-btn.cut-btn:hover { background: #fee2e2; }
+    .detail-action-icon-btn.cut-btn.is-active {
+      border-color: var(--lotus-green-dark);
+      background: var(--lotus-green-soft);
+      color: var(--lotus-green-dark);
+    }
+    .detail-action-icon-btn.check-btn {
+      border-color: #a7dfd2;
+      background: #ffffff;
+      color: var(--lotus-green);
+    }
+    .detail-action-icon-btn.check-btn:hover { background: var(--lotus-green-soft); }
+    .detail-action-icon-btn.check-btn.is-checked {
+      border-color: var(--lotus-green-dark);
+      background: var(--lotus-green);
+      color: #ffffff;
+    }
     .detail-qty-sep { color: #94a3b8; font-weight: 600; }
     .detail-qty-ordered { color: #0f172a; }
     .detail-qty-picked { color: var(--lotus-green-dark); }
     .detail-qty-cut { color: var(--danger); }
     .detail-total-bar { display: flex; justify-content: space-between; font-weight: 800; font-size: 14.5px; padding: 8px 0 12px; border-top: 1.5px solid var(--border-soft); }
-    .scanner-reader-box { width: 100%; min-height: 220px; border-radius: 12px; overflow: hidden; background: #0f172a; margin-bottom: 10px; }
+    .scanner-reader-box { width: 100%; height: 64px; min-height: 64px; margin: 0 auto 10px; border-radius: 10px; overflow: hidden; background: #0f172a; }
     .detail-inline-scanner {
       display: none;
-      margin: 0 0 10px;
-      padding: 10px;
+      margin: 0 0 8px;
+      width: 100%;
+      padding: 6px 8px;
       border: 1.5px solid var(--lotus-green);
-      border-radius: 12px;
+      border-radius: 10px;
       background: #0f172a;
       color: #ffffff;
     }
@@ -576,31 +732,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12.5px;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 11px;
       font-weight: 700;
     }
     .detail-inline-scanner-close {
       border: none;
       background: var(--danger);
       color: #ffffff;
-      border-radius: 7px;
-      padding: 4px 10px;
-      font-size: 12px;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .detail-inline-reader {
       width: 100%;
-      min-height: 190px;
-      border-radius: 9px;
+      height: 56px;
+      min-height: 56px;
+      border-radius: 8px;
       overflow: hidden;
       background: #020617;
+    }
+    .detail-inline-reader video,
+    .scanner-reader-box video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
     }
   </style>
 </head>
 <body>
+  <div id="courierPopover" class="courier-popover" role="listbox" aria-label="เลือกเบอร์ขนส่ง"></div>
   <div id="customCenterModal" class="custom-modal-backdrop" role="dialog" aria-modal="true">
     <div id="customModalBox" class="custom-modal-box">
       <h3 id="customModalTitle" class="custom-modal-title">แจ้งเตือน</h3>
@@ -721,9 +885,6 @@
             <label class="order-search-box" for="orderSearchInput">
               <input type="search" id="orderSearchInput" class="order-search-input" placeholder="ค้นหาเลขคำสั่งซื้อ, ชื่อลูกค้า..." oninput="handleOrderSearchInput(this.value)">
             </label>
-            <select id="courierPhoneSelect" class="courier-select-control" style="display:none;" onchange="handleCourierSelectChange(this.value)" aria-label="เลือกเบอร์ขนส่ง">
-              <option value="">-- เลือกเบอร์ขนส่ง --</option>
-            </select>
             <button type="button" id="refreshOrdersBtn" class="yellow-refresh-icon-btn" onclick="manualSyncAllData()" title="รีเฟรชซิงค์ข้อมูล" aria-label="รีเฟรชซิงค์ข้อมูล">
               <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
             </button>
@@ -750,11 +911,11 @@
     <div id="updatePricePageView" style="display:none; background:#f4f6f9; min-height:100dvh;">
       <header class="price-page-header price-topbar">
         <div class="price-header-left">
-          <button type="button" class="price-back-btn" aria-label="กลับหน้ารับออร์เดอร์" onclick="closeUpdatePricePage(true)">&lt;</button>
-          <h1 class="price-page-title">อัพเดตราคาสินค้า</h1>
-          <span id="priceSkuCountPill" class="price-sku-pill">SKU : 0 ITEMS</span>
+          <button type="button" class="price-back-pill-btn" aria-label="กลับหน้ารับออร์เดอร์" onclick="closeUpdatePricePage(true)">
+            <span class="price-back-arrow">‹</span>
+            <span>อัพเดตราคาสินค้า</span>
+          </button>
         </div>
-        <button type="button" id="syncPriceCatalogBtn" class="price-sync-btn" title="โหลดสินค้าใหม่" aria-label="โหลดสินค้าใหม่" onclick="syncPriceCatalog(true)">⟲</button>
       </header>
 
       <div class="price-body">
@@ -762,35 +923,38 @@
         <div class="price-sticky-controls">
           <div class="price-search-row">
             <div class="price-search-box">
-              <span aria-hidden="true">🔍</span>
-              <input type="text" id="priceSearchInput" class="price-search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." oninput="renderUpdatePriceRows()">
-            </div>
-            <div class="price-filter-wrap" id="priceCategoryWrap">
-              <button type="button" id="priceCategoryIconBtn" class="price-filter-btn" title="กรองหมวดหมู่ตามชีท DATA" aria-expanded="false" onclick="togglePriceCategoryPopover(event)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-              </button>
-              <select id="priceCategorySelect" aria-hidden="true" tabindex="-1" style="display:none;" onchange="handlePriceCategoryChange(this.value)">
-                <option value="ALL">สินค้าทั้งหมด</option>
-              </select>
-              <div id="priceCategoryPopover" class="price-category-popover" role="listbox" aria-label="เลือกหมวดหมู่"></div>
+              <input type="search" id="priceSearchInput" class="price-search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / บาร์โค้ด..." oninput="renderUpdatePriceRows()">
+              <div class="price-search-tools">
+                <button type="button" id="syncPriceCatalogBtn" class="yellow-refresh-icon-btn" title="รีเฟรชโหลดสินค้าใหม่" aria-label="รีเฟรชโหลดสินค้าใหม่" onclick="syncPriceCatalog(true)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                </button>
+                <span id="priceSkuCountPill" class="price-sku-pill">SKU : 0 ITEMS</span>
+                <div class="price-filter-wrap" id="priceCategoryWrap">
+                  <button type="button" id="priceCategoryIconBtn" class="price-filter-btn" title="กรองหมวดหมู่ตามชีท DATA" aria-expanded="false" onclick="togglePriceCategoryPopover(event)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                  </button>
+                  <select id="priceCategorySelect" aria-hidden="true" tabindex="-1" style="display:none;" onchange="handlePriceCategoryChange(this.value)">
+                    <option value="ALL">สินค้าทั้งหมด</option>
+                  </select>
+                  <div id="priceCategoryPopover" class="price-category-popover" role="listbox" aria-label="เลือกหมวดหมู่"></div>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="price-bulk-card">
             <label class="price-select-all">
               <input type="checkbox" id="priceSelectAllCheckbox" onchange="toggleSelectAllPriceItems(this.checked)">
-              <span>
-                <strong>เลือกทั้งหมด</strong>
-                <small id="priceSelectedSummary">(เลือก 0 รายการ)</small>
-              </span>
+              <span style="font-size:13px; font-weight:800; white-space:nowrap;">All (<span id="priceSelectedSummary">0</span>)</span>
             </label>
             <div class="price-bulk-controls">
-              <span class="price-bulk-label">ปรับราคาด่วน:</span>
               <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(-1)">−</button>
               <input type="number" id="bulkPriceDeltaInput" class="price-step-input" value="5" step="0.5">
               <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(1)">+</button>
               <button type="button" class="price-apply-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
-              <button type="button" id="clearPriceWorkBtn" class="price-clear-btn" onclick="clearPriceUpdateWork({ confirmFirst: true })">ล้าง</button>
+              <button type="button" id="clearPriceWorkBtn" class="price-clear-btn" title="ล้าง" aria-label="ล้าง" onclick="clearPriceUpdateWork({ confirmFirst: true })" style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -817,6 +981,17 @@
     const BATCH_LIMIT = 100;
     const UNIT_OPTIONS = ['ชิ้น', 'แพ็ค', 'ขวด', 'ถุง', 'กล่อง', 'ลัง', 'กก.'];
     const CATEGORY_OPTIONS = ['เครื่องปรุง', 'น้ำมันพืช', 'น้ำตาล', 'น้ำอัดลม', 'น้ำหวาน', 'น้ำดื่ม', 'ขนม', 'บะหมี่กึ่งสำเร็จรูป', 'อาหารสด หมู', 'อาหารสด ไก่', 'เบเกอรี่', 'เหล้า', 'ของใช้'];
+    const COURIER_OPTIONS = [
+      { name: '1', phone: '1111111111' },
+      { name: '2', phone: '2222222222' },
+      { name: '3', phone: '3333333333' },
+      { name: '4', phone: '4444444444' },
+      { name: '5', phone: '5555555555' },
+      { name: '6', phone: '6666666666' },
+      { name: '7', phone: '7777777777' },
+      { name: '8', phone: '8888888888' },
+      { name: '9', phone: '9999999999' }
+    ];
 
     let currentLoggedInUser = null;
     let refreshIntervalId = null;
@@ -950,6 +1125,7 @@
       const totalEl = document.getElementById('orderDetailTotal');
       if (!order || !listEl || !totalEl) return;
 
+      const isCompletedView = activeTab === 'completed' || activeTab === 'pickHistory' || isOrderCompleted(order) || isOrderInPickHistory(order);
       const rawItems = Array.isArray(order.items) ? order.items : (Array.isArray(order.products) ? order.products : []);
       const q = String(detailScanQuery || '').trim().toLowerCase();
       let totalAmt = 0;
@@ -959,8 +1135,15 @@
         const code = String(it.code || it.productCode || '').trim();
         const barcode = String(it.barcode || it['เลขบาร์โค้ด'] || '').trim();
         const qty = Number(it.qty ?? it.quantity ?? it['จำนวน'] ?? 1) || 1;
-        const pickedQty = Number(it.pickedQty ?? it.picked ?? it['จำนวนหยิบ'] ?? 0) || 0;
-        const cutQty = Number(it.cutQty ?? it.shortQty ?? it.cut ?? it['จำนวนตัด'] ?? 0) || 0;
+        const isCut = Boolean(it._isCut || it.cut === true);
+        const rawPicked = it.pickedQty ?? it.picked ?? it['จำนวนหยิบ'];
+        const pickedQty = isCut
+          ? 0
+          : (rawPicked !== undefined && rawPicked !== null && rawPicked !== ''
+              ? (Number(rawPicked) || 0)
+              : (isCompletedView ? qty : 0));
+        const rawCut = it.cutQty ?? it.shortQty ?? it.cut ?? it['จำนวนตัด'];
+        const cutQty = isCut ? qty : (Number(rawCut) || 0);
         const price = Number(String(it.price ?? it['ราคา'] ?? 0).replace(/,/g, '')) || 0;
         const lineTotal = qty * price;
         const catalogMatch = priceCatalogList.find(p =>
@@ -970,7 +1153,6 @@
         const image = String(
           it.image ?? it.imageUrl ?? it['รูปภาพ'] ?? (catalogMatch ? catalogMatch.image : '') ?? ''
         ).trim();
-        const isCut = Boolean(it._isCut);
         if (!isCut) totalAmt += lineTotal;
         const matched = Boolean(q && (
           name.toLowerCase().includes(q) ||
@@ -986,9 +1168,10 @@
           ? '<div class="empty-box" style="padding:18px;">ไม่พบสินค้าที่ตรงกับบาร์โค้ด/คำค้นหา</div>'
           : '<div class="empty-box" style="padding:18px;">ไม่มีรายการสินค้าแนบในออร์เดอร์นี้</div>';
       } else {
-        listEl.innerHTML = filtered.map(it => `
+        listEl.innerHTML = filtered.map(it => {
+          const isPickedDone = !it.isCut && it.pickedQty >= it.qty;
+          return `
           <div class="detail-item-row ${it.isCut ? 'is-cut' : (it.matched ? 'is-scanned' : '')}">
-            <button type="button" class="detail-remove-corner-btn" title="${it.isCut ? 'คืนรายการให้หยิบอีกครั้ง' : 'ตัดรายการสินค้า'}" aria-label="${it.isCut ? 'คืนรายการให้หยิบอีกครั้ง' : 'ตัดรายการสินค้า'}" onclick="removeDetailOrderItem(${it.idx})"><span>${it.isCut ? '↺' : '×'}</span></button>
             <div class="detail-item-top">
               ${it.image
                 ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" class="detail-item-thumb" loading="lazy" onerror="this.outerHTML='<div class=\'detail-item-thumb-placeholder\'>ไม่มีรูป</div>'">`
@@ -1000,14 +1183,26 @@
               </div>
             </div>
             <div class="detail-item-qty-row">
-              <span class="detail-qty-ordered">จำนวนสั่ง ${it.qty} ${escapeHtml(it.unit)}</span>
-              <span class="detail-qty-sep">|</span>
-              <span class="detail-qty-picked">จำนวนหยิบ ${it.pickedQty} ${escapeHtml(it.unit)}</span>
-              <span class="detail-qty-sep">|</span>
-              <span class="detail-qty-cut">จำนวนตัด ${it.cutQty} ${escapeHtml(it.unit)}</span>
+              <div class="detail-item-qty-stack">
+                <span class="detail-qty-ordered">${it.qty} ${escapeHtml(it.unit)}</span>
+                <span class="detail-qty-sep">|</span>
+                <span class="detail-qty-picked">${it.pickedQty} ${escapeHtml(it.unit)}</span>
+                <span class="detail-qty-sep">|</span>
+                <span class="detail-qty-cut">${it.cutQty} ${escapeHtml(it.unit)}</span>
+              </div>
+              ${isCompletedView ? '' : `<div class="detail-item-actions">
+                <div class="detail-qty-stepper">
+                  <button type="button" class="detail-step-btn" title="เพิ่มจำนวน" aria-label="เพิ่มจำนวน" onclick="stepDetailItemPickedQty(${it.idx}, 1)">+</button>
+                  <input type="number" min="0" max="${it.qty}" step="any" class="detail-qty-input" aria-label="จำนวนที่หยิบได้" value="${it.pickedQty}" onchange="setDetailItemPickedQty(${it.idx}, this.value)">
+                  <button type="button" class="detail-step-btn" title="ลดจำนวน" aria-label="ลดจำนวน" onclick="stepDetailItemPickedQty(${it.idx}, -1)">−</button>
+                </div>
+                <button type="button" class="detail-action-icon-btn check-btn ${isPickedDone ? 'is-checked' : ''}" title="ยืนยันหยิบสินค้า" aria-label="ยืนยันหยิบสินค้า" onclick="confirmDetailItemPicked(${it.idx})">✓</button>
+                <button type="button" class="detail-action-icon-btn cut-btn ${it.isCut ? 'is-active' : ''}" title="${it.isCut ? 'คืนรายการสินค้า' : 'ตัดสินค้า'}" aria-label="${it.isCut ? 'คืนรายการสินค้า' : 'ตัดสินค้า'}" onclick="removeDetailOrderItem(${it.idx})">${it.isCut ? '↺' : '✕'}</button>
+              </div>`}
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const hasAnyCut = rawItems.some(it => it && it._isCut);
@@ -1033,6 +1228,74 @@
       if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
       const target = arr[idx];
       target._isCut = !target._isCut;
+      if (target._isCut) {
+        target.pickedQty = 0;
+        target.picked = 0;
+      }
+      playTickSound();
+      renderOrderDetailItems();
+    }
+
+    function stepDetailItemPickedQty(idx, delta) {
+      if (!activeDetailOrder) return;
+      const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
+      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
+      const target = arr[idx];
+      const current = Number(target.pickedQty ?? target.picked ?? target['จำนวนหยิบ'] ?? 0) || 0;
+      setDetailItemPickedQty(idx, current + (Number(delta) || 0));
+    }
+
+    function setDetailItemPickedQty(idx, rawVal) {
+      if (!activeDetailOrder) return;
+      const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
+      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
+      const target = arr[idx];
+      const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
+      const val = Math.max(0, Math.min(orderedQty, Number(rawVal) || 0));
+      target.pickedQty = val;
+      target.picked = val;
+      const cutVal = Math.max(0, orderedQty - val);
+      target.cutQty = cutVal;
+      target.cut = cutVal;
+      target._isCut = val === 0 && cutVal >= orderedQty;
+      playTickSound();
+      renderOrderDetailItems();
+    }
+
+    function setDetailItemCutQty(idx, rawVal) {
+      if (!activeDetailOrder) return;
+      const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
+      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
+      const target = arr[idx];
+      const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
+      const cutVal = Math.max(0, Math.min(orderedQty, Number(rawVal) || 0));
+      const pickedVal = Math.max(0, orderedQty - cutVal);
+      target.cutQty = cutVal;
+      target.cut = cutVal;
+      target.pickedQty = pickedVal;
+      target.picked = pickedVal;
+      target._isCut = cutVal >= orderedQty;
+      playTickSound();
+      renderOrderDetailItems();
+    }
+
+    function confirmDetailItemPicked(idx) {
+      if (!activeDetailOrder) return;
+      const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
+      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
+      const target = arr[idx];
+      const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
+      const currentPicked = Number(target.pickedQty ?? target.picked ?? target['จำนวนหยิบ'] ?? 0) || 0;
+      target._isCut = false;
+      target.cutQty = 0;
+      target.cut = 0;
+      if (currentPicked >= orderedQty) {
+        target.pickedQty = 0;
+        target.picked = 0;
+      } else {
+        target.pickedQty = orderedQty;
+        target.picked = orderedQty;
+      }
       playTickSound();
       renderOrderDetailItems();
     }
@@ -1097,9 +1360,20 @@
       const order = allOrders.find(o => String(o.orderId) === String(orderId)) || pickHistoryOrders.find(o => String(o.orderId) === String(orderId));
       if (!order) return;
       playTickSound();
+      const isCompletedView = activeTab === 'completed' || activeTab === 'pickHistory' || isOrderCompleted(order) || isOrderInPickHistory(order);
       applySavedDraftToOrder(order);
       activeDetailOrder = order;
       detailScanQuery = '';
+
+      const actionsBox = document.querySelector('.detail-header-actions');
+      const scanBar = document.getElementById('orderDetailScanBar');
+      const inlineScanner = document.getElementById('detailInlineScanner');
+      if (actionsBox) actionsBox.style.display = isCompletedView ? 'none' : '';
+      if (scanBar) scanBar.style.display = isCompletedView ? 'none' : '';
+      if (inlineScanner && isCompletedView) {
+        inlineScanner.classList.remove('is-open');
+      }
+
       const scanInput = document.getElementById('detailScanInput');
       if (scanInput) scanInput.value = '';
       document.getElementById('orderDetailTitle').textContent = String(order.orderId || '-');
@@ -1113,7 +1387,11 @@
       } else if (custCode) {
         custDisplay = custCode;
       }
-      document.getElementById('orderDetailMeta').textContent = custDisplay;
+      const statusText = getNormalizedOrderStatus(order) || '-';
+      const courierText = getOrderCourier(order) || '';
+      document.getElementById('orderDetailMeta').innerHTML = `<span class="lbl">ลูกค้า :</span> ${escapeHtml(custDisplay)}` +
+        `<div style="margin-top:2px;"><span class="lbl">สถานะ :</span> ${escapeHtml(statusText)}</div>` +
+        (courierText ? `<div style="margin-top:2px;"><span class="lbl">เบอร์ขนส่ง :</span> ${escapeHtml(courierText)}</div>` : '');
 
       function formatThaiDate(raw) {
         const s = String(raw ?? '').trim();
@@ -1146,27 +1424,60 @@
       }
 
       const orderDate = formatThaiDate(order.orderDate || order.createdDate || order['วันที่สั่ง']);
-      const deliveryDate = formatThaiDate(order.deliveryDate || order.shipDate || order['วันที่ส่ง']);
-      const rawPickupTime = String(order.pickupTime || order.receiveTime || order.deliveryTime || order['เวลารับสินค้า'] || '').trim();
-      const pickupTime = (!rawPickupTime || rawPickupTime === '-') ? '00.00น.-00.00น.' : rawPickupTime;
+      const deliveryDate = formatThaiDate(order.delivery || order.deliveryDate || order.shipDate || order['วันที่ส่ง']);
+      const rawAddress = String(order.address || order['ที่อยู่'] || order['สถานที่รับสินค้า'] || '').trim();
       const rawNote = String(order.note || order.remark || order.notes || order['หมายเหตุ'] || '').trim();
-      const noteTypeMatch = rawNote.match(/(?:^|\s*\|\s*)ประเภท\s*:\s*([^|]+)/i);
+      const combinedNote = [rawNote, rawAddress].filter(Boolean).join(' | ');
+
+      const noteTypeMatch = combinedNote.match(/ประเภท(?:การรับสินค้า|การจัดส่ง)?\s*[:=]\s*([^|\n]+)/i);
+      const noteTimeMatch = combinedNote.match(/(?:เวลารับสินค้า|ช่วงเวลารับสินค้า|เวลาส่ง|เวลา)\s*[:=]\s*([^|\n]+)/i);
       const parsedAppType = noteTypeMatch ? String(noteTypeMatch[1] || '').trim() : '';
+      const parsedAppTime = noteTimeMatch ? String(noteTimeMatch[1] || '').trim() : '';
+
+      let fallbackTypeFromAddress = '';
+      if (!parsedAppType && rawAddress) {
+        if (/รับ.*เอง|รับ.*สาขา/i.test(rawAddress)) fallbackTypeFromAddress = 'รับเอง';
+        else if (/จัดส่ง|ส่งที่ร้าน/i.test(rawAddress)) fallbackTypeFromAddress = 'จัดส่ง';
+      }
+
+      const rawPickupTime = String(
+        order.pickupTime ||
+        order.receiveTime ||
+        order.pickupSlot ||
+        order.timeSlot ||
+        order.deliverySlot ||
+        order.deliveryTime ||
+        order['เวลารับสินค้า'] ||
+        order['ช่วงเวลารับสินค้า'] ||
+        order['เวลา'] ||
+        parsedAppTime ||
+        ''
+      ).trim();
+      const pickupTime = (!rawPickupTime || rawPickupTime === '-') ? '00.00น.-00.00น.' : rawPickupTime;
+
       const rawReceiveType = String(
         order.receiveType ||
+        order.receiveMethod ||
         order.pickupType ||
+        order.pickupMethod ||
         order.deliveryType ||
+        order.deliveryMethod ||
         order.shippingType ||
         order.fulfillmentType ||
+        order.orderType ||
         order['ประเภทการรับสินค้า'] ||
         order['ประเภทการจัดส่ง'] ||
+        order['วิธีรับสินค้า'] ||
         parsedAppType ||
+        fallbackTypeFromAddress ||
         ''
       ).trim();
       const receiveType = (!rawReceiveType || rawReceiveType === '-') ? '-' : rawReceiveType;
+
       const cleanedNote = rawNote
-        .replace(/(?:^|\s*\|\s*)ประเภท\s*:\s*[^|]+/gi, '')
-        .replace(/(?:^|\s*\|\s*)เวลา\s*:\s*[^|]+/gi, '')
+        .replace(/ประเภท(?:การรับสินค้า|การจัดส่ง)?\s*[:=]\s*[^|\n]+/gi, '')
+        .replace(/(?:เวลารับสินค้า|ช่วงเวลารับสินค้า|เวลาส่ง|เวลา)\s*[:=]\s*[^|\n]+/gi, '')
+        .replace(/\|\s*\|/g, '|')
         .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
         .trim();
       const note = (!cleanedNote || cleanedNote === '-') ? '-' : cleanedNote;
@@ -1174,11 +1485,11 @@
       const subMetaEl = document.getElementById('orderDetailSubMeta');
       if (subMetaEl) {
         subMetaEl.innerHTML =
-          `<div>วันที่สั่ง : ${escapeHtml(orderDate)}</div>` +
-          `<div>วันที่ส่ง : ${escapeHtml(deliveryDate)}</div>` +
-          `<div>เวลารับสินค้า : ${escapeHtml(pickupTime)}</div>` +
-          `<div>ประเภทการรับสินค้า : ${escapeHtml(receiveType)}</div>` +
-          `<div>หมายเหตุ : ${escapeHtml(note)}</div>`;
+          `<div><span class="lbl">วันที่สั่ง :</span> ${escapeHtml(orderDate)}</div>` +
+          `<div><span class="lbl">วันที่ส่ง :</span> ${escapeHtml(deliveryDate)}</div>` +
+          `<div><span class="lbl">เวลารับสินค้า :</span> ${escapeHtml(pickupTime)}</div>` +
+          `<div><span class="lbl">ประเภทการรับสินค้า :</span> ${escapeHtml(receiveType)}</div>` +
+          `<div><span class="lbl">หมายเหตุ :</span> ${escapeHtml(note)}</div>`;
       }
       renderOrderDetailItems();
       document.getElementById('orderDetailModal').classList.add('open');
@@ -1228,7 +1539,7 @@
         statusEl.textContent = 'กำลังสแกน... หันกล้องไปที่บาร์โค้ด';
         await detailInlineQrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 120 } },
+          { fps: 10, qrbox: { width: 150, height: 34 } },
           async (decodedText) => {
             playBeep(true);
             await closeInlineDetailScanner();
@@ -1266,7 +1577,7 @@
         statusEl.textContent = 'กำลังสแกน... หันกล้องไปที่บาร์โค้ดหรือ QR Code';
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 230, height: 140 } },
+          { fps: 10, qrbox: { width: 160, height: 40 } },
           (decodedText) => {
             playBeep(true);
             applyScannedCode(decodedText);
@@ -1313,17 +1624,57 @@
     }
     function syncCourierDropdownUI() {
       const sel = document.getElementById('courierPhoneSelect');
+      const wrap = document.getElementById('courierSelectWrap');
       if (sel) sel.value = selectedCourierValue || '';
+      if (wrap) wrap.classList.toggle('has-value', Boolean(selectedCourierValue));
+    }
+    function closeCourierPopover() {
+      const pop = document.getElementById('courierPopover');
+      const btn = document.getElementById('courierSelectWrap');
+      if (pop) pop.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleCourierPopover(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('courierPopover');
+      const btn = document.getElementById('courierSelectWrap');
+      if (!pop || !btn) return;
+      const willOpen = !pop.classList.contains('is-open');
+      if (!willOpen) { closeCourierPopover(); return; }
+      pop.innerHTML =
+        '<div class="courier-popover-title"><span>เลือกเบอร์ขนส่ง</span><span>' + COURIER_OPTIONS.length + ' รายการ</span></div>' +
+        COURIER_OPTIONS.map(c => {
+          const active = selectedCourierValue === c.phone;
+          return '<button type="button" class="courier-popover-option ' + (active ? 'is-selected' : '') + '" role="option" aria-selected="' + (active ? 'true' : 'false') + '" onclick="handleCourierSelectChange(\'' + escapeHtml(c.phone) + '\')">' +
+            '<span class="courier-opt-left">' +
+              '<span class="courier-opt-name">ขนส่ง ' + escapeHtml(c.name) + '</span>' +
+              '<span class="courier-opt-phone">' + escapeHtml(c.phone) + '</span>' +
+            '</span>' +
+            (active ? '<span class="courier-opt-check">✓</span>' : '') +
+          '</button>';
+        }).join('') +
+        (selectedCourierValue ? '<button type="button" class="courier-popover-clear" onclick="handleCourierSelectChange(\'\')">ล้างการเลือกขนส่ง</button>' : '');
+      pop.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      const rect = btn.getBoundingClientRect();
+      pop.style.top = (Math.round(rect.bottom) + 8) + 'px';
+      pop.style.right = Math.max(8, Math.round(window.innerWidth - rect.right)) + 'px';
+      pop.style.left = 'auto';
+      playTickSound();
     }
     function handleCourierSelectChange(val) {
       selectedCourierValue = String(val || '').trim();
       if (selectedCourierValue && selectedOrderIds.size > 0) {
         selectedOrderIds.forEach(oid => setStoredOrderCourier(oid, selectedCourierValue));
       }
+      closeCourierPopover();
+      playTickSound();
       renderScreen({ keepSearchFocus: true });
     }
     function syncShippingSelector(tabKey = activeTab) {
+      const wrap = document.getElementById('courierSelectWrap');
       const el = document.getElementById('courierPhoneSelect');
+      if (wrap) wrap.style.display = tabKey === 'completed' ? 'inline-flex' : 'none';
       if (el) el.style.display = tabKey === 'completed' ? '' : 'none';
     }
 
@@ -1411,10 +1762,12 @@
         catch (_) { data = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getOrders`); }
         const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
         const stored = getStoredOrderCouriers();
-        allOrders = rawList.filter(o => o && o.orderId).map(o => {
+        const normalizedOrders = rawList.filter(o => o && o.orderId).map(o => {
           const phone = stored[String(o.orderId).trim()];
           return phone ? { ...o, carrierPhone: phone, courierPhone: phone } : o;
         });
+        allOrders = normalizedOrders;
+        pickHistoryOrders = normalizedOrders.filter(isOrderInPickHistory);
         if (activeTab === 'pending' || activeTab === 'completed' || activeTab === 'pickHistory') renderScreen();
       } catch (err) {
         document.getElementById('mainPanel').innerHTML = `<div class="empty-box" style="color:#d92d20;">โหลดข้อมูลออร์เดอร์ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
@@ -1480,9 +1833,19 @@
     }
     function handleLoginAddProduct() { playBeep(true); openAddProductPage(true); }
 
+    function getNormalizedOrderStatus(o) {
+      return String(o?.status || '').trim();
+    }
     function isOrderCompleted(o) {
-      const st = String(o?.status || '').trim();
+      const st = getNormalizedOrderStatus(o);
       return st === 'จัดสินค้าเรียบร้อย' || st === 'จัดแล้ว' || st === 'completed';
+    }
+    function isOrderInPickHistory(o) {
+      const st = getNormalizedOrderStatus(o);
+      return st === 'จัดส่ง' || st === 'ยกเลิก' || st === 'ยกเลิกออร์เดอร์' || st === 'cancelled' || st === 'canceled' || st === 'shipped';
+    }
+    function isOrderPending(o) {
+      return !isOrderCompleted(o) && !isOrderInPickHistory(o);
     }
     function switchTab(tabName) {
       activeTab = tabName;
@@ -1516,10 +1879,17 @@
     function renderScreen(options = {}) {
       if (activeTab === 'addProduct') { renderAddProductPanel(); return; }
       if (activeTab === 'updatePrice') { renderUpdatePriceRows(); return; }
-      const pending = allOrders.filter(o => !isOrderCompleted(o));
-      const completed = allOrders.filter(o => isOrderCompleted(o));
+      const pending = allOrders.filter(isOrderPending);
+      const completed = allOrders.filter(isOrderCompleted);
+      const historyList = allOrders.filter(isOrderInPickHistory);
+      pickHistoryOrders = historyList;
       document.getElementById('pendingCountBadge').textContent = String(pending.length);
       document.getElementById('completedCountBadge').textContent = String(completed.length);
+      const histBadge = document.getElementById('pickHistoryCountBadge');
+      if (histBadge) {
+        histBadge.textContent = String(historyList.length);
+        histBadge.style.display = historyList.length > 0 ? 'inline-block' : 'none';
+      }
       syncCourierDropdownUI();
       syncShippingSelector(activeTab);
 
@@ -1536,7 +1906,22 @@
             <input type="checkbox" class="order-card-checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAllHistory(this.checked)">
             <span>All (${selectedOrderIds.size})</span>
           </label>
-          <button type="button" id="historyDeliverBtn" class="history-clear-btn ${!canDeliver ? 'is-locked-courier' : ''}" ${!canDeliver ? 'disabled' : ''} onclick="deliverSelectedHistoryOrders()">จัดส่ง</button>
+          <div class="history-action-right">
+            <button type="button" id="courierSelectWrap" class="courier-select-wrap ${selectedCourierValue ? 'has-value' : ''}" title="${selectedCourierValue ? 'ขนส่ง: ' + escapeHtml(selectedCourierValue) : 'เลือกเบอร์ขนส่ง'}" aria-haspopup="listbox" aria-expanded="false" onclick="toggleCourierPopover(event)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2 7.5A2.5 2.5 0 0 1 4.5 5H13a1.5 1.5 0 0 1 1.5 1.5V16H4.5A2.5 2.5 0 0 1 2 13.5v-6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M14.5 8.5h3.38a2 2 0 0 1 1.56.75l2.12 2.65a2 2 0 0 1 .44 1.25V14.5A1.5 1.5 0 0 1 20.5 16h-6V8.5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="7" cy="17.5" r="2.2" fill="currentColor"/>
+                <circle cx="17.5" cy="17.5" r="2.2" fill="currentColor"/>
+              </svg>
+            </button>
+            <button type="button" id="historyDeliverBtn" class="history-clear-btn ${!canDeliver ? 'is-locked-courier' : ''}" ${!canDeliver ? 'disabled' : ''} title="จัดส่ง" aria-label="จัดส่ง" onclick="deliverSelectedHistoryOrders()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21.426 2.574a1.25 1.25 0 0 0-1.26-.306L3.164 8.218a1.25 1.25 0 0 0-.04 2.345l6.798 2.55 2.55 6.797a1.25 1.25 0 0 0 2.345-.04l5.95-17.002a1.25 1.25 0 0 0-.34-1.294Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M21.1 2.9 9.92 13.11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
       ` : '';
 
@@ -1550,15 +1935,25 @@
         const oid = String(o.orderId || '');
         const checked = selectedOrderIds.has(oid);
         const phone = getOrderCourier(o);
+        const custCode = String(o.customerCode || o.userCode || o.customerId || '').trim();
+        const custName = String(o.customerName || o.customer || '').trim();
+        let custDisplay = '-';
+        if (custCode && custName && !custName.includes('|')) {
+          custDisplay = `${custCode} | ${custName}`;
+        } else if (custName) {
+          custDisplay = custName;
+        } else if (custCode) {
+          custDisplay = custCode;
+        }
         return `
           <div class="order-card ${checked ? 'card-checked' : ''}">
             <div class="order-card-main-row">
               <div class="order-card-left">
                 ${activeTab === 'completed' ? `<input type="checkbox" class="order-card-checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleOrderSelection('${escapeHtml(oid)}', this.checked)">` : ''}
                 <div class="order-info-list">
-                  <div class="order-info-line"><span class="lbl">เลขคำสั่งซื้อ :</span> ${escapeHtml(oid)}</div>
-                  <div class="order-info-line"><span class="lbl">ลูกค้า :</span> ${escapeHtml(o.customer || '-')}</div>
-                  <div class="order-info-line"><span class="lbl">สถานะ :</span> ${escapeHtml(o.status || 'รับออร์เดอร์')}</div>
+                  <div class="order-info-line">${escapeHtml(oid)}</div>
+                  <div class="order-info-line">${escapeHtml(custDisplay)}</div>
+                  ${activeTab === 'pickHistory' ? `<div class="order-info-line"><span class="lbl">สถานะ :</span> ${escapeHtml(getNormalizedOrderStatus(o) || '-')}</div>` : ''}
                   ${phone ? `<div class="order-info-line"><span class="lbl">เบอร์ขนส่ง :</span> ${escapeHtml(phone)}</div>` : ''}
                 </div>
               </div>
@@ -1569,6 +1964,7 @@
           </div>
         `;
       }).join('');
+      syncCourierDropdownUI();
       if (options.keepSearchFocus) document.getElementById('orderSearchInput')?.focus();
     }
 
@@ -1753,7 +2149,7 @@
       const skuPill = document.getElementById('priceSkuCountPill');
       if (skuPill) skuPill.textContent = `SKU : ${priceCatalogList.length} ITEMS`;
       const selSummary = document.getElementById('priceSelectedSummary');
-      if (selSummary) selSummary.textContent = `(เลือก ${priceSelectedCodes.size} รายการ)`;
+      if (selSummary) selSummary.textContent = String(priceSelectedCodes.size);
       const selectAllChk = document.getElementById('priceSelectAllCheckbox');
       if (selectAllChk) {
         const codes = filteredList.map(i => String(i.code || '').trim()).filter(Boolean);
@@ -1787,17 +2183,20 @@
               ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="price-item-thumb" loading="lazy">` : '<div class="price-item-thumb"></div>'}
               <div class="price-item-meta">
                 <div class="price-item-name">${escapeHtml(item.name || '-')}</div>
-                <div class="price-item-sub">รหัส: ${escapeHtml(code)} · บาร์โค้ด: ${escapeHtml(item.barcode || '-')} · หมวด: ${escapeHtml(normalizeDataCategory(item.category))}</div>
-                <div class="price-item-old">ราคาเดิม: ฿${Number(item.price || 0).toFixed(2)}</div>
+                <div class="price-item-sub">${escapeHtml(code)}</div>
+                <div class="price-item-sub">${escapeHtml(item.barcode || '-')}</div>
               </div>
               <button type="button" class="price-check-box ${checked ? 'is-checked' : ''}" data-code="${escapeHtml(code)}" aria-label="เลือกรายการ">${checked ? '✓' : ''}</button>
             </div>
             <div class="price-item-bottom">
+              <div class="price-item-old">ราคาเดิม: ฿${Number(item.price || 0).toFixed(2)}</div>
+              <span class="price-pipe-sep">|</span>
               <div class="price-new-input-wrap">
                 <input type="number" step="0.01" min="0" class="price-row-input" id="priceInput_${escapeHtml(code)}" data-code="${escapeHtml(code)}" value="${escapeHtml(draftVal)}">
               </div>
-              <button type="button" class="price-edit-focus-btn" data-focus-target="priceInput_${escapeHtml(code)}" title="แก้ไข">✎</button>
-              <button type="button" class="price-row-save-btn" data-code="${escapeHtml(code)}">บันทึก</button>
+              <button type="button" class="price-row-save-btn" data-code="${escapeHtml(code)}" title="บันทึก" aria-label="บันทึก">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              </button>
             </div>
           </div>
         `;
@@ -1954,6 +2353,11 @@
     document.addEventListener('click', (e) => {
       const wrap = document.getElementById('priceCategoryWrap');
       if (wrap && !wrap.contains(e.target)) document.getElementById('priceCategoryPopover')?.classList.remove('is-open');
+      const cWrap = document.getElementById('courierSelectWrap');
+      const cPop = document.getElementById('courierPopover');
+      if (cPop && cPop.classList.contains('is-open') && (!cWrap || !cWrap.contains(e.target)) && !cPop.contains(e.target)) {
+        closeCourierPopover();
+      }
 
       const focusBtn = e.target.closest('.price-edit-focus-btn');
       if (focusBtn) { document.getElementById(focusBtn.dataset.focusTarget || '')?.focus(); return; }
