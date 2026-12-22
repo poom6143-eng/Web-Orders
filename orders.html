@@ -312,7 +312,8 @@
     .main-nav-tab.active { background: #ffffff; color: var(--ink-dark); border-color: var(--lotus-green); font-weight: 800; }
     .main-nav-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.45; }
     .main-nav-tab.active .main-nav-dot { background: var(--lotus-green); opacity: 1; }
-    .badge-count { background: var(--danger); color: #fff; border-radius: 999px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; font-weight: 800; display: inline-block; }
+    .badge-count { background: var(--danger); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 11.5px; line-height: 20px; font-weight: 800; display: inline-block; text-align: center; box-shadow: 0 1px 3px rgba(217, 45, 32, 0.35); }
+    .tab-num-red { color: var(--danger); font-weight: 800; }
 
     .user-bar { background: #fff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; }
     .user-bar-actions { display: flex; align-items: center; gap: 6px; width: 100%; }
@@ -441,7 +442,33 @@
     .order-card-checkbox { width: 20px; height: 20px; accent-color: var(--lotus-green); cursor: pointer; }
     .order-info-list { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
     .order-info-line .lbl { font-weight: 700; }
-    .order-card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .order-card-actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex-shrink: 0; min-width: 96px; }
+    .order-cancel-btn {
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .order-cancel-btn:hover { background: #fee2e2; border-color: #f87171; }
+    .detail-cancel-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .detail-cancel-btn:hover { background: #fee2e2; border-color: #f87171; }
     .order-detail-btn {
       border: 1.5px solid var(--lotus-green);
       background: #ffffff;
@@ -787,6 +814,7 @@
         <div class="detail-header-actions">
           <button type="button" id="detailConfirmOrderBtn" class="detail-confirm-btn" disabled onclick="confirmDetailOrderPicked()">ยืนยัน</button>
           <button type="button" id="detailSaveDraftBtn" class="detail-save-draft-btn" onclick="saveDetailOrderDraft()">บันทึก</button>
+          <button type="button" id="detailCancelOrderBtn" class="detail-cancel-btn" onclick="cancelActiveDetailOrder()">ยกเลิก</button>
         </div>
       </div>
       <div class="detail-scan-bar" id="orderDetailScanBar">
@@ -872,10 +900,12 @@
         <nav class="main-three-tabs" aria-label="แท็บหลัก">
           <button type="button" class="main-nav-tab active" id="tabPending" onclick="switchTab('pending')">
             <span class="main-nav-dot"></span>
-            <span>รับออร์เดอร์ (<span id="pendingCountBadge">0</span>)</span>
+            <span>รับออร์เดอร์</span>
+            <span class="badge-count" id="pendingCountBadge" style="display:none;">0</span>
           </button>
           <button type="button" class="main-nav-tab" id="tabCompleted" onclick="switchTab('completed')">
-            <span>จัดแล้ว (<span id="completedCountBadge">0</span>)</span>
+            <span>จัดแล้ว</span>
+            <span class="badge-count" id="completedCountBadge" style="display:none;">0</span>
           </button>
           <button type="button" class="main-nav-tab" id="tabPickHistory" onclick="switchTab('pickHistory')">
             <span>ประวัติการหยิบ</span>
@@ -916,7 +946,7 @@
         <div class="price-header-left">
           <button type="button" class="price-back-pill-btn" aria-label="กลับหน้ารับออร์เดอร์" onclick="closeUpdatePricePage(true)">
             <span class="price-back-arrow">‹</span>
-            <span>รับออร์เดอร์</span>
+            <span>อัพเดตราคาสินค้า</span>
           </button>
           <div id="updatePriceFeedback" class="price-header-feedback" style="display:none;"></div>
         </div>
@@ -1339,6 +1369,35 @@
       });
     }
 
+    async function cancelOrderById(orderId) {
+      const oid = String(orderId || '').trim();
+      if (!oid) return;
+      const order = allOrders.find(o => String(o.orderId) === oid) || pickHistoryOrders.find(o => String(o.orderId) === oid);
+      const ok = await showCenterConfirm(
+        `ต้องการยกเลิกออร์เดอร์ ${oid} ใช่หรือไม่?\nรายการจะถูกย้ายไปที่ประวัติการหยิบ`,
+        { title: 'ยืนยันการยกเลิกออร์เดอร์', danger: true, okText: 'ยืนยันยกเลิก', cancelText: 'ไม่ยกเลิก' }
+      );
+      if (!ok) return;
+      if (order) order.status = 'ยกเลิก';
+      selectedOrderIds.delete(oid);
+      const map = getPickDraftMap();
+      if (map[oid]) {
+        delete map[oid];
+        safeSetStorage(localStorage, LOCAL_PICK_DRAFT_KEY, JSON.stringify(map));
+      }
+      playBeep(true);
+      await pushOrderStatusUpdate(oid, 'ยกเลิก');
+      if (activeDetailOrder && String(activeDetailOrder.orderId) === oid) {
+        closeOrderDetailModal();
+      }
+      renderScreen();
+    }
+
+    async function cancelActiveDetailOrder() {
+      if (!activeDetailOrder) return;
+      await cancelOrderById(activeDetailOrder.orderId);
+    }
+
     async function confirmDetailOrderPicked() {
       if (!activeDetailOrder) return;
       const btn = document.getElementById('detailConfirmOrderBtn');
@@ -1370,6 +1429,8 @@
       const scanBar = document.getElementById('orderDetailScanBar');
       const inlineScanner = document.getElementById('detailInlineScanner');
       if (actionsBox) actionsBox.style.display = isCompletedView ? 'none' : '';
+      const detailCancelBtn = document.getElementById('detailCancelOrderBtn');
+      if (detailCancelBtn) detailCancelBtn.style.display = isCompletedView ? 'none' : '';
       if (scanBar) scanBar.style.display = isCompletedView ? 'none' : '';
       if (inlineScanner && isCompletedView) {
         inlineScanner.classList.remove('is-open');
@@ -1884,8 +1945,16 @@
       const completed = allOrders.filter(isOrderCompleted);
       const historyList = allOrders.filter(isOrderInPickHistory);
       pickHistoryOrders = historyList;
-      document.getElementById('pendingCountBadge').textContent = String(pending.length);
-      document.getElementById('completedCountBadge').textContent = String(completed.length);
+      const pendingBadge = document.getElementById('pendingCountBadge');
+      if (pendingBadge) {
+        pendingBadge.textContent = String(pending.length);
+        pendingBadge.style.display = pending.length > 0 ? 'inline-block' : 'none';
+      }
+      const completedBadge = document.getElementById('completedCountBadge');
+      if (completedBadge) {
+        completedBadge.textContent = String(completed.length);
+        completedBadge.style.display = completed.length > 0 ? 'inline-block' : 'none';
+      }
       const histBadge = document.getElementById('pickHistoryCountBadge');
       if (histBadge) {
         histBadge.textContent = String(historyList.length);
@@ -1960,6 +2029,7 @@
               </div>
               <div class="order-card-actions">
                 <button type="button" class="order-detail-btn" onclick="openOrderDetailModal('${escapeHtml(oid)}')">ดูรายละเอียด</button>
+                ${activeTab === 'pending' ? `<button type="button" class="order-cancel-btn" onclick="cancelOrderById('${escapeHtml(oid)}')">ยกเลิก</button>` : ''}
               </div>
             </div>
           </div>
@@ -2237,6 +2307,18 @@
         priceDraftEdits[code] = Math.max(0, Number((base + delta).toFixed(2)));
       });
       playTickSound(); renderUpdatePriceRows();
+    }
+    async function cancelPriceUpdateEdits() {
+      const hasEdits = Object.keys(priceDraftEdits).length > 0 || priceSelectedCodes.size > 0;
+      if (hasEdits) {
+        const ok = await showCenterConfirm('ยกเลิกราคาที่แก้ไขและรายการที่เลือกทั้งหมดใช่หรือไม่?', { danger: false, okText: 'ยืนยันยกเลิก', cancelText: 'ทำต่อ' });
+        if (!ok) return;
+      }
+      priceDraftEdits = {};
+      priceSelectedCodes.clear();
+      showPriceFeedback('');
+      playTickSound();
+      renderUpdatePriceRows();
     }
     async function clearPriceUpdateWork(opts = {}) {
       if (opts.confirmFirst && (Object.keys(priceDraftEdits).length || priceSelectedCodes.size)) {
