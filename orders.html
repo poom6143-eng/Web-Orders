@@ -483,6 +483,9 @@
     #updatePricePageView .price-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 120; }
     #updatePricePageView .price-sticky-controls { position: fixed; top: 56px; left: 0; right: 0; z-index: 115; background: #ffffff; padding: 8px 12px; border-bottom: 1.5px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
     #updatePricePageView .price-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+    #updatePricePageView .price-header-feedback { margin: 0; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-shadow: 0 1px 4px rgba(16,37,56,0.12); }
+    #updatePricePageView .price-header-feedback.ok { background: var(--lotus-green-soft); color: var(--lotus-green-dark); border: 1px solid #a7dfd2; }
+    #updatePricePageView .price-header-feedback.err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     #updatePricePageView .price-back-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -545,7 +548,7 @@
     #updatePricePageView .price-new-input-wrap { flex: 1; min-width: 90px; display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 0 9px; height: 38px; background: #ffffff; }
     #updatePricePageView .price-new-input, #updatePricePageView .price-row-input { width: 100%; border: none; outline: none; font-size: 15px; font-weight: 800; background: transparent; }
     #updatePricePageView .price-edit-focus-btn { width: 36px; height: 38px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; cursor: pointer; }
-    #updatePricePageView .price-row-save-btn { width: 38px; height: 38px; padding: 0; border: none; border-radius: 9px; background: var(--lotus-green); color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #updatePricePageView .price-row-save-btn { width: 38px; height: 38px; padding: 0; border: none; border-radius: 9px; background: #2563eb; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #updatePricePageView .price-footer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #e2e8f0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
     #updatePricePageView .price-footer-save-btn { width: 100%; max-width: 760px; margin: 0 auto; display: block; height: 48px; border: none; border-radius: 12px; background: #2563eb; color: #ffffff; font-size: 15.5px; font-weight: 800; cursor: pointer; }
     @media (max-width: 520px) { #updatePricePageView .price-item-bottom { padding-left: 0; } }
@@ -913,13 +916,13 @@
         <div class="price-header-left">
           <button type="button" class="price-back-pill-btn" aria-label="กลับหน้ารับออร์เดอร์" onclick="closeUpdatePricePage(true)">
             <span class="price-back-arrow">‹</span>
-            <span>อัพเดตราคาสินค้า</span>
+            <span>รับออร์เดอร์</span>
           </button>
+          <div id="updatePriceFeedback" class="price-header-feedback" style="display:none;"></div>
         </div>
       </header>
 
       <div class="price-body">
-        <div id="updatePriceFeedback" style="display:none;"></div>
         <div class="price-sticky-controls">
           <div class="price-search-row">
             <div class="price-search-box">
@@ -948,9 +951,7 @@
               <span style="font-size:13px; font-weight:800; white-space:nowrap;">All (<span id="priceSelectedSummary">0</span>)</span>
             </label>
             <div class="price-bulk-controls">
-              <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(-1)">−</button>
               <input type="number" id="bulkPriceDeltaInput" class="price-step-input" value="5" step="0.5">
-              <button type="button" class="price-step-btn" onclick="stepBulkPriceDelta(1)">+</button>
               <button type="button" class="price-apply-btn" onclick="applyBulkPriceDelta()">ปรับราคา</button>
               <button type="button" id="clearPriceWorkBtn" class="price-clear-btn" title="ล้าง" aria-label="ล้าง" onclick="clearPriceUpdateWork({ confirmFirst: true })" style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
@@ -2086,10 +2087,10 @@
     function showPriceFeedback(text, ok = true) {
       const el = document.getElementById('updatePriceFeedback');
       if (!el) return;
-      if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-      el.className = `save-feedback ${ok ? 'ok' : 'err'}`;
+      if (!text) { el.style.display = 'none'; el.textContent = ''; el.className = 'price-header-feedback'; return; }
+      el.className = `price-header-feedback ${ok ? 'ok' : 'err'}`;
       el.textContent = text;
-      el.style.display = 'block';
+      el.style.display = 'inline-flex';
     }
     function renderPriceCategoryPopoverOptions() {
       const pop = document.getElementById('priceCategoryPopover');
@@ -2220,10 +2221,15 @@
       if (!inp) return;
       inp.value = String((Number(inp.value) || 0) + step);
     }
-    function applyBulkPriceDelta() {
+    async function applyBulkPriceDelta() {
+      if (!priceSelectedCodes.size) {
+        playBeep(false);
+        await showCenterAlert('กรุณาเลือกรายการสินค้าก่อนกดปรับราคา', { danger: true });
+        return;
+      }
       const delta = Number(document.getElementById('bulkPriceDeltaInput')?.value);
       if (!Number.isFinite(delta) || delta === 0) return;
-      const targets = priceSelectedCodes.size ? priceCatalogList.filter(i => priceSelectedCodes.has(String(i.code).trim())) : getFilteredPriceItems();
+      const targets = priceCatalogList.filter(i => priceSelectedCodes.has(String(i.code).trim()));
       targets.forEach(item => {
         const code = String(item.code || '').trim();
         if (!code) return;
@@ -2276,11 +2282,20 @@
       if (!item) return;
       const num = Number(rawValue);
       if (!Number.isFinite(num) || num < 0) { await showCenterAlert('กรุณากรอกราคาให้ถูกต้อง', { danger: true }); return; }
+      const oldPrice = Number(item.price || 0);
+      const newPrice = Number(num.toFixed(2));
+      const ok = await showCenterConfirm(
+        `ต้องการยืนยันรายการอัพเดตราคานี้ใช่หรือไม่?
+${item.name || '-'}
+ราคาเดิม: ฿${oldPrice.toFixed(2)} → ราคาใหม่: ฿${newPrice.toFixed(2)}`,
+        { title: 'ยืนยันการบันทึกราคา', okText: 'ยืนยัน', cancelText: 'ยกเลิก' }
+      );
+      if (!ok) return;
       if (btnEl) btnEl.disabled = true;
       try {
-        await sendPriceUpdatesToSheet([{ code, barcode: item.barcode || '', name: item.name || '', oldPrice: Number(item.price || 0), newPrice: Number(num.toFixed(2)) }]);
+        await sendPriceUpdatesToSheet([{ code, barcode: item.barcode || '', name: item.name || '', oldPrice, newPrice }]);
         playBeep(true);
-        showPriceFeedback(`บันทึกราคา ${code} เป็น ฿${num.toFixed(2)} แล้ว`, true);
+        showPriceFeedback('อัพเดตราคา 1 รายการ', true);
         renderUpdatePriceRows();
       } finally { if (btnEl) btnEl.disabled = false; }
     }
@@ -2288,12 +2303,17 @@
       if (isSavingPrices) return;
       const updates = getDirtyPriceUpdates();
       if (!updates.length) return;
+      const ok = await showCenterConfirm(
+        `ต้องการยืนยันรายการอัพเดตราคาทั้งหมด ${updates.length} รายการใช่หรือไม่?`,
+        { title: 'ยืนยันการบันทึกราคา', okText: 'ยืนยัน', cancelText: 'ยกเลิก' }
+      );
+      if (!ok) return;
       isSavingPrices = true;
       updatePriceSummaryUI();
       try {
         await sendPriceUpdatesToSheet(updates);
         playBeep(true);
-        showPriceFeedback(`บันทึกราคาเรียบร้อย ${updates.length} รายการ`, true);
+        showPriceFeedback(`อัพเดตราคา ${updates.length} รายการ`, true);
         renderUpdatePriceRows();
       } finally { isSavingPrices = false; updatePriceSummaryUI(); }
     }
