@@ -1070,6 +1070,24 @@
     }
     function normalizeDataCategory(raw) { return String(raw ?? '').trim() || 'ทั่วไป'; }
 
+    function normalizeImageUrl(rawUrl) {
+      const s = String(rawUrl ?? '').trim();
+      if (!s || s === '-' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
+      if (s.startsWith('data:image/') || s.startsWith('blob:')) return s;
+
+      // รองรับ Google Drive: /file/d/<id>/view หรือ ?id=<id>
+      const driveFileMatch = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveFileMatch) {
+        return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w400`;
+      }
+      const driveQueryMatch = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (s.includes('drive.google.com') && driveQueryMatch) {
+        return `https://drive.google.com/thumbnail?id=${driveQueryMatch[1]}&sz=w400`;
+      }
+
+      return s;
+    }
+
     function createSingleBatchRow() {
       return { itemNo: nextBatchItemSeq++, barcode: '', code: '', name: '', unit: '', image: '', price: '', category: '', invalidFields: [] };
     }
@@ -1179,12 +1197,14 @@
         const price = Number(String(it.price ?? it['ราคา'] ?? 0).replace(/,/g, '')) || 0;
         const lineTotal = qty * price;
         const catalogMatch = priceCatalogList.find(p =>
-          (code && String(p.code || '').trim() === code) ||
+          (code && String(p.code || '').trim().toLowerCase() === code.toLowerCase()) ||
           (barcode && String(p.barcode || '').trim() === barcode)
         );
-        const image = String(
-          it.image ?? it.imageUrl ?? it['รูปภาพ'] ?? (catalogMatch ? catalogMatch.image : '') ?? ''
-        ).trim();
+        const rawImage =
+          it.image ?? it.imageUrl ?? it.img ?? it.photo ?? it.thumbnail ?? it.pic ??
+          it['รูปภาพ'] ?? it['ลิงก์รูป'] ??
+          (catalogMatch ? catalogMatch.image : '') ?? '';
+        const image = normalizeImageUrl(rawImage);
         if (!isCut) totalAmt += lineTotal;
         const matched = Boolean(q && (
           name.toLowerCase().includes(q) ||
@@ -1202,12 +1222,13 @@
       } else {
         listEl.innerHTML = filtered.map(it => {
           const isPickedDone = !it.isCut && it.pickedQty >= it.qty;
+          const thumbHtml = it.image
+            ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" class="detail-item-thumb" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="detail-item-thumb-placeholder" style="display:none;">ไม่มีรูป</div>`
+            : '<div class="detail-item-thumb-placeholder">ไม่มีรูป</div>';
           return `
           <div class="detail-item-row ${it.isCut ? 'is-cut' : (it.matched ? 'is-scanned' : '')}">
             <div class="detail-item-top">
-              ${it.image
-                ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" class="detail-item-thumb" loading="lazy" onerror="this.outerHTML='<div class=\'detail-item-thumb-placeholder\'>ไม่มีรูป</div>'">`
-                : '<div class="detail-item-thumb-placeholder">ไม่มีรูป</div>'}
+              ${thumbHtml}
               <div class="detail-item-info">
                 <div class="detail-item-name">${escapeHtml(it.name)}</div>
                 <div class="detail-item-codes">${escapeHtml(it.code || '-')} | ${escapeHtml(it.barcode || '-')}</div>
@@ -1556,6 +1577,11 @@
       }
       renderOrderDetailItems();
       document.getElementById('orderDetailModal').classList.add('open');
+      if (!priceCatalogList.length) {
+        loadProductCatalog(false).then(() => {
+          if (activeDetailOrder === order) renderOrderDetailItems();
+        });
+      }
     }
     function closeOrderDetailModal() {
       closeInlineDetailScanner();
@@ -1797,7 +1823,8 @@
         const name = String(p.name ?? p['ชื่อสินค้า'] ?? '').trim();
         const unit = String(p.unit ?? p['หน่วย'] ?? '').trim();
         const category = normalizeDataCategory(p.category ?? p['หมวดหมู่'] ?? '');
-        const image = String(p.image ?? p.imageUrl ?? p['รูปภาพ'] ?? '').trim();
+        const rawImg = p.image ?? p.imageUrl ?? p.img ?? p.photo ?? p.thumbnail ?? p.pic ?? p['รูปภาพ'] ?? p['ลิงก์รูป'] ?? '';
+        const image = normalizeImageUrl(rawImg);
         const priceNum = Number(String(p.price ?? p['ราคา'] ?? 0).replace(/,/g, ''));
         return { code, barcode, name, unit, category, image, price: Number.isFinite(priceNum) ? priceNum : 0 };
       }).filter(item => item.code || item.name);
@@ -1871,6 +1898,9 @@
       document.getElementById('appShellView').style.display = 'block';
       document.getElementById('activeUserLabel').textContent = userId;
       loadOrders();
+      loadProductCatalog(false).then(() => {
+        if (activeDetailOrder) renderOrderDetailItems();
+      });
       if (refreshIntervalId) clearInterval(refreshIntervalId);
       refreshIntervalId = setInterval(() => { if (currentLoggedInUser) loadOrders(); }, 8000);
     }
@@ -2252,7 +2282,7 @@
         return `
           <div class="price-item-card ${checked ? 'is-checked' : ''} ${modified ? 'is-modified' : ''}" data-row="${escapeHtml(code)}">
             <div class="price-item-top">
-              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="price-item-thumb" loading="lazy">` : '<div class="price-item-thumb"></div>'}
+              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="price-item-thumb" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '<div class="price-item-thumb"></div>'}
               <div class="price-item-meta">
                 <div class="price-item-name">${escapeHtml(item.name || '-')}</div>
                 <div class="price-item-sub">${escapeHtml(code)}</div>
@@ -2368,9 +2398,7 @@
       const oldPrice = Number(item.price || 0);
       const newPrice = Number(num.toFixed(2));
       const ok = await showCenterConfirm(
-        `ต้องการยืนยันรายการอัพเดตราคานี้ใช่หรือไม่?
-${item.name || '-'}
-ราคาเดิม: ฿${oldPrice.toFixed(2)} → ราคาใหม่: ฿${newPrice.toFixed(2)}`,
+        `ต้องการยืนยันรายการอัพเดตราคานี้ใช่หรือไม่?\n${item.name || '-'}\nราคาเดิม: ฿${oldPrice.toFixed(2)} → ราคาใหม่: ฿${newPrice.toFixed(2)}`,
         { title: 'ยืนยันการบันทึกราคา', okText: 'ยืนยัน', cancelText: 'ยกเลิก' }
       );
       if (!ok) return;
