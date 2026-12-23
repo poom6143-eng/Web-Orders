@@ -1053,6 +1053,27 @@
     let activeDetailOrder = null;
     let detailScanQuery = '';
 
+    const BARCODE_FORMATS = window.Html5QrcodeSupportedFormats ? [
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.QR_CODE
+] : undefined;
+
+const SCANNER_CONFIG = {
+  fps: 15,
+  qrbox: (viewfinderWidth, viewfinderHeight) => ({
+    width: Math.min(320, Math.max(200, Math.floor(viewfinderWidth * 0.85))),
+    height: Math.min(130, Math.max(75, Math.floor(viewfinderHeight * 0.55)))
+  }),
+  experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+  ...(BARCODE_FORMATS ? { formatsToSupport: BARCODE_FORMATS } : {})
+};
+
     const memoryStorageFallback = {};
     function safeGetStorage(storage, key) {
       try { return storage.getItem(key); } catch (_) { return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null; }
