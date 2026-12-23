@@ -676,10 +676,39 @@
     .detail-item-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
     .detail-item-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .detail-item-list::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .detail-item-row { position: relative; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #f8fafc; }
+    .detail-section-divider {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 10px;
+      margin-top: 4px;
+    }
+    .detail-item-row { position: relative; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #f8fafc; transition: transform 0.25s ease, opacity 0.25s ease; }
     .detail-item-row.is-scanned { border-color: var(--lotus-green); background: #e6f4f1; }
+    .detail-item-row.is-completed-picked { border-color: #86efac; background: #f0fdf4; opacity: 0.92; }
+    .detail-item-row.is-just-completed { animation: dropToBottomBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.35); }
+    @keyframes dropToBottomBounce {
+      0% { transform: translateY(-10px) scale(0.98); opacity: 0.65; }
+      65% { transform: translateY(4px) scale(1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 0.92; }
+    }
     .detail-item-row.is-cut { border-color: #f87171; background: #fef2f2; opacity: 0.92; }
     .detail-item-row.is-cut .detail-item-name { color: #b91c1c; text-decoration: line-through; }
+    .detail-done-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--lotus-green);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
     .detail-item-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
     .detail-item-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
     .detail-item-name { font-weight: 800; font-size: 14px; line-height: 1.3; color: var(--ink-dark); }
@@ -1110,6 +1139,20 @@
     let activeDetailOrder = null;
     let detailScanQuery = '';
     let scanToastTimer = null;
+    let recentlyCompletedItemIdx = null;
+    let recentlyCompletedTimer = null;
+
+    function markItemJustCompleted(idx) {
+      recentlyCompletedItemIdx = idx;
+      if (recentlyCompletedTimer) clearTimeout(recentlyCompletedTimer);
+      recentlyCompletedTimer = setTimeout(() => {
+        recentlyCompletedItemIdx = null;
+        const listEl = document.getElementById('orderDetailItems');
+        if (listEl) {
+          listEl.querySelectorAll('.is-just-completed').forEach(el => el.classList.remove('is-just-completed'));
+        }
+      }, 900);
+    }
 
     function showDetailScanToast(message, isError = false) {
       const el = document.getElementById('detailScanToast');
@@ -1433,26 +1476,52 @@
           code.toLowerCase().includes(q) ||
           barcode.toLowerCase().includes(q)
         ));
-        return { idx, name, code, barcode, image, qty, pickedQty, cutQty: isCut ? qty : cutQty, unit: it.unit || 'ชิ้น', price, lineTotal, matched, isCut };
+        const isPickedDone = !isCut && pickedQty >= qty;
+        const rank = isCut ? 2 : (isPickedDone ? 1 : 0);
+        return { idx, name, code, barcode, image, qty, pickedQty, cutQty: isCut ? qty : cutQty, unit: it.unit || 'ชิ้น', price, lineTotal, matched, isCut, isPickedDone, rank };
       });
 
-      const filtered = q ? enriched.filter(i => i.matched) : enriched;
+      const filtered = (q ? enriched.filter(i => i.matched) : enriched).slice().sort((a, b) => {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return a.idx - b.idx;
+      });
+
       if (!filtered.length) {
         listEl.innerHTML = rawItems.length
           ? '<div class="empty-box" style="padding:18px;">ไม่พบสินค้าที่ตรงกับบาร์โค้ด/คำค้นหา</div>'
           : '<div class="empty-box" style="padding:18px;">ไม่มีรายการสินค้าแนบในออร์เดอร์นี้</div>';
       } else {
-        listEl.innerHTML = filtered.map(it => {
-          const isPickedDone = !it.isCut && it.pickedQty >= it.qty;
+        let renderedDoneHeader = false;
+        let renderedCutHeader = false;
+        const htmlParts = [];
+
+        filtered.forEach(it => {
+          if (!isCompletedView && it.rank === 1 && !renderedDoneHeader) {
+            renderedDoneHeader = true;
+            htmlParts.push('<div class="detail-section-divider">หยิบครบแล้ว (เลื่อนลงด้านล่าง)</div>');
+          } else if (!isCompletedView && it.rank === 2 && !renderedCutHeader) {
+            renderedCutHeader = true;
+            htmlParts.push('<div class="detail-section-divider">รายการที่ถูกตัด</div>');
+          }
+
+          const justCompleted = !isCompletedView && it.isPickedDone && recentlyCompletedItemIdx === it.idx;
+          const rowClasses = [
+            'detail-item-row',
+            it.isCut ? 'is-cut' : (it.isPickedDone ? 'is-completed-picked' : (it.matched ? 'is-scanned' : '')),
+            justCompleted ? 'is-just-completed' : ''
+          ].filter(Boolean).join(' ');
+
           const thumbHtml = it.image
             ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" class="detail-item-thumb" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="detail-item-thumb-placeholder" style="display:none;">ไม่มีรูป</div>`
             : '<div class="detail-item-thumb-placeholder">ไม่มีรูป</div>';
-          return `
-          <div class="detail-item-row ${it.isCut ? 'is-cut' : (it.matched ? 'is-scanned' : '')}">
+          const doneBadge = (!isCompletedView && it.isPickedDone) ? '<span class="detail-done-badge">ครบแล้ว</span>' : '';
+
+          htmlParts.push(`
+          <div class="${rowClasses}">
             <div class="detail-item-top">
               ${thumbHtml}
               <div class="detail-item-info">
-                <div class="detail-item-name">${escapeHtml(it.name)}</div>
+                <div class="detail-item-name">${escapeHtml(it.name)}${doneBadge}</div>
                 <div class="detail-item-codes">${escapeHtml(it.code || '-')} | ${escapeHtml(it.barcode || '-')}</div>
                 <div class="detail-item-prices">฿${it.price.toFixed(2)} / ${escapeHtml(it.unit)} | ฿${it.lineTotal.toFixed(2)}</div>
               </div>
@@ -1471,13 +1540,14 @@
                   <input type="number" min="0" max="${it.qty}" step="any" class="detail-qty-input" aria-label="จำนวนที่หยิบได้" value="${it.pickedQty}" onchange="setDetailItemPickedQty(${it.idx}, this.value)">
                   <button type="button" class="detail-step-btn" title="ลดจำนวน" aria-label="ลดจำนวน" onclick="stepDetailItemPickedQty(${it.idx}, -1)">−</button>
                 </div>
-                <button type="button" class="detail-action-icon-btn check-btn ${isPickedDone ? 'is-checked' : ''}" title="ยืนยันหยิบสินค้า" aria-label="ยืนยันหยิบสินค้า" onclick="confirmDetailItemPicked(${it.idx})">✓</button>
+                <button type="button" class="detail-action-icon-btn check-btn ${it.isPickedDone ? 'is-checked' : ''}" title="ยืนยันหยิบสินค้า" aria-label="ยืนยันหยิบสินค้า" onclick="confirmDetailItemPicked(${it.idx})">✓</button>
                 <button type="button" class="detail-action-icon-btn cut-btn ${it.isCut ? 'is-active' : ''}" title="${it.isCut ? 'คืนรายการสินค้า' : 'ตัดสินค้า'}" aria-label="${it.isCut ? 'คืนรายการสินค้า' : 'ตัดสินค้า'}" onclick="removeDetailOrderItem(${it.idx})">${it.isCut ? '↺' : '✕'}</button>
               </div>`}
             </div>
           </div>
-        `;
-        }).join('');
+        `);
+        });
+        listEl.innerHTML = htmlParts.join('');
       }
 
       const hasAnyCut = rawItems.some(it => it && it._isCut);
@@ -1526,6 +1596,7 @@
       if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
       const target = arr[idx];
       const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
+      const prevPicked = Number(target.pickedQty ?? target.picked ?? target['จำนวนหยิบ'] ?? 0) || 0;
       const val = Math.max(0, Math.min(orderedQty, Number(rawVal) || 0));
       target.pickedQty = val;
       target.picked = val;
@@ -1533,6 +1604,9 @@
       target.cutQty = cutVal;
       target.cut = cutVal;
       target._isCut = val === 0 && cutVal >= orderedQty;
+      if (val >= orderedQty && prevPicked < orderedQty) {
+        markItemJustCompleted(idx);
+      }
       playTickSound();
       renderOrderDetailItems();
     }
@@ -1553,6 +1627,7 @@
       } else {
         target.pickedQty = orderedQty;
         target.picked = orderedQty;
+        markItemJustCompleted(idx);
       }
       playTickSound();
       renderOrderDetailItems();
@@ -1650,6 +1725,7 @@
       const isCompletedView = activeTab === 'completed' || activeTab === 'pickHistory' || isOrderCompleted(order) || isOrderInPickHistory(order);
       applySavedDraftToOrder(order);
       activeDetailOrder = order;
+      recentlyCompletedItemIdx = null;
       detailScanQuery = '';
       lastScannedCode = '';
       lastScannedAt = 0;
@@ -1796,6 +1872,7 @@
     function closeOrderDetailModal() {
       closeInlineDetailScanner();
       activeDetailOrder = null;
+      recentlyCompletedItemIdx = null;
       detailScanQuery = '';
       lastScannedCode = '';
       lastScannedAt = 0;
@@ -1884,9 +1961,15 @@
           target.cut = nextCut;
 
           const itemName = target.name || target.productName || target['ชื่อสินค้า'] || code;
-          const msg = currentPicked >= orderedQty
-            ? `${itemName} ครบแล้ว (${orderedQty}/${orderedQty})`
-            : `สแกน ${itemName} → นับ ${nextPicked}/${orderedQty}`;
+          const justCompleted = nextPicked >= orderedQty && currentPicked < orderedQty;
+          if (justCompleted) {
+            markItemJustCompleted(matchIdx);
+          }
+          const msg = justCompleted
+            ? `${itemName} ครบแล้ว (${orderedQty}/${orderedQty}) — เลื่อนลงด้านล่าง`
+            : (currentPicked >= orderedQty
+                ? `${itemName} ครบแล้ว (${orderedQty}/${orderedQty})`
+                : `สแกน ${itemName} → นับ ${nextPicked}/${orderedQty}`);
           showDetailScanToast(msg, false);
           const modalStatus = document.getElementById('barcodeScannerStatus');
           if (document.getElementById('barcodeScanModal')?.classList.contains('open') && modalStatus) {
