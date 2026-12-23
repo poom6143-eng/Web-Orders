@@ -1088,6 +1088,7 @@
     const LOCAL_ORDER_COURIER_KEY = 'orders_web_selected_courier_by_order_v1';
     const LOCAL_PENDING_SYNC_KEY = 'orders_web_pending_sync_v1';
     const LOCAL_PICK_DRAFT_KEY = 'orders_web_pick_drafts_v1';
+    const OPTIMISTIC_STATUS_TTL_MS = 12000;
     const BATCH_LIMIT = 100;
     const UNIT_OPTIONS = ['ชิ้น', 'แพ็ค', 'ขวด', 'ถุง', 'กล่อง', 'ลัง', 'กก.'];
     const CATEGORY_OPTIONS = ['เครื่องปรุง', 'น้ำมันพืช', 'น้ำตาล', 'น้ำอัดลม', 'น้ำหวาน', 'น้ำดื่ม', 'ขนม', 'บะหมี่กึ่งสำเร็จรูป', 'อาหารสด หมู', 'อาหารสด ไก่', 'เบเกอรี่', 'เหล้า', 'ของใช้'];
@@ -1117,6 +1118,7 @@
     let activeModalResolver = null;
     let isHandlingHistoryPop = false;
     let pushedSubViewState = false;
+    const optimisticStatusMap = new Map();
 
     let priceCatalogList = [];
     let priceDraftEdits = {};
@@ -1137,6 +1139,24 @@
     let scanToastTimer = null;
     let recentlyCompletedItemIdx = null;
     let recentlyCompletedTimer = null;
+
+    function setOptimisticOrderStatus(orderId, status) {
+      const oid = String(orderId || '').trim();
+      if (!oid) return;
+      optimisticStatusMap.set(oid, { status, expiresAt: Date.now() + OPTIMISTIC_STATUS_TTL_MS });
+    }
+
+    function applyOptimisticOrderStatus(order) {
+      if (!order || !order.orderId) return order;
+      const oid = String(order.orderId).trim();
+      const entry = optimisticStatusMap.get(oid);
+      if (!entry) return order;
+      if (Date.now() > entry.expiresAt) {
+        optimisticStatusMap.delete(oid);
+        return order;
+      }
+      return { ...order, status: entry.status };
+    }
 
     function markItemJustCompleted(idx) {
       recentlyCompletedItemIdx = idx;
@@ -1691,6 +1711,7 @@
       );
       if (!ok) return;
       if (order) order.status = 'ยกเลิก';
+      setOptimisticOrderStatus(oid, 'ยกเลิก');
       selectedOrderIds.delete(oid);
       const map = getPickDraftMap();
       if (map[oid]) {
@@ -1698,11 +1719,11 @@
         safeSetStorage(localStorage, LOCAL_PICK_DRAFT_KEY, JSON.stringify(map));
       }
       playBeep(true);
-      await pushOrderStatusUpdate(oid, 'ยกเลิก');
       if (activeDetailOrder && String(activeDetailOrder.orderId) === oid) {
         closeOrderDetailModal();
       }
       renderScreen();
+      pushOrderStatusUpdate(oid, 'ยกเลิก');
     }
 
     async function cancelActiveDetailOrder() {
@@ -1717,15 +1738,16 @@
       const oid = String(activeDetailOrder.orderId || '').trim();
       if (!oid) return;
       activeDetailOrder.status = 'จัดสินค้าเรียบร้อย';
+      setOptimisticOrderStatus(oid, 'จัดสินค้าเรียบร้อย');
       const map = getPickDraftMap();
       if (map[oid]) {
         delete map[oid];
         safeSetStorage(localStorage, LOCAL_PICK_DRAFT_KEY, JSON.stringify(map));
       }
       playBeep(true);
-      await pushOrderStatusUpdate(oid, 'จัดสินค้าเรียบร้อย');
       closeOrderDetailModal();
       renderScreen();
+      pushOrderStatusUpdate(oid, 'จัดสินค้าเรียบร้อย');
     }
 
     function openOrderDetailModal(orderId) {
@@ -1874,12 +1896,14 @@
       syncOrderBarcodesFromCatalog(order);
       renderOrderDetailItems();
       document.getElementById('orderDetailModal').classList.add('open');
-      loadProductCatalog(true).then(() => {
-        if (activeDetailOrder === order) {
-          syncOrderBarcodesFromCatalog(order);
-          renderOrderDetailItems();
-        }
-      });
+      if (!priceCatalogList.length) {
+        loadProductCatalog(true).then(() => {
+          if (activeDetailOrder === order) {
+            syncOrderBarcodesFromCatalog(order);
+            renderOrderDetailItems();
+          }
+        });
+      }
     }
     function closeOrderDetailModal() {
       closeInlineDetailScanner();
@@ -2104,23 +2128,27 @@
         try {
           const body = item.type === 'priceUpdates'
             ? { action: 'updateProductPrices', updatedBy: currentLoggedInUser || '', updates: item.payload }
-            : { action: 'updateOrderStatus', orderId: item.payload?.orderId, status: item.payload?.status, updatedBy: currentLoggedInUser || '' };
-          await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+            : { action: 'updateOrderStatus', orderId: item.payload?.orderId, status: item.payload?.status, updatedBy: currentLoggedInUser || '', ...(item.payload?.extraPayload || {}) };
+          await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
         } catch (_) { failed.push(item); }
       }
       if (failed.length) safeSetStorage(localStorage, LOCAL_PENDING_SYNC_KEY, JSON.stringify(failed));
       else safeRemoveStorage(localStorage, LOCAL_PENDING_SYNC_KEY);
     }
 
-    async function pushOrderStatusUpdate(orderId, status, extraPayload = {}) {
+    function pushOrderStatusUpdate(orderId, status, extraPayload = {}) {
       const oid = String(orderId || '').trim();
-      if (!oid) return;
+      if (!oid) return Promise.resolve();
       const payload = { action: 'updateOrderStatus', orderId: oid, status, updatedBy: currentLoggedInUser || '', ...extraPayload };
-      try {
-        await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-      } catch (_) {
-        enqueuePendingSync('orderStatus', { orderId: oid, status });
-      }
+      return fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {
+        enqueuePendingSync('orderStatus', { orderId: oid, status, extraPayload });
+      });
     }
 
     function fetchJsonpUrl(url) {
@@ -2175,7 +2203,8 @@
         const stored = getStoredOrderCouriers();
         const normalizedOrders = rawList.filter(o => o && o.orderId).map(o => {
           const phone = stored[String(o.orderId).trim()];
-          return phone ? { ...o, carrierPhone: phone, courierPhone: phone } : o;
+          const merged = phone ? { ...o, carrierPhone: phone, courierPhone: phone } : o;
+          return applyOptimisticOrderStatus(merged);
         });
         allOrders = normalizedOrders;
         pickHistoryOrders = normalizedOrders.filter(isOrderInPickHistory);
@@ -2290,11 +2319,24 @@
     }
     async function deliverSelectedHistoryOrders() {
       if (!selectedCourierValue) { await showCenterAlert('กรุณาเลือกเบอร์ขนส่งก่อนกดจัดส่ง', { danger: true }); return; }
-      for (const oid of Array.from(selectedOrderIds)) {
-        await pushOrderStatusUpdate(oid, 'จัดส่ง', { carrierPhone: selectedCourierValue, courierPhone: selectedCourierValue });
-      }
+      const idsToDeliver = Array.from(selectedOrderIds);
+      const courierPhone = selectedCourierValue;
+      idsToDeliver.forEach(oid => {
+        const order = allOrders.find(o => String(o.orderId) === oid);
+        if (order) {
+          order.status = 'จัดส่ง';
+          order.carrierPhone = courierPhone;
+          order.courierPhone = courierPhone;
+        }
+        setOptimisticOrderStatus(oid, 'จัดส่ง');
+        setStoredOrderCourier(oid, courierPhone);
+      });
       selectedOrderIds.clear();
+      playBeep(true);
       renderScreen();
+      idsToDeliver.forEach(oid => {
+        pushOrderStatusUpdate(oid, 'จัดส่ง', { carrierPhone: courierPhone, courierPhone: courierPhone });
+      });
     }
 
     function renderScreen(options = {}) {
@@ -2487,7 +2529,7 @@
       isSavingProduct = true; renderAddProductPanel();
       try {
         for (let i = 0; i < validItems.length; i += 25) {
-          await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addProductsBatch', items: validItems.slice(i, i + 25) }) });
+          await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addProductsBatch', items: validItems.slice(i, i + 25) }) });
         }
         playBeep(true);
         batchRows = createEmptyBatchRows(1);
@@ -2688,17 +2730,21 @@
         if (btn) { btn.disabled = false; btn.classList.remove('is-syncing'); }
       }
     }
-    async function sendPriceUpdatesToSheet(updates) {
-      if (!updates.length) return;
-      try {
-        await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateProductPrices', updatedBy: currentLoggedInUser || '', updates }) });
-      } catch (_) {
-        enqueuePendingSync('priceUpdates', updates);
-      }
+    function sendPriceUpdatesToSheet(updates) {
+      if (!updates.length) return Promise.resolve();
       updates.forEach(u => {
         const item = priceCatalogList.find(p => String(p.code).trim() === u.code);
         if (item) item.price = u.newPrice;
         delete priceDraftEdits[u.code];
+      });
+      return fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'updateProductPrices', updatedBy: currentLoggedInUser || '', updates })
+      }).catch(() => {
+        enqueuePendingSync('priceUpdates', updates);
       });
     }
     async function saveSinglePriceRow(code, rawValue, btnEl) {
@@ -2715,7 +2761,7 @@
       if (!ok) return;
       if (btnEl) btnEl.disabled = true;
       try {
-        await sendPriceUpdatesToSheet([{ code, barcode: item.barcode || '', name: item.name || '', oldPrice, newPrice }]);
+        sendPriceUpdatesToSheet([{ code, barcode: item.barcode || '', name: item.name || '', oldPrice, newPrice }]);
         playBeep(true);
         showPriceFeedback('อัพเดตราคา 1 รายการ', true);
         renderUpdatePriceRows();
@@ -2733,9 +2779,9 @@
       isSavingPrices = true;
       updatePriceSummaryUI();
       try {
-        await sendPriceUpdatesToSheet(updates);
+        sendPriceUpdatesToSheet(updates);
         playBeep(true);
-        showPriceFeedback(`อัพเดตราคา ${updates.length} รายการ`, true);
+        showPriceFeedback(`อัพเดตราคา ${updates.length} รายการ `, true);
         renderUpdatePriceRows();
       } finally { isSavingPrices = false; updatePriceSummaryUI(); }
     }
