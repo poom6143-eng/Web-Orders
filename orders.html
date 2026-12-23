@@ -1734,7 +1734,7 @@
           const active = selectedCourierValue === c.phone;
           return '<button type="button" class="courier-popover-option ' + (active ? 'is-selected' : '') + '" role="option" aria-selected="' + (active ? 'true' : 'false') + '" onclick="handleCourierSelectChange(\'' + escapeHtml(c.phone) + '\')">' +
             '<span class="courier-opt-left">' +
-              '<span class="courier-opt-name">ขนส่ง ' + escapeHtml(c.name) + '</span>' +
+              '<span class="courier-opt-name"> ' + escapeHtml(c.name) + '</span>' +
               '<span class="courier-opt-phone">' + escapeHtml(c.phone) + '</span>' +
             '</span>' +
             (active ? '<span class="courier-opt-check">✓</span>' : '') +
