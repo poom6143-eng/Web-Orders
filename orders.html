@@ -1054,25 +1054,32 @@
     let detailScanQuery = '';
 
     const BARCODE_FORMATS = window.Html5QrcodeSupportedFormats ? [
-  Html5QrcodeSupportedFormats.EAN_13,
-  Html5QrcodeSupportedFormats.EAN_8,
-  Html5QrcodeSupportedFormats.UPC_A,
-  Html5QrcodeSupportedFormats.UPC_E,
-  Html5QrcodeSupportedFormats.CODE_128,
-  Html5QrcodeSupportedFormats.CODE_39,
-  Html5QrcodeSupportedFormats.ITF,
-  Html5QrcodeSupportedFormats.QR_CODE
-] : undefined;
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.ITF,
+      Html5QrcodeSupportedFormats.QR_CODE
+    ] : undefined;
 
-const SCANNER_CONFIG = {
-  fps: 15,
-  qrbox: (viewfinderWidth, viewfinderHeight) => ({
-    width: Math.min(320, Math.max(200, Math.floor(viewfinderWidth * 0.85))),
-    height: Math.min(130, Math.max(75, Math.floor(viewfinderHeight * 0.55)))
-  }),
-  experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-  ...(BARCODE_FORMATS ? { formatsToSupport: BARCODE_FORMATS } : {})
-};
+    const SCANNER_CONFIG = {
+      fps: 15,
+      disableFlip: false,
+      videoConstraints: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    };
+
+    function createBarcodeScannerInstance(elementId) {
+      const opts = {};
+      if (BARCODE_FORMATS) opts.formatsToSupport = BARCODE_FORMATS;
+      opts.experimentalFeatures = { useBarCodeDetectorIfSupported: true };
+      return new Html5Qrcode(elementId, opts);
+    }
 
     const memoryStorageFallback = {};
     function safeGetStorage(storage, key) {
@@ -1643,11 +1650,11 @@ const SCANNER_CONFIG = {
         return;
       }
       try {
-        detailInlineQrScanner = new Html5Qrcode('detailInlineScannerReader');
+        detailInlineQrScanner = createBarcodeScannerInstance('detailInlineScannerReader');
         statusEl.textContent = 'กำลังสแกน... หันกล้องไปที่บาร์โค้ด';
         await detailInlineQrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 150, height: 34 } },
+          SCANNER_CONFIG,
           async (decodedText) => {
             playBeep(true);
             await closeInlineDetailScanner();
@@ -1681,11 +1688,11 @@ const SCANNER_CONFIG = {
         return;
       }
       try {
-        html5QrScanner = new Html5Qrcode('barcodeScannerReader');
+        html5QrScanner = createBarcodeScannerInstance('barcodeScannerReader');
         statusEl.textContent = 'กำลังสแกน... หันกล้องไปที่บาร์โค้ดหรือ QR Code';
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 160, height: 40 } },
+          SCANNER_CONFIG,
           (decodedText) => {
             playBeep(true);
             applyScannedCode(decodedText);
