@@ -313,7 +313,6 @@
     .main-nav-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.45; }
     .main-nav-tab.active .main-nav-dot { background: var(--lotus-green); opacity: 1; }
     .badge-count { background: var(--danger); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 11.5px; line-height: 20px; font-weight: 800; display: inline-block; text-align: center; box-shadow: 0 1px 3px rgba(217, 45, 32, 0.35); }
-    .tab-num-red { color: var(--danger); font-weight: 800; }
 
     .user-bar { background: #fff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; }
     .user-bar-actions { display: flex; align-items: center; gap: 6px; width: 100%; }
@@ -551,10 +550,7 @@
     #updatePricePageView .price-category-option.is-selected { background: var(--lotus-green); color: #ffffff; font-weight: 700; }
     #updatePricePageView .price-bulk-card { background: transparent; border: none; border-radius: 0; padding: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
     #updatePricePageView .price-select-all { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-    #updatePricePageView .price-select-all strong { display: block; font-size: 13px; }
-    #updatePricePageView .price-select-all small { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
     #updatePricePageView .price-bulk-controls { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    #updatePricePageView .price-step-btn { width: 32px; height: 34px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; }
     #updatePricePageView .price-step-input { width: 52px; height: 34px; border: 1.5px solid #cbd5e1; border-radius: 8px; text-align: center; font-size: 13.5px; font-weight: 800; padding: 0 2px; }
     #updatePricePageView .price-apply-btn { height: 34px; padding: 0 12px; border: none; border-radius: 8px; background: #2563eb; color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     #updatePricePageView .price-clear-btn { height: 34px; padding: 0 10px; border: 1.5px solid #fecaca; border-radius: 8px; background: #fef2f2; color: var(--danger); font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -573,7 +569,7 @@
     #updatePricePageView .price-check-box.is-checked { border-color: var(--lotus-green); background: var(--lotus-green); }
     #updatePricePageView .price-item-bottom { display: flex; align-items: center; gap: 8px; padding-left: 72px; }
     #updatePricePageView .price-new-input-wrap { flex: 1; min-width: 90px; display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 0 9px; height: 38px; background: #ffffff; }
-    #updatePricePageView .price-new-input, #updatePricePageView .price-row-input { width: 100%; border: none; outline: none; font-size: 15px; font-weight: 800; background: transparent; }
+    #updatePricePageView .price-row-input { width: 100%; border: none; outline: none; font-size: 15px; font-weight: 800; background: transparent; }
     #updatePricePageView .price-edit-focus-btn { width: 36px; height: 38px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; cursor: pointer; }
     #updatePricePageView .price-row-save-btn { width: 38px; height: 38px; padding: 0; border: none; border-radius: 9px; background: #2563eb; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #updatePricePageView .price-footer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #e2e8f0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -1434,6 +1430,23 @@
       });
     }
 
+    function syncOrderBarcodesFromCatalog(order) {
+      if (!order || !priceCatalogList.length) return;
+      const arr = Array.isArray(order.items) ? order.items : (Array.isArray(order.products) ? order.products : []);
+      arr.forEach((it) => {
+        if (!it) return;
+        const code = String(it.code || it.productCode || '').trim().toLowerCase();
+        const barcode = String(it.barcode || it['เลขบาร์โค้ด'] || '').trim();
+        const match = priceCatalogList.find(p =>
+          (code && String(p.code || '').trim().toLowerCase() === code) ||
+          (barcode && String(p.barcode || '').trim() === barcode)
+        );
+        if (match && match.barcode) {
+          it.barcode = String(match.barcode).trim();
+        }
+      });
+    }
+
     function renderOrderDetailItems() {
       const order = activeDetailOrder;
       const listEl = document.getElementById('orderDetailItems');
@@ -1465,6 +1478,7 @@
           (code && String(p.code || '').trim().toLowerCase() === code.toLowerCase()) ||
           (barcode && String(p.barcode || '').trim() === barcode)
         );
+        const effectiveBarcode = (catalogMatch && catalogMatch.barcode) ? String(catalogMatch.barcode).trim() : barcode;
         const rawImage =
           it.image ?? it.imageUrl ?? it.img ?? it.photo ?? it.thumbnail ?? it.pic ??
           it['รูปภาพ'] ?? it['ลิงก์รูป'] ??
@@ -1474,11 +1488,12 @@
         const matched = Boolean(q && (
           name.toLowerCase().includes(q) ||
           code.toLowerCase().includes(q) ||
+          effectiveBarcode.toLowerCase().includes(q) ||
           barcode.toLowerCase().includes(q)
         ));
         const isPickedDone = !isCut && pickedQty >= qty;
         const rank = isCut ? 2 : (isPickedDone ? 1 : 0);
-        return { idx, name, code, barcode, image, qty, pickedQty, cutQty: isCut ? qty : cutQty, unit: it.unit || 'ชิ้น', price, lineTotal, matched, isCut, isPickedDone, rank };
+        return { idx, name, code, barcode: effectiveBarcode, image, qty, pickedQty, cutQty: isCut ? qty : cutQty, unit: it.unit || 'ชิ้น', price, lineTotal, matched, isCut, isPickedDone, rank };
       });
 
       const filtered = (q ? enriched.filter(i => i.matched) : enriched).slice().sort((a, b) => {
@@ -1560,11 +1575,6 @@
         confirmBtn.disabled = !allDone;
         confirmBtn.classList.toggle('is-ready', allDone);
       }
-    }
-
-    function filterOrderDetailItems(val) {
-      detailScanQuery = String(val || '');
-      renderOrderDetailItems();
     }
 
     function removeDetailOrderItem(idx) {
@@ -1861,13 +1871,15 @@
           `<div><span class="lbl">ประเภทการรับสินค้า :</span> ${escapeHtml(receiveType)}</div>` +
           `<div><span class="lbl">หมายเหตุ :</span> ${escapeHtml(note)}</div>`;
       }
+      syncOrderBarcodesFromCatalog(order);
       renderOrderDetailItems();
       document.getElementById('orderDetailModal').classList.add('open');
-      if (!priceCatalogList.length) {
-        loadProductCatalog(false).then(() => {
-          if (activeDetailOrder === order) renderOrderDetailItems();
-        });
-      }
+      loadProductCatalog(true).then(() => {
+        if (activeDetailOrder === order) {
+          syncOrderBarcodesFromCatalog(order);
+          renderOrderDetailItems();
+        }
+      });
     }
     function closeOrderDetailModal() {
       closeInlineDetailScanner();
@@ -1942,14 +1954,23 @@
       if (shouldIncrement && activeDetailOrder) {
         const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : (Array.isArray(activeDetailOrder.products) ? activeDetailOrder.products : []);
         const needle = code.toLowerCase();
+        const catalogHits = priceCatalogList.filter(p =>
+          String(p.barcode || '').trim().toLowerCase() === needle ||
+          String(p.code || '').trim().toLowerCase() === needle
+        );
+        const matchedCodes = new Set(catalogHits.map(p => String(p.code || '').trim().toLowerCase()).filter(Boolean));
+
         const matchIdx = arr.findIndex((it) => {
           const bc = String(it.barcode || it['เลขบาร์โค้ด'] || '').trim().toLowerCase();
           const pc = String(it.code || it.productCode || '').trim().toLowerCase();
-          return (bc && bc === needle) || (pc && pc === needle);
+          return (bc && bc === needle) || (pc && pc === needle) || (pc && matchedCodes.has(pc));
         });
 
         if (matchIdx >= 0) {
           const target = arr[matchIdx];
+          const catalogBarcode = catalogHits.find(p => String(p.code || '').trim().toLowerCase() === String(target.code || target.productCode || '').trim().toLowerCase())?.barcode || catalogHits[0]?.barcode;
+          if (catalogBarcode) target.barcode = String(catalogBarcode).trim();
+
           const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
           const currentPicked = Number(target.pickedQty ?? target.picked ?? target['จำนวนหยิบ'] ?? 0) || 0;
           const nextPicked = Math.min(orderedQty, currentPicked + 1);
@@ -2118,7 +2139,7 @@
     function mapRawProductList(rawData) {
       return rawData.map(p => {
         const code = String(p.code ?? p.productCode ?? p['รหัสสินค้า'] ?? '').trim();
-        const rawBc = String(p.barcode ?? p['เลขบาร์โค้ด'] ?? '').trim();
+        const rawBc = String(p.barcode ?? p['เลขบาร์โค้ด'] ?? p['บาร์โค้ด'] ?? '').trim();
         const barcode = rawBc && rawBc !== '-' ? rawBc : '';
         const name = String(p.name ?? p['ชื่อสินค้า'] ?? '').trim();
         const unit = String(p.unit ?? p['หน่วย'] ?? '').trim();
@@ -2133,8 +2154,8 @@
     async function loadProductCatalog(forceRefresh = false) {
       try {
         let json;
-        try { json = await (await fetch(`${APPS_SCRIPT_URL}?action=getProducts&_t=${Date.now()}`)).json(); }
-        catch (_) { json = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getProducts`); }
+        try { json = await (await fetch(`${APPS_SCRIPT_URL}?action=getProducts&noCache=1&_t=${Date.now()}`)).json(); }
+        catch (_) { json = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getProducts&noCache=1`); }
         const raw = Array.isArray(json) ? json : (Array.isArray(json?.products) ? json.products : []);
         const mapped = mapRawProductList(raw);
         if (forceRefresh || priceCatalogList.length === 0) priceCatalogList = mapped;
@@ -2148,8 +2169,8 @@
       if (btn) btn.disabled = true;
       try {
         let data;
-        try { data = await (await fetch(`${APPS_SCRIPT_URL}?action=getOrders&_t=${Date.now()}`)).json(); }
-        catch (_) { data = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getOrders`); }
+        try { data = await (await fetch(`${APPS_SCRIPT_URL}?action=getOrders&noCache=1&_t=${Date.now()}`)).json(); }
+        catch (_) { data = await fetchJsonpUrl(`${APPS_SCRIPT_URL}?action=getOrders&noCache=1`); }
         const rawList = Array.isArray(data) ? data : (Array.isArray(data?.orders) ? data.orders : []);
         const stored = getStoredOrderCouriers();
         const normalizedOrders = rawList.filter(o => o && o.orderId).map(o => {
@@ -2173,6 +2194,10 @@
       try {
         await replayPendingSyncQueue();
         await Promise.all([loadProductCatalog(true), loadOrders()]);
+        if (activeDetailOrder) {
+          syncOrderBarcodesFromCatalog(activeDetailOrder);
+          renderOrderDetailItems();
+        }
         playBeep(true);
       } finally {
         if (btn) { btn.disabled = false; btn.classList.remove('is-syncing'); }
@@ -2198,8 +2223,11 @@
       document.getElementById('appShellView').style.display = 'block';
       document.getElementById('activeUserLabel').textContent = userId;
       loadOrders();
-      loadProductCatalog(false).then(() => {
-        if (activeDetailOrder) renderOrderDetailItems();
+      loadProductCatalog(true).then(() => {
+        if (activeDetailOrder) {
+          syncOrderBarcodesFromCatalog(activeDetailOrder);
+          renderOrderDetailItems();
+        }
       });
       if (refreshIntervalId) clearInterval(refreshIntervalId);
       refreshIntervalId = setInterval(() => { if (currentLoggedInUser) loadOrders(); }, 8000);
@@ -2617,11 +2645,6 @@
       });
       playTickSound(); renderUpdatePriceRows();
     }
-    function stepBulkPriceDelta(step) {
-      const inp = document.getElementById('bulkPriceDeltaInput');
-      if (!inp) return;
-      inp.value = String((Number(inp.value) || 0) + step);
-    }
     async function applyBulkPriceDelta() {
       if (!priceSelectedCodes.size) {
         playBeep(false);
@@ -2638,18 +2661,6 @@
         priceDraftEdits[code] = Math.max(0, Number((base + delta).toFixed(2)));
       });
       playTickSound(); renderUpdatePriceRows();
-    }
-    async function cancelPriceUpdateEdits() {
-      const hasEdits = Object.keys(priceDraftEdits).length > 0 || priceSelectedCodes.size > 0;
-      if (hasEdits) {
-        const ok = await showCenterConfirm('ยกเลิกราคาที่แก้ไขและรายการที่เลือกทั้งหมดใช่หรือไม่?', { danger: false, okText: 'ยืนยันยกเลิก', cancelText: 'ทำต่อ' });
-        if (!ok) return;
-      }
-      priceDraftEdits = {};
-      priceSelectedCodes.clear();
-      showPriceFeedback('');
-      playTickSound();
-      renderUpdatePriceRows();
     }
     async function clearPriceUpdateWork(opts = {}) {
       if (opts.confirmFirst && (Object.keys(priceDraftEdits).length || priceSelectedCodes.size)) {
