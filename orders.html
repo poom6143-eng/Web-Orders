@@ -636,7 +636,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin: 10px 0 8px;
+      margin: 10px 0 6px;
       background: #f0fdf9;
       border: 1.5px solid var(--lotus-green);
       border-radius: 10px;
@@ -655,41 +655,31 @@
       outline: none;
     }
     .detail-scan-input:focus { border-color: var(--lotus-green); }
-    .detail-item-list { flex: 1 1 auto; min-height: 120px; max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+    .detail-scan-toast {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #e6f4f1;
+      color: var(--lotus-green-dark);
+      border: 1px solid #a7dfd2;
+      display: none;
+    }
+    .detail-scan-toast.is-err {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .detail-item-list { flex: 1 1 auto; min-height: 120px; max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; }
     .detail-item-list::-webkit-scrollbar { width: 5px; }
     .detail-item-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
     .detail-item-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .detail-item-list::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .detail-item-row { position: relative; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #f8fafc; }
-    .detail-remove-corner-btn {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 44px;
-      height: 44px;
-      border: none;
-      padding: 0;
-      background: var(--danger);
-      clip-path: polygon(100% 0, 0 0, 100% 100%);
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      z-index: 2;
-    }
-    .detail-remove-corner-btn span {
-      font-size: 14px;
-      font-weight: 900;
-      line-height: 1;
-      padding: 5px 7px 0 0;
-    }
-    .detail-remove-corner-btn:hover { background: #b91c1c; }
     .detail-item-row.is-scanned { border-color: var(--lotus-green); background: #e6f4f1; }
     .detail-item-row.is-cut { border-color: #f87171; background: #fef2f2; opacity: 0.92; }
     .detail-item-row.is-cut .detail-item-name { color: #b91c1c; text-decoration: line-through; }
-    .detail-item-row.is-cut .detail-remove-corner-btn { background: var(--lotus-green); }
-    .detail-item-row.is-cut .detail-remove-corner-btn:hover { background: var(--lotus-green-dark); }
     .detail-item-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
     .detail-item-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
     .detail-item-name { font-weight: 800; font-size: 14px; line-height: 1.3; color: var(--ink-dark); }
@@ -748,7 +738,6 @@
     .detail-qty-cut { color: var(--danger); }
     .detail-total-bar { display: flex; justify-content: space-between; font-weight: 800; font-size: 14.5px; padding: 8px 0 12px; border-top: 1.5px solid var(--border-soft); }
 
-    /* ===== Universal Mobile Barcode Scanner Viewport ===== */
     .scanner-reader-box {
       position: relative;
       width: 100%;
@@ -805,14 +794,12 @@
       object-fit: cover !important;
       display: block;
     }
-    /* กรอบเล็งกลางจอ */
     .scan-reticle {
       position: absolute;
       inset: 14% 10%;
       pointer-events: none;
       z-index: 4;
     }
-    /* มุมโฟกัสทั้ง 4 มุม */
     .scan-corner {
       position: absolute;
       width: 24px;
@@ -824,7 +811,6 @@
     .scan-corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; }
     .scan-corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
     .scan-corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
-    /* เส้นเลเซอร์สีแดงโฟกัส */
     .scan-laser {
       position: absolute;
       left: 4%;
@@ -867,7 +853,7 @@
         </div>
       </div>
       <div class="detail-scan-bar" id="orderDetailScanBar">
-        <input type="text" id="detailScanInput" class="detail-scan-input" placeholder="สแกนหรือกรอกบาร์โค้ด / รหัสสินค้าในการ์ดสินค้า..." oninput="filterOrderDetailItems(this.value)">
+        <input type="text" id="detailScanInput" class="detail-scan-input" placeholder="สแกนบาร์โค้ดเพื่อบวกจำนวนทีละ 1..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyScannedCode(this.value, { increment: true, clearAfter: true }); }">
         <button type="button" class="order-scan-btn" onclick="openBarcodeScanner('detailScanInput')">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
           <span>สแกน</span>
@@ -889,6 +875,7 @@
           </div>
         </div>
       </div>
+      <div id="detailScanToast" class="detail-scan-toast" aria-live="polite"></div>
       <div id="orderDetailItems" class="detail-item-list"></div>
       <div id="orderDetailTotal" class="detail-total-bar"></div>
       <div class="custom-modal-actions">
@@ -899,7 +886,7 @@
 
   <div id="barcodeScanModal" class="custom-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeBarcodeScanner()">
     <div class="custom-modal-box detail-modal-box">
-      <h3 class="custom-modal-title">สแกนบาร์โค้ด / เลขคำสั่งซื้อ</h3>
+      <h3 class="custom-modal-title">สแกนบาร์โค้ด (นับ +1 ต่อครั้ง)</h3>
       <div id="barcodeScannerReader" class="scanner-reader-box">
         <video id="modalScanVideo" playsinline muted autoplay></video>
         <div class="scan-reticle" aria-hidden="true">
@@ -912,8 +899,8 @@
       </div>
       <div id="barcodeScannerStatus" style="font-size:12.5px; color:#475569; font-weight:600; margin-bottom:10px;">กำลังเปิดกล้อง...</div>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="manualScanInput" class="login-input" style="min-height:40px; padding:8px 12px; font-size:14px;" placeholder="หรือพิมพ์เลขคำสั่งซื้อ / บาร์โค้ด">
-        <button type="button" class="custom-modal-btn confirm" style="flex:0 0 auto; padding:0 14px;" onclick="applyScannedCode(document.getElementById('manualScanInput').value)">ค้นหา</button>
+        <input type="text" id="manualScanInput" class="login-input" style="min-height:40px; padding:8px 12px; font-size:14px;" placeholder="หรือพิมพ์บาร์โค้ด / รหัสสินค้า" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyScannedCode(this.value, { increment: true, clearAfter: true }); }">
+        <button type="button" class="custom-modal-btn confirm" style="flex:0 0 auto; padding:0 14px;" onclick="applyScannedCode(document.getElementById('manualScanInput').value, { increment: true, clearAfter: true })">นับ +1</button>
       </div>
       <div class="custom-modal-actions">
         <button type="button" class="custom-modal-btn cancel" onclick="closeBarcodeScanner()">ปิดกล้อง</button>
@@ -1117,9 +1104,24 @@
     let activeScanRafId = null;
     let activeZxingReader = null;
     let activeScanLocked = false;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
     let scanTargetInputId = 'detailScanInput';
     let activeDetailOrder = null;
     let detailScanQuery = '';
+    let scanToastTimer = null;
+
+    function showDetailScanToast(message, isError = false) {
+      const el = document.getElementById('detailScanToast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.toggle('is-err', Boolean(isError));
+      el.style.display = 'block';
+      if (scanToastTimer) clearTimeout(scanToastTimer);
+      scanToastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 2400);
+    }
 
     async function stopActiveCameraScanner() {
       if (activeScanRafId) {
@@ -1142,7 +1144,8 @@
       if (v2) v2.srcObject = null;
     }
 
-    async function startUniversalCameraScanner(videoEl, statusEl, onDetected) {
+    async function startUniversalCameraScanner(videoEl, statusEl, onDetected, options = {}) {
+      const continuous = Boolean(options.continuous);
       await stopActiveCameraScanner();
       activeScanLocked = false;
 
@@ -1188,7 +1191,6 @@
         await videoEl.play();
       } catch (_) {}
 
-      // พยายามเปิด continuous focus / zoom เล็กน้อยบนมือถือที่รองรับ
       try {
         const track = activeScanStream.getVideoTracks()[0];
         if (track && typeof track.getCapabilities === 'function') {
@@ -1207,17 +1209,30 @@
         }
       } catch (_) {}
 
-      if (statusEl) statusEl.textContent = 'กำลังสแกน... วางบาร์โค้ดให้ตรงเส้นสีแดง';
+      if (statusEl) {
+        statusEl.textContent = continuous
+          ? 'สแกนต่อเนื่อง (1 ครั้ง = นับ +1) วางบาร์โค้ดตรงเส้นแดง'
+          : 'กำลังสแกน... วางบาร์โค้ดให้ตรงเส้นสีแดง';
+      }
 
       const handleHit = async (rawValue) => {
         const val = String(rawValue || '').trim();
-        if (!val || activeScanLocked) return;
+        if (!val) return;
+        const now = Date.now();
+        if (continuous) {
+          if (val === lastScannedCode && now - lastScannedAt < 1100) return;
+          lastScannedCode = val;
+          lastScannedAt = now;
+          playBeep(true);
+          await onDetected(val);
+          return;
+        }
+        if (activeScanLocked) return;
         activeScanLocked = true;
         playBeep(true);
         await onDetected(val);
       };
 
-      // 1) ใช้ Native BarcodeDetector หากเครื่องรองรับ (เร็วมากบน Android/Chrome)
       let nativeDetector = null;
       if ('BarcodeDetector' in window) {
         try {
@@ -1231,13 +1246,14 @@
 
       if (nativeDetector) {
         const tick = async () => {
-          if (!activeScanStream || activeScanLocked) return;
+          if (!activeScanStream) return;
+          if (!continuous && activeScanLocked) return;
           if (videoEl.readyState >= 2) {
             try {
               const codes = await nativeDetector.detect(videoEl);
               if (codes && codes.length > 0 && codes[0].rawValue) {
                 await handleHit(codes[0].rawValue);
-                return;
+                if (!continuous) return;
               }
             } catch (_) {}
           }
@@ -1247,12 +1263,11 @@
         return;
       }
 
-      // 2) Fallback ด้วย ZXing สำหรับ iPhone/Safari หรือรุ่นเก่าที่ไม่มี BarcodeDetector
       if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
         try {
           activeZxingReader = new window.ZXing.BrowserMultiFormatReader();
           activeZxingReader.decodeFromVideoElementContinuously(videoEl, (result) => {
-            if (result && result.getText && !activeScanLocked) {
+            if (result && result.getText) {
               handleHit(result.getText());
             }
           });
@@ -1522,23 +1537,6 @@
       renderOrderDetailItems();
     }
 
-    function setDetailItemCutQty(idx, rawVal) {
-      if (!activeDetailOrder) return;
-      const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
-      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return;
-      const target = arr[idx];
-      const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
-      const cutVal = Math.max(0, Math.min(orderedQty, Number(rawVal) || 0));
-      const pickedVal = Math.max(0, orderedQty - cutVal);
-      target.cutQty = cutVal;
-      target.cut = cutVal;
-      target.pickedQty = pickedVal;
-      target.picked = pickedVal;
-      target._isCut = cutVal >= orderedQty;
-      playTickSound();
-      renderOrderDetailItems();
-    }
-
     function confirmDetailItemPicked(idx) {
       if (!activeDetailOrder) return;
       const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : activeDetailOrder.products;
@@ -1653,6 +1651,11 @@
       applySavedDraftToOrder(order);
       activeDetailOrder = order;
       detailScanQuery = '';
+      lastScannedCode = '';
+      lastScannedAt = 0;
+
+      const toastEl = document.getElementById('detailScanToast');
+      if (toastEl) toastEl.style.display = 'none';
 
       const actionsBox = document.querySelector('.detail-header-actions');
       const scanBar = document.getElementById('orderDetailScanBar');
@@ -1794,6 +1797,8 @@
       closeInlineDetailScanner();
       activeDetailOrder = null;
       detailScanQuery = '';
+      lastScannedCode = '';
+      lastScannedAt = 0;
       document.getElementById('orderDetailModal')?.classList.remove('open');
     }
 
@@ -1824,13 +1829,8 @@
       statusEl.textContent = 'กำลังเปิดกล้องสแกนบาร์โค้ด...';
 
       await startUniversalCameraScanner(videoEl, statusEl, async (decodedText) => {
-        await closeInlineDetailScanner();
-        const target = document.getElementById(scanTargetInputId);
-        if (target) {
-          target.value = String(decodedText || '').trim();
-          target.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      });
+        applyScannedCode(decodedText, { increment: true, clearAfter: true });
+      }, { continuous: true });
     }
 
     async function openBarcodeScanner(targetInputId = 'detailScanInput') {
@@ -1848,21 +1848,68 @@
       statusEl.textContent = 'กำลังเปิดกล้อง...';
 
       await startUniversalCameraScanner(videoEl, statusEl, async (decodedText) => {
-        applyScannedCode(decodedText);
-      });
+        applyScannedCode(decodedText, { increment: true, clearAfter: true });
+      }, { continuous: true });
     }
     async function closeBarcodeScanner() {
       document.getElementById('barcodeScanModal')?.classList.remove('open');
       await stopActiveCameraScanner();
     }
-    function applyScannedCode(rawCode) {
+
+    function applyScannedCode(rawCode, options = {}) {
       const code = String(rawCode || '').trim();
       if (!code) return;
-      closeBarcodeScanner();
+      const shouldIncrement = options.increment !== false;
+      const shouldClear = Boolean(options.clearAfter);
+
+      if (shouldIncrement && activeDetailOrder) {
+        const arr = Array.isArray(activeDetailOrder.items) ? activeDetailOrder.items : (Array.isArray(activeDetailOrder.products) ? activeDetailOrder.products : []);
+        const needle = code.toLowerCase();
+        const matchIdx = arr.findIndex((it) => {
+          const bc = String(it.barcode || it['เลขบาร์โค้ด'] || '').trim().toLowerCase();
+          const pc = String(it.code || it.productCode || '').trim().toLowerCase();
+          return (bc && bc === needle) || (pc && pc === needle);
+        });
+
+        if (matchIdx >= 0) {
+          const target = arr[matchIdx];
+          const orderedQty = Number(target.qty ?? target.quantity ?? target['จำนวน'] ?? 1) || 1;
+          const currentPicked = Number(target.pickedQty ?? target.picked ?? target['จำนวนหยิบ'] ?? 0) || 0;
+          const nextPicked = Math.min(orderedQty, currentPicked + 1);
+          target._isCut = false;
+          target.pickedQty = nextPicked;
+          target.picked = nextPicked;
+          const nextCut = Math.max(0, orderedQty - nextPicked);
+          target.cutQty = nextCut;
+          target.cut = nextCut;
+
+          const itemName = target.name || target.productName || target['ชื่อสินค้า'] || code;
+          const msg = currentPicked >= orderedQty
+            ? `${itemName} ครบแล้ว (${orderedQty}/${orderedQty})`
+            : `สแกน ${itemName} → นับ ${nextPicked}/${orderedQty}`;
+          showDetailScanToast(msg, false);
+          const modalStatus = document.getElementById('barcodeScannerStatus');
+          if (document.getElementById('barcodeScanModal')?.classList.contains('open') && modalStatus) {
+            modalStatus.textContent = msg;
+          }
+          const inlineStatus = document.getElementById('detailInlineScannerStatus');
+          if (document.getElementById('detailInlineScanner')?.classList.contains('is-open') && inlineStatus) {
+            inlineStatus.textContent = msg;
+          }
+          detailScanQuery = '';
+          renderOrderDetailItems();
+        } else {
+          showDetailScanToast(`ไม่พบสินค้าบาร์โค้ด ${code} ในออร์เดอร์นี้`, true);
+          playBeep(false);
+        }
+      }
+
       const target = document.getElementById(scanTargetInputId);
       if (target) {
-        target.value = code;
-        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.value = shouldClear ? '' : code;
+        if (!shouldIncrement) {
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+        }
       }
     }
 
