@@ -2724,7 +2724,7 @@
         await loadProductCatalog(true);
         renderPriceCategoryPopoverOptions();
         renderUpdatePriceRows();
-        if (showToast) showPriceFeedback(`ซิงค์รายการสินค้าแล้ว (${priceCatalogList.length} SKU)`, true);
+        if (showToast) showPriceFeedback(` (${priceCatalogList.length} SKU)`, true);
       } finally {
         isSyncingPriceCatalog = false;
         if (btn) { btn.disabled = false; btn.classList.remove('is-syncing'); }
