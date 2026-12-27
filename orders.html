@@ -148,7 +148,7 @@
     html {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
@@ -160,7 +160,7 @@
       min-height: 100vh;
       min-height: 100svh;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       background: var(--bg-page);
       color: var(--ink-dark);
       padding-left: env(safe-area-inset-left, 0px);
@@ -237,19 +237,6 @@
       min-height: 48px;
       margin-bottom: 11px;
     }
-    .login-refresh-btn {
-      width: 100%;
-      background: var(--lotus-yellow);
-      color: #ffffff;
-      border: 1.5px solid var(--lotus-yellow-dark);
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-weight: 700;
-      font-size: 14.5px;
-      cursor: pointer;
-      min-height: 46px;
-      text-shadow: 0 1px 2px rgba(16, 37, 56, 0.25);
-    }
 
     .top-header {
       background: var(--lotus-yellow);
@@ -264,34 +251,59 @@
       z-index: 20;
       width: 100%;
     }
-    .brand-group, .header-right-tabs { display: flex; align-items: center; gap: 5px; }
+    .brand-group { display: flex; align-items: center; gap: 5px; }
+    .header-right-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
     .user-status { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
     .dot-green { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
     .user-badge-pill { color: var(--ink-dark); font-size: 14px; font-weight: 800; }
 
+    .header-add-btn,
+    .header-price-btn,
+    .yellow-logout-btn {
+      width: 100%;
+      min-width: 104px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .header-add-btn {
+      border: 1.5px solid var(--lotus-green-dark);
+      background: #ffffff;
+      color: var(--lotus-green-dark);
+    }
     .header-price-btn {
       border: 1.5px solid var(--lotus-green-dark);
       background: var(--lotus-green);
       color: #ffffff;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 0 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      height: 36px;
-      white-space: nowrap;
     }
     .yellow-logout-btn {
       border: 1.5px solid #b91c1c;
       background: var(--danger);
       color: #ffffff;
-      font-weight: 800;
-      font-size: 12.5px;
-      padding: 0 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      height: 36px;
-      white-space: nowrap;
+    }
+    @media (max-width: 480px) {
+      .header-add-btn,
+      .header-price-btn,
+      .yellow-logout-btn {
+        min-width: 0;
+        padding: 0 6px;
+        font-size: 11px;
+        height: 36px;
+      }
     }
     .tab-btn {
       border: 1.5px solid transparent;
@@ -500,6 +512,199 @@
     .cat-slide-chip { border: 1px solid #cbd5e1; background: #fff; padding: 4px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .cat-slide-chip.is-selected { background: var(--lotus-green); color: #fff; border-color: var(--lotus-green-dark); }
     .del-row-btn { border: none; background: transparent; color: var(--danger); font-weight: 800; font-size: 18px; cursor: pointer; }
+    .add-prod-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .add-prod-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-top: 4px solid var(--lotus-green);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(16, 37, 56, 0.04);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .add-prod-card.row-filled {
+      background: #f0fdf9;
+      border-color: var(--lotus-green);
+    }
+    #addProductPageView .add-prod-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-page);
+    }
+    #addProductPageView .batch-toolbar {
+      position: sticky;
+      top: calc(50px + env(safe-area-inset-top, 0px));
+      z-index: 18;
+      box-shadow: 0 4px 12px rgba(16, 37, 56, 0.08);
+      background: #f8fafc;
+    }
+    .add-prod-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .add-prod-check-btn,
+    .add-prod-del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      border: 1.5px solid transparent;
+    }
+    .add-prod-check-btn {
+      background: var(--lotus-green-soft);
+      border-color: var(--lotus-green);
+      color: var(--lotus-green-dark);
+    }
+    .add-prod-check-btn.is-active {
+      background: var(--lotus-green);
+      border-color: var(--lotus-green-dark);
+      color: #ffffff;
+    }
+    .add-prod-del-btn {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .add-prod-del-btn:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+    .add-prod-view-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--lotus-green);
+      background: #ffffff;
+      color: var(--lotus-green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .add-prod-view-btn:hover {
+      background: var(--lotus-green-soft);
+    }
+    .add-prod-card.is-collapsed {
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    .add-prod-card.is-collapsed .add-prod-card-head {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .add-prod-summary-text {
+      font-size: 12.5px;
+      color: #334155;
+      font-weight: 600;
+      line-height: 1.4;
+      background: rgba(255,255,255,0.75);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .add-prod-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .add-prod-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+    .add-prod-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .add-prod-field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .add-prod-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .add-prod-grid-2 {
+        gap: 8px;
+      }
+      .add-prod-card {
+        padding: 12px;
+      }
+    }
+    .add-prod-card .cell-input,
+    .add-prod-card .unit-compact-trigger {
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      outline: none;
+    }
+    .add-prod-card .cell-input:focus,
+    .add-prod-card .unit-compact-trigger:focus {
+      border-color: var(--lotus-green);
+      box-shadow: 0 0 0 2px rgba(38, 153, 132, 0.14);
+    }
+    .add-prod-card .cat-slide-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .add-prod-card .cat-slide-chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .add-prod-card .cat-slide-chip.is-selected {
+      background: var(--lotus-green);
+      color: #ffffff;
+      border-color: var(--lotus-green-dark);
+    }
+
 
     .save-feedback { padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
     .save-feedback.ok { background: var(--lotus-green-soft); color: var(--lotus-green-dark); border: 1px solid #a7dfd2; }
@@ -955,7 +1160,6 @@
         <p class="login-subtitle">เข้าสู่ระบบเพื่อหยิบสินค้า</p>
         <div id="loginErrorBox" class="login-error"></div>
         <button type="submit" class="login-submit-btn"><span>SIGN IN</span></button>
-        <button type="button" class="login-refresh-btn" onclick="handleLoginAddProduct()"><span>+ เพิ่มสินค้า</span></button>
       </form>
     </div>
   </div>
@@ -970,6 +1174,7 @@
           </div>
         </div>
         <div class="header-right-tabs">
+          <button type="button" class="header-add-btn" onclick="openAddProductPage(true)">+ เพิ่มสินค้า</button>
           <button type="button" class="header-price-btn" onclick="openUpdatePricePage(true)">อัพเดตราคา</button>
           <button type="button" class="yellow-logout-btn" onclick="handleUserLogout()">ออกจากระบบ</button>
         </div>
@@ -1012,7 +1217,7 @@
     <div id="addProductPageView" style="display:none;">
       <header class="top-header" style="background:var(--lotus-green); border-bottom-color:var(--lotus-green-dark);">
         <div class="brand-group">
-          <button type="button" class="tab-btn" id="backFromAddProdBtn" onclick="closeAddProductPage()">&lt; หน้าเข้าสู่ระบบ</button>
+          <button type="button" class="tab-btn" id="backFromAddProdBtn" onclick="closeAddProductPage()">&lt; หน้ารับออร์เดอร์</button>
         </div>
       </header>
       <div class="container">
@@ -1370,7 +1575,7 @@
     }
 
     function createSingleBatchRow() {
-      return { itemNo: nextBatchItemSeq++, barcode: '', code: '', name: '', unit: '', image: '', price: '', category: '', invalidFields: [] };
+      return { itemNo: nextBatchItemSeq++, barcode: '', code: '', name: '', unit: '', image: '', price: '', category: '', invalidFields: [], isCollapsed: false };
     }
     function createEmptyBatchRows(count = 1) {
       nextBatchItemSeq = 1;
@@ -2281,7 +2486,6 @@
       allOrders = []; pickHistoryOrders = []; selectedOrderIds.clear();
       showLoginScreen();
     }
-    function handleLoginAddProduct() { playBeep(true); openAddProductPage(true); }
 
     function getNormalizedOrderStatus(o) {
       return String(o?.status || '').trim();
@@ -2446,7 +2650,14 @@
     function getValidBatchItems() { return batchRows.filter(isBatchRowComplete).slice(0, BATCH_LIMIT); }
     function addBatchRow() {
       if (batchRows.length >= BATCH_LIMIT) return;
-      batchRows.push(createSingleBatchRow());
+      batchRows.unshift(createSingleBatchRow());
+      playTickSound();
+      renderAddProductPanel();
+    }
+    function toggleBatchRowCollapse(idx, collapseState) {
+      const row = batchRows[idx];
+      if (!row) return;
+      row.isCollapsed = typeof collapseState === 'boolean' ? collapseState : !row.isCollapsed;
       playTickSound();
       renderAddProductPanel();
     }
@@ -2477,34 +2688,90 @@
         <div class="batch-toolbar">
           <div class="batch-toolbar-left"><span id="batchCountPill" class="batch-count-pill">พร้อมบันทึก: ${validCount}/${batchRows.length} รายการ</span></div>
           <div class="batch-toolbar-right">
-            <button type="button" class="mini-btn" onclick="addBatchRow()">+ เพิ่มแถว</button>
+            <button type="button" class="mini-btn" onclick="addBatchRow()">+ เพิ่มการ์ด</button>
             <button type="button" class="mini-btn" onclick="clearAllBatchRows()">ล้าง</button>
             <button type="button" class="toolbar-confirm-btn" ${isSavingProduct ? 'disabled' : ''} onclick="submitBatchProducts()">${isSavingProduct ? 'กำลังบันทึก...' : 'ยืนยันบันทึกสินค้า'}</button>
           </div>
         </div>
-        <div class="batch-table-wrap">
-          <table class="batch-table">
-            <thead><tr><th>#</th><th>บาร์โค้ด</th><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>หน่วย</th><th>ราคา</th><th>หมวดหมู่</th><th>รูปภาพ</th><th>ลบ</th></tr></thead>
-            <tbody>
-              ${batchRows.map((row, idx) => {
-                const complete = isBatchRowComplete(row);
-                const miss = f => Array.isArray(row.invalidFields) && row.invalidFields.includes(f);
-                return `
-                  <tr class="${complete ? 'row-filled' : ''}">
-                    <td><span class="row-status-pill ${complete ? 'is-complete' : 'is-incomplete'}">#${idx + 1}</span></td>
-                    <td><input type="text" class="cell-input ${miss('barcode') ? 'field-missing' : ''}" value="${escapeHtml(row.barcode)}" oninput="updateBatchRowField(${idx}, 'barcode', this.value)"></td>
-                    <td><input type="text" class="cell-input ${miss('code') ? 'field-missing' : ''}" value="${escapeHtml(row.code)}" oninput="updateBatchRowField(${idx}, 'code', this.value)"></td>
-                    <td><input type="text" class="cell-input ${miss('name') ? 'field-missing' : ''}" value="${escapeHtml(row.name)}" oninput="updateBatchRowField(${idx}, 'name', this.value)"></td>
-                    <td><select class="unit-compact-trigger ${miss('unit') ? 'field-missing' : ''}" onchange="updateBatchRowField(${idx}, 'unit', this.value)"><option value="">เลือกหน่วย</option>${UNIT_OPTIONS.map(u => `<option value="${escapeHtml(u)}" ${row.unit === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></td>
-                    <td><input type="number" step="0.01" class="cell-input ${miss('price') ? 'field-missing' : ''}" value="${escapeHtml(row.price)}" oninput="updateBatchRowField(${idx}, 'price', this.value)"></td>
-                    <td><div class="cat-slide-strip ${miss('category') ? 'field-missing' : ''}">${CATEGORY_OPTIONS.map(c => `<button type="button" class="cat-slide-chip ${row.category === c ? 'is-selected' : ''}" onclick="updateBatchRowField(${idx}, 'category', '${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join('')}</div></td>
-                    <td><input type="url" class="cell-input" value="${escapeHtml(row.image)}" oninput="updateBatchRowField(${idx}, 'image', this.value)"></td>
-                    <td><button type="button" class="del-row-btn" onclick="removeBatchRow(${idx})">×</button></td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
+        <div class="add-prod-cards-list">
+          ${batchRows.map((row, idx) => {
+            const complete = isBatchRowComplete(row);
+            const miss = f => Array.isArray(row.invalidFields) && row.invalidFields.includes(f);
+            const isCollapsed = Boolean(row.isCollapsed);
+            const summaryTitle = row.name ? escapeHtml(row.name) : 'ยังไม่ได้กรอกชื่อสินค้า';
+            const summaryPrice = row.price !== '' ? `฿${escapeHtml(row.price)}` : '-';
+            const summaryUnit = row.unit ? escapeHtml(row.unit) : '-';
+            const summaryCat = row.category ? escapeHtml(row.category) : '-';
+            return `
+              <div class="add-prod-card ${complete ? 'row-filled' : ''} ${isCollapsed ? 'is-collapsed' : ''}">
+                <div class="add-prod-card-head">
+                  <div class="add-prod-card-title">
+                    <span class="row-status-pill ${complete ? 'is-complete' : 'is-incomplete'}">#${row.itemNo}</span>
+                    <span>การ์ดสินค้า</span>
+                  </div>
+                  <div class="add-prod-card-actions">
+                    ${isCollapsed ? `<button type="button" class="add-prod-view-btn" onclick="toggleBatchRowCollapse(${idx}, false)">ดูรายละเอียด</button>` : ''}
+                    <button type="button" class="add-prod-check-btn ${isCollapsed ? 'is-active' : ''}" title="${isCollapsed ? 'ขยายการ์ดสินค้า' : 'พับเก็บการ์ดสินค้า'}" aria-label="${isCollapsed ? 'ขยายการ์ดสินค้า' : 'พับเก็บการ์ดสินค้า'}" onclick="toggleBatchRowCollapse(${idx}, ${!isCollapsed})">✓</button>
+                    <button type="button" class="add-prod-del-btn" title="ลบการ์ดสินค้า" aria-label="ลบการ์ดสินค้า" onclick="removeBatchRow(${idx})">×</button>
+                  </div>
+                </div>
+
+                ${isCollapsed ? `
+                  <div class="add-prod-summary-text">
+                    <span><b>ชื่อสินค้า:</b> ${summaryTitle}</span>
+                    <span><b>รหัส:</b> ${escapeHtml(row.code || '-')}</span>
+                    <span><b>บาร์โค้ด:</b> ${escapeHtml(row.barcode || '-')}</span>
+                    <span><b>ราคา:</b> ${summaryPrice} / ${summaryUnit}</span>
+                    <span><b>หมวดหมู่:</b> ${summaryCat}</span>
+                  </div>
+                ` : `
+                  <div class="add-prod-grid-2">
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">บาร์โค้ดสินค้า</label>
+                      <input type="text" class="cell-input ${miss('barcode') ? 'field-missing' : ''}" placeholder="กรอกบาร์โค้ดสินค้า" value="${escapeHtml(row.barcode)}" oninput="updateBatchRowField(${idx}, 'barcode', this.value)">
+                    </div>
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">รหัสสินค้า</label>
+                      <input type="text" class="cell-input ${miss('code') ? 'field-missing' : ''}" placeholder="กรอกรหัสสินค้า" value="${escapeHtml(row.code)}" oninput="updateBatchRowField(${idx}, 'code', this.value)">
+                    </div>
+                  </div>
+
+                  <div class="add-prod-field-group">
+                    <label class="add-prod-field-label">ชื่อสินค้า</label>
+                    <input type="text" class="cell-input ${miss('name') ? 'field-missing' : ''}" placeholder="กรอกชื่อสินค้า" value="${escapeHtml(row.name)}" oninput="updateBatchRowField(${idx}, 'name', this.value)">
+                  </div>
+
+                  <div class="add-prod-grid-2">
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">หน่วยขาย</label>
+                      <select class="unit-compact-trigger ${miss('unit') ? 'field-missing' : ''}" onchange="updateBatchRowField(${idx}, 'unit', this.value)">
+                        <option value="">เลือกหน่วยขาย</option>
+                        ${UNIT_OPTIONS.map(u => `<option value="${escapeHtml(u)}" ${row.unit === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">ลิงก์ที่มาของรูปภาพ</label>
+                      <input type="url" class="cell-input" placeholder="https://..." value="${escapeHtml(row.image)}" oninput="updateBatchRowField(${idx}, 'image', this.value)">
+                    </div>
+                  </div>
+
+                  <div class="add-prod-grid-2">
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">ราคา</label>
+                      <input type="number" step="0.01" min="0" class="cell-input ${miss('price') ? 'field-missing' : ''}" placeholder="0.00" value="${escapeHtml(row.price)}" oninput="updateBatchRowField(${idx}, 'price', this.value)">
+                    </div>
+                    <div class="add-prod-field-group">
+                      <label class="add-prod-field-label">หมวดหมู่</label>
+                      <select class="unit-compact-trigger ${miss('category') ? 'field-missing' : ''}" onchange="updateBatchRowField(${idx}, 'category', this.value)">
+                        <option value="">เลือกหมวดหมู่</option>
+                        ${CATEGORY_OPTIONS.map(c => `<option value="${escapeHtml(c)}" ${row.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
     }
