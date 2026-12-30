@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#f4c534" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Orders Web</title>
 
   <!-- Web App Manifest แบบฝังในหน้าเดียวสำหรับเปิดแบบ Standalone (ไม่แสดงแถบลิงก์เมื่อเปิดผ่านทางลัด) -->
@@ -20,7 +20,7 @@
           start_url: window.location.href,
           display: "standalone",
           background_color: "#ffffff",
-          theme_color: "#f4c534",
+          theme_color: "#ffffff",
           icons: [
             {
               src: "data:image/svg+xml;utf8," + iconSvg,
@@ -3429,25 +3429,17 @@
       color: #ffffff;
     }
 
-    /* ================= แก้ขอบบนสีขาวมัวบน iPhone (Notch / Dynamic Island) และมือถือทุกรุ่น ================= */
-    html {
-      background-color: var(--lotus-yellow);
+    /* ================= ตัดขอบเหลืองส่วนเกินออก & แก้ขอบขาวมัวบน iOS ================= */
+    html, body {
+      background-color: #ffffff !important;
+      margin: 0;
+      padding: 0;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
     }
 
-    body {
-      background-color: #ffffff;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background-color: var(--lotus-yellow);
-      z-index: 9999;
-      pointer-events: none;
+    .container {
+      background-color: #ffffff !important;
     }
 
     @media (max-width: 768px) {
