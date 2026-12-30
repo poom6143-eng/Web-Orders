@@ -3429,6 +3429,38 @@
       color: #ffffff;
     }
 
+    .cat-pill-btn.fav-pill {
+      border-color: var(--lotus-yellow-dark);
+      background-color: #fff8db;
+      color: var(--ink-dark);
+    }
+
+    .cat-pill-btn.fav-pill:hover {
+      background-color: var(--lotus-yellow);
+    }
+
+    .cat-pill-btn.fav-pill.active {
+      border-color: var(--lotus-yellow-dark);
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+    }
+
+    .fav-tag {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      background-color: var(--lotus-yellow);
+      color: var(--ink-dark);
+      border: 1px solid var(--lotus-yellow-dark);
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      line-height: 1.15;
+      z-index: 2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
     /* ================= ตัดขอบเหลืองส่วนเกินออก & แก้ขอบขาวมัวบน iOS ================= */
     html, body {
       background-color: #ffffff !important;
@@ -3784,6 +3816,164 @@
   let customersData = [];
   let cartQuantities = {};
   const DRAFT_CART_KEY = 'order_app_draft_cart_v1';
+  const FAVORITES_CAT_VALUE = '__FAVORITES__';
+
+  let customerFavoriteStats = new Map();
+  let customerHasFavoriteHistory = false;
+  let customerFavoritesCustId = '';
+
+  function normalizeFavKey(val) {
+    return String(val ?? '').trim().toLowerCase().replace(/\s+/g, '');
+  }
+
+  function buildLocalFavoriteStats(custId) {
+    const cleanCust = String(custId || '').trim();
+    const stats = new Map();
+    if (!cleanCust) return { stats, hasHistory: false };
+
+    const orders = getCustomerSavedOrders(cleanCust).filter(rec => !isOrderCancelled(rec));
+    if (orders.length === 0) return { stats, hasHistory: false };
+
+    const itemMap = new Map();
+    orders.forEach(order => {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const seenInOrder = new Set();
+      items.forEach(item => {
+        const code = String(item.code || '').trim();
+        const barcode = String(item.barcode || '').trim();
+        const name = String(item.name || '').trim();
+        const qty = Math.max(0, Number(item.qty ?? item.orderedQty ?? 0) || 0);
+        const primaryKey = normalizeFavKey(code || barcode || name);
+        if (!primaryKey || qty <= 0) return;
+
+        if (!itemMap.has(primaryKey)) {
+          itemMap.set(primaryKey, {
+            code,
+            barcode,
+            name,
+            orderCount: 0,
+            totalQty: 0,
+            rank: 9999
+          });
+        }
+        const entry = itemMap.get(primaryKey);
+        entry.totalQty += qty;
+        if (!seenInOrder.has(primaryKey)) {
+          entry.orderCount += 1;
+          seenInOrder.add(primaryKey);
+        }
+      });
+    });
+
+    const sorted = Array.from(itemMap.values()).sort((a, b) => {
+      if (b.orderCount !== a.orderCount) return b.orderCount - a.orderCount;
+      return b.totalQty - a.totalQty;
+    });
+
+    sorted.forEach((entry, idx) => {
+      entry.rank = idx + 1;
+      [entry.code, entry.barcode, entry.name].forEach(k => {
+        const nk = normalizeFavKey(k);
+        if (nk && nk !== '-') {
+          stats.set(nk, entry);
+        }
+      });
+    });
+
+    return { stats, hasHistory: sorted.length > 0 };
+  }
+
+  function applyFavoritesResponse(custId, data, autoSelectTab = false) {
+    const cleanCust = String(custId || '').trim();
+    if (!cleanCust) return;
+
+    const local = buildLocalFavoriteStats(cleanCust);
+    const mergedMap = new Map(local.stats);
+    let hasHistory = local.hasHistory;
+
+    const serverList = Array.isArray(data?.favorites)
+      ? data.favorites
+      : (Array.isArray(data?.data?.favorites) ? data.data.favorites : []);
+
+    if (serverList.length > 0) {
+      hasHistory = true;
+      serverList.forEach((item, idx) => {
+        const code = String(item.code || '').trim();
+        const barcode = String(item.barcode || '').trim();
+        const name = String(item.name || '').trim();
+        const orderCount = Number(item.orderCount || item.count || 1);
+        const totalQty = Number(item.totalQty || item.qty || 0);
+        const rank = Number(item.rank || idx + 1);
+
+        const primaryKey = normalizeFavKey(code || barcode || name);
+        const existing = primaryKey ? mergedMap.get(primaryKey) : null;
+        const entry = {
+          code: code || (existing?.code || ''),
+          barcode: barcode || (existing?.barcode || ''),
+          name: name || (existing?.name || ''),
+          orderCount: Math.max(orderCount, existing?.orderCount || 0),
+          totalQty: Math.max(totalQty, existing?.totalQty || 0),
+          rank: existing ? Math.min(rank, existing.rank) : rank
+        };
+
+        [entry.code, entry.barcode, entry.name].forEach(k => {
+          const nk = normalizeFavKey(k);
+          if (nk && nk !== '-') {
+            mergedMap.set(nk, entry);
+          }
+        });
+      });
+    }
+
+    customerFavoritesCustId = cleanCust;
+    customerFavoriteStats = mergedMap;
+    customerHasFavoriteHistory = hasHistory;
+
+    populateCategories();
+    if (autoSelectTab && customerHasFavoriteHistory) {
+      const select = document.getElementById('categorySelect');
+      if (select) {
+        select.value = FAVORITES_CAT_VALUE;
+        onCategoryChange();
+        return;
+      }
+    }
+    renderProducts();
+  }
+
+  async function fetchCustomerFavorites(custId, autoSelectTab = false) {
+    const cleanCust = String(custId || '').trim();
+    if (!cleanCust) {
+      customerFavoriteStats = new Map();
+      customerHasFavoriteHistory = false;
+      customerFavoritesCustId = '';
+      return;
+    }
+
+    applyFavoritesResponse(cleanCust, null, autoSelectTab);
+
+    try {
+      const query = `action=getfavorites&custId=${encodeURIComponent(cleanCust)}&_t=${Date.now()}`;
+      const res = await fetch(`${APPS_SCRIPT_URL}?${query}`);
+      if (!res.ok) return;
+      const raw = await res.json();
+      if (getActiveCustomerId() === cleanCust) {
+        applyFavoritesResponse(cleanCust, raw, autoSelectTab);
+      }
+    } catch (_) {}
+  }
+
+  function getFavoriteEntryForProduct(item) {
+    if (!item || customerFavoriteStats.size === 0) return null;
+    const candidates = [getItemCode(item), item.barcode, item.name];
+    for (const c of candidates) {
+      const nk = normalizeFavKey(c);
+      if (nk && nk !== '-' && customerFavoriteStats.has(nk)) {
+        return customerFavoriteStats.get(nk);
+      }
+    }
+    return null;
+  }
 
   function getDraftCartStorage() {
     try {
@@ -5946,12 +6136,16 @@
     restoreDraftCartForCustomer(canonicalId);
     renderProducts();
     calculateTotal();
+    fetchCustomerFavorites(canonicalId, true);
   }
 
   function logoutToLogin() {
     closeAllCustomDropdowns();
     activeLoggedInCustId = '';
     activeInvoiceOrderId = '';
+    customerFavoriteStats = new Map();
+    customerHasFavoriteHistory = false;
+    customerFavoritesCustId = '';
     setValidationNote('', 'orderValidationNote');
     setValidationNote('', 'summaryValidationNote');
     document.getElementById('summaryScreen').classList.remove('active');
@@ -6052,6 +6246,8 @@
     try {
       dataLoadedPromise = loadInitialDataWithCache({ skipCacheDisplay: true });
       await dataLoadedPromise;
+      const activeCust = getActiveCustomerId();
+      if (activeCust) fetchCustomerFavorites(activeCust, false);
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -6137,11 +6333,16 @@
     const prevVal = select.value;
     const categories = [...new Set(productsData.map(p => p.category).filter(Boolean))];
 
-    select.innerHTML = `<option value="${ALL_PRODUCTS_CAT_VALUE}">สินค้าทั้งหมด</option>` +
+    const favOpt = customerHasFavoriteHistory
+      ? `<option value="${FAVORITES_CAT_VALUE}">รายการโปรด</option>`
+      : '';
+
+    select.innerHTML = favOpt +
+      `<option value="${ALL_PRODUCTS_CAT_VALUE}">สินค้าทั้งหมด</option>` +
       `<option value="">หมวดหมู่</option>` +
       categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
 
-    if (prevVal === '' || prevVal === ALL_PRODUCTS_CAT_VALUE || categories.includes(prevVal)) {
+    if (prevVal === '' || prevVal === ALL_PRODUCTS_CAT_VALUE || (prevVal === FAVORITES_CAT_VALUE && customerHasFavoriteHistory) || categories.includes(prevVal)) {
       select.value = prevVal !== undefined ? prevVal : ALL_PRODUCTS_CAT_VALUE;
     } else {
       select.value = ALL_PRODUCTS_CAT_VALUE;
@@ -6159,8 +6360,18 @@
     const currentVal = select.value;
     const categories = [...new Set(productsData.map(p => p.category).filter(Boolean))];
 
+    let favCount = 0;
+    if (customerHasFavoriteHistory) {
+      favCount = productsData.filter(item => Boolean(getFavoriteEntryForProduct(item))).length;
+    }
+    let pillsHtml = '';
+    if (customerHasFavoriteHistory && favCount > 0) {
+      const favActive = currentVal === FAVORITES_CAT_VALUE;
+      pillsHtml += `<button type="button" class="cat-pill-btn fav-pill${favActive ? ' active' : ''}" data-cat="${FAVORITES_CAT_VALUE}" onclick="selectCategoryPill('${FAVORITES_CAT_VALUE}')">★ รายการโปรด</button>`;
+    }
+
     const allActive = currentVal === ALL_PRODUCTS_CAT_VALUE;
-    let pillsHtml = `<button type="button" class="cat-pill-btn${allActive ? ' active' : ''}" data-cat="${ALL_PRODUCTS_CAT_VALUE}" onclick="selectCategoryPill('${ALL_PRODUCTS_CAT_VALUE}')">ทั้งหมด</button>`;
+    pillsHtml += `<button type="button" class="cat-pill-btn${allActive ? ' active' : ''}" data-cat="${ALL_PRODUCTS_CAT_VALUE}" onclick="selectCategoryPill('${ALL_PRODUCTS_CAT_VALUE}')">ทั้งหมด</button>`;
 
     categories.forEach(cat => {
       const isActive = currentVal === cat;
@@ -6244,10 +6455,13 @@
     const unit = item.unit || 'ชิ้น';
     const rawImg = item.image || item.img || item.imageUrl || item.pic || '';
     const imgSrc = formatImageUrl(rawImg);
+    const favEntry = getFavoriteEntryForProduct(item);
+    const favBadgeHtml = favEntry ? `<span class="fav-tag">★</span>` : '';
 
     return `
       <div class="product-card" data-card-key="${escapeHtml(cardKey)}" data-code="${escapeHtml(code)}">
         <div class="card-img-box">
+          ${favBadgeHtml}
           <span class="price-tag">${formatMoney2(price)}</span>
           <img
             src="${imgSrc}"
@@ -6286,16 +6500,27 @@
     const keyword = (document.getElementById('searchProduct')?.value || '').trim().toLowerCase();
     const selectedCat = document.getElementById('categorySelect')?.value ?? ALL_PRODUCTS_CAT_VALUE;
     const isAllProductsMode = selectedCat === ALL_PRODUCTS_CAT_VALUE;
+    const isFavoritesMode = selectedCat === FAVORITES_CAT_VALUE;
 
     const filtered = productsData.filter(item => {
       const code = getItemCode(item);
-      const matchCat = isAllProductsMode || !selectedCat || item.category === selectedCat;
+      const matchCat = isFavoritesMode
+        ? Boolean(getFavoriteEntryForProduct(item))
+        : (isAllProductsMode || !selectedCat || item.category === selectedCat);
       const matchKey = !keyword ||
         String(item.name || '').toLowerCase().includes(keyword) ||
         code.toLowerCase().includes(keyword) ||
         String(item.barcode || '').toLowerCase().includes(keyword);
       return matchCat && matchKey;
     });
+
+    if (isFavoritesMode) {
+      filtered.sort((a, b) => {
+        const fa = getFavoriteEntryForProduct(a);
+        const fb = getFavoriteEntryForProduct(b);
+        return (fa ? fa.rank : 9999) - (fb ? fb.rank : 9999);
+      });
+    }
 
     if (filtered.length === 0) {
       grid.className = 'product-grid';
@@ -6976,6 +7201,8 @@
 
     renderProducts();
     calculateTotal();
+    const activeCust = getActiveCustomerId();
+    if (activeCust) fetchCustomerFavorites(activeCust, false);
     backToOrderScreen();
   }
 
