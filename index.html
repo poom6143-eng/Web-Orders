@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f4c534" />
   <title>Orders Web</title>
@@ -3368,6 +3368,97 @@
         padding: 0 10px !important;
       }
     }
+
+    /* ================= แถบปุ่มหมวดหมู่สินค้าใต้ช่องค้นหา (รูปทรงเดียวกับปุ่ม Log Out) ================= */
+    .category-pills-bar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      padding: 2px 0 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+      width: 100%;
+    }
+
+    .category-pills-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .category-pills-bar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .cat-pill-btn {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      border: 1px solid var(--lotus-yellow-dark);
+      background-color: var(--lotus-yellow-soft);
+      color: var(--ink-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .cat-pill-btn:hover {
+      background-color: var(--lotus-yellow);
+    }
+
+    .cat-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cat-pill-btn.active {
+      border-color: var(--lotus-green);
+      background-color: var(--lotus-green);
+      color: #ffffff;
+    }
+
+    /* ================= แก้ขอบบนสีขาวมัวบน iPhone (Notch / Dynamic Island) และมือถือทุกรุ่น ================= */
+    html {
+      background-color: var(--lotus-yellow);
+    }
+
+    body {
+      background-color: #ffffff;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background-color: var(--lotus-yellow);
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+      }
+
+      .history-top-bar {
+        padding-top: 5px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3457,9 +3548,6 @@
         <div class="field-box search-field-box">
           <label for="searchProduct">Search :</label>
           <input type="text" id="searchProduct" placeholder="ชื่อสินค้า / รหัส / บาร์โค๊ด" oninput="renderProducts()">
-          <button type="button" class="cat-funnel-icon-btn" id="categoryFunnelBtn" onclick="toggleCategoryFilterMenu(event)" title="กรองหมวดหมู่สินค้า">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          </button>
           <select id="categorySelect" class="category-select custom-dd-native-hidden" onchange="onCategoryChange()" title="เลือกหมวดหมู่">
             <option value="__ALL__" selected>สินค้าทั้งหมด</option>
           </select>
@@ -3470,6 +3558,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           </button>
         </div>
+        <div class="category-pills-bar" id="categoryPillsBar" role="tablist" aria-label="หมวดหมู่สินค้า"></div>
         <div class="checkout-action-strip">
           <div class="field-box total-field-box">
             <label for="totalAmount">Total :</label>
@@ -3931,6 +4020,7 @@
       catEl.classList.remove('has-filter');
       syncCustomDropdown('categorySelect');
       syncCategoryFunnelButton();
+      renderCategoryPills();
     }
 
     cartQuantities = {};
@@ -6067,6 +6157,33 @@
     select.classList.toggle('has-filter', select.value !== '' && select.value !== ALL_PRODUCTS_CAT_VALUE);
     syncCustomDropdown('categorySelect');
     syncCategoryFunnelButton();
+    renderCategoryPills();
+  }
+
+  function renderCategoryPills() {
+    const bar = document.getElementById('categoryPillsBar');
+    const select = document.getElementById('categorySelect');
+    if (!bar || !select) return;
+    const currentVal = select.value;
+    const categories = [...new Set(productsData.map(p => p.category).filter(Boolean))];
+
+    const allActive = currentVal === ALL_PRODUCTS_CAT_VALUE;
+    let pillsHtml = `<button type="button" class="cat-pill-btn${allActive ? ' active' : ''}" data-cat="${ALL_PRODUCTS_CAT_VALUE}" onclick="selectCategoryPill('${ALL_PRODUCTS_CAT_VALUE}')">ทั้งหมด</button>`;
+
+    categories.forEach(cat => {
+      const isActive = currentVal === cat;
+      const safeAttr = escapeHtml(cat).replace(/'/g, '&#39;');
+      pillsHtml += `<button type="button" class="cat-pill-btn${isActive ? ' active' : ''}" data-cat="${escapeHtml(cat)}" onclick="selectCategoryPill(this.dataset.cat)">${escapeHtml(cat)}</button>`;
+    });
+
+    bar.innerHTML = pillsHtml;
+  }
+
+  function selectCategoryPill(catVal) {
+    const select = document.getElementById('categorySelect');
+    if (!select) return;
+    select.value = catVal;
+    onCategoryChange();
   }
 
   function toggleCategoryFilterMenu(event) {
@@ -6101,6 +6218,7 @@
     select.classList.toggle('has-filter', select.value !== '' && select.value !== ALL_PRODUCTS_CAT_VALUE);
     syncCustomDropdown('categorySelect');
     syncCategoryFunnelButton();
+    renderCategoryPills();
     renderProducts();
   }
 
@@ -6848,6 +6966,7 @@
       catSelect.classList.remove('has-filter');
       syncCustomDropdown('categorySelect');
       syncCategoryFunnelButton();
+      renderCategoryPills();
     }
 
     document.getElementById('pickupTime').value = '';
