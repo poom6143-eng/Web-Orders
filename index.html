@@ -6,7 +6,7 @@
 
   <meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
@@ -149,6 +149,22 @@
       background-color: #ffffff;
 
       color: #000000;
+
+      touch-action: pan-x pan-y;
+
+      -webkit-user-select: none;
+
+      user-select: none;
+
+    }
+
+
+
+    input, textarea, select {
+
+      -webkit-user-select: text;
+
+      user-select: text;
 
     }
 
@@ -12688,11 +12704,11 @@
 
     if (prevVal === '' || prevVal === ALL_PRODUCTS_CAT_VALUE || (prevVal === FAVORITES_CAT_VALUE && customerHasFavoriteHistory) || categories.includes(prevVal)) {
 
-      select.value = prevVal !== undefined ? prevVal : ALL_PRODUCTS_CAT_VALUE;
+      select.value = prevVal;
 
     } else {
 
-      select.value = ALL_PRODUCTS_CAT_VALUE;
+      select.value = customerHasFavoriteHistory ? FAVORITES_CAT_VALUE : ALL_PRODUCTS_CAT_VALUE;
 
     }
 
@@ -12728,7 +12744,7 @@
 
     if (customerHasFavoriteHistory) {
 
-      pills.push({ value: FAVORITES_CAT_VALUE, label: '★ รายการโปรด', isFav: true });
+      pills.push({ value: FAVORITES_CAT_VALUE, label: 'รายการโปรด', isFav: true });
 
     }
 
@@ -12736,7 +12752,7 @@
 
     categories.forEach(cat => {
 
-      pills.push({ value: cat, label: cat, isFav: false });
+      pills.push({ value: String(cat), label: String(cat), isFav: false });
 
     });
 
@@ -12748,27 +12764,31 @@
 
       const favClass = p.isFav ? ' fav-pill' : '';
 
-      return `<button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="cat-pill-btn${favClass}${isActive ? ' active' : ''}" data-cat-value="${escapeHtml(p.value)}">${escapeHtml(p.label)}</button>`;
+      return `<button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="cat-pill-btn${favClass}${isActive ? ' active' : ''}" data-cat-value="${escapeHtml(p.value)}" onclick="selectCategoryPill(this.dataset.catValue)">${escapeHtml(p.label)}</button>`;
 
     }).join('');
 
+  }
 
 
-    bar.querySelectorAll('.cat-pill-btn').forEach(btn => {
 
-      btn.addEventListener('click', () => {
+  function selectCategoryPill(val) {
 
-        const val = btn.getAttribute('data-cat-value') ?? ALL_PRODUCTS_CAT_VALUE;
+    const select = document.getElementById('categorySelect');
 
-        select.value = val;
+    if (!select) return;
 
-        onCategoryChange();
+    select.value = val;
 
-        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    onCategoryChange();
 
-      });
+    const activeBtn = document.querySelector('#categoryPillsBar .cat-pill-btn.active');
 
-    });
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+    }
 
   }
 
@@ -12778,11 +12798,47 @@
 
     const select = document.getElementById('categorySelect');
 
-    const funnelBtn = document.getElementById('categoryFunnelBtn');
+    const btn = document.getElementById('categoryFunnelBtn');
 
-    if (!select || !funnelBtn) return;
+    if (!select || !btn) return;
 
-    funnelBtn.classList.toggle('has-filter', Boolean(select.value && select.value !== ALL_PRODUCTS_CAT_VALUE));
+    const isFiltered = Boolean(select.value && select.value !== ALL_PRODUCTS_CAT_VALUE);
+
+    btn.classList.toggle('has-filter', isFiltered);
+
+  }
+
+
+
+  function openCategoryFilterMenu(event) {
+
+    if (event) event.stopPropagation();
+
+    const sel = document.getElementById('categorySelect');
+
+    const btn = document.getElementById('categoryFunnelBtn');
+
+    if (!sel || !btn) return;
+
+    upgradeSelectToCustomDropdown('categorySelect');
+
+    if (!sel._ddRefs) return;
+
+    const { menuEl } = sel._ddRefs;
+
+    const wasOpen = menuEl.classList.contains('open');
+
+    closeAllCustomDropdowns();
+
+    if (!wasOpen) {
+
+      syncCustomDropdown('categorySelect');
+
+      positionCustomDropdownMenu(btn, menuEl);
+
+      menuEl.classList.add('open');
+
+    }
 
   }
 
@@ -12798,9 +12854,9 @@
 
       syncCustomDropdown('categorySelect');
 
-    }
+      syncCategoryFunnelButton();
 
-    syncCategoryFunnelButton();
+    }
 
     renderCategoryPills();
 
@@ -12810,433 +12866,43 @@
 
 
 
-  function openCategoryFilterMenu(e) {
+  function autoFillCustomer() {
 
-    if (e) e.stopPropagation();
+    const id = document.getElementById('custId').value.trim();
 
-    const sel = document.getElementById('categorySelect');
+    const customer = customersData.find(c => String(c.id).trim() === id);
 
-    const funnelBtn = document.getElementById('categoryFunnelBtn');
+    if (customer) {
 
-    if (!sel || !sel._ddRefs || !funnelBtn) return;
+      document.getElementById('custName').value = customer.name || '';
 
-    const { menuEl } = sel._ddRefs;
+      const addrEl = document.getElementById('address');
 
-    const wasOpen = menuEl.classList.contains('open');
+      const deliveryTypeVal = (document.getElementById('deliveryType')?.value || '').trim();
 
-    closeAllCustomDropdowns();
+      if (addrEl) {
 
-    if (!wasOpen) {
+        if (deliveryTypeVal === 'รับเอง') {
 
-      syncCustomDropdown('categorySelect');
+          addrEl.value = SELF_PICKUP_ADDRESS_TEXT;
 
-      positionCustomDropdownMenu(funnelBtn, menuEl);
+        } else if (deliveryTypeVal === 'จัดส่ง') {
 
-      menuEl.classList.add('open');
-
-    }
-
-  }
-
-
-
-  function getOrCreateSessionToken(custId = '') {
-
-    const cleanCust = String(custId || '').trim().toLowerCase();
-
-    if (!cleanCust) return '';
-
-    try {
-
-      const raw = localStorage.getItem(SESSION_TOKEN_KEY);
-
-      const map = raw ? JSON.parse(raw) : {};
-
-      if (map[cleanCust]) return map[cleanCust];
-
-      const newToken = 'SESS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-
-      map[cleanCust] = newToken;
-
-      localStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(map));
-
-      return newToken;
-
-    } catch (_) {
-
-      return 'SESS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-
-    }
-
-  }
-
-
-
-  function getClearedOrderIdSet(custId = '') {
-
-    try {
-
-      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
-
-      const map = raw ? JSON.parse(raw) : {};
-
-      const key = String(custId || '').trim().toLowerCase();
-
-      return new Set(Array.isArray(map[key]) ? map[key].map(String) : []);
-
-    } catch (_) {
-
-      return new Set();
-
-    }
-
-  }
-
-
-
-  function recordClearedOrderIds(custId, orderIds = []) {
-
-    const key = String(custId || '').trim().toLowerCase();
-
-    if (!key || !Array.isArray(orderIds) || orderIds.length === 0) return;
-
-    try {
-
-      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
-
-      const map = raw ? JSON.parse(raw) : {};
-
-      const existing = new Set(Array.isArray(map[key]) ? map[key].map(String) : []);
-
-      orderIds.forEach(id => existing.add(String(id)));
-
-      map[key] = Array.from(existing).slice(-500);
-
-      localStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(map));
-
-    } catch (_) {}
-
-  }
-
-
-
-  async function registerSessionTokenOnServer(custId, token) {
-
-    if (!custId || !token) return;
-
-    try {
-
-      await fetch(APPS_SCRIPT_URL, {
-
-        method: 'POST',
-
-        mode: 'no-cors',
-
-        headers: { 'Content-Type': 'application/json' },
-
-        body: JSON.stringify({
-
-          action: 'registerSession',
-
-          custId: String(custId).trim(),
-
-          sessionToken: token,
-
-          deviceInfo: (navigator.userAgent || '').slice(0, 120)
-
-        })
-
-      });
-
-    } catch (_) {}
-
-  }
-
-
-
-  async function syncOrdersFromServer(custId = getActiveCustomerId()) {
-
-    const cleanCust = String(custId || '').trim();
-
-    if (!cleanCust) return;
-
-
-
-    const clearedSet = getClearedOrderIdSet(cleanCust);
-
-    const localToken = activeSessionToken || getOrCreateSessionToken(cleanCust);
-
-    const query = `action=getOrders&custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(localToken)}&_t=${Date.now()}`;
-
-    let serverOrders = null;
-
-
-
-    try {
-
-      const res = await fetch(`${APPS_SCRIPT_URL}?${query}`);
-
-      if (res.ok) {
-
-        const raw = await res.json();
-
-        serverOrders = Array.isArray(raw?.orders)
-
-          ? raw.orders
-
-          : (Array.isArray(raw?.data?.orders) ? raw.data.orders : null);
-
-      }
-
-    } catch (_) {}
-
-
-
-    if (!serverOrders) {
-
-      try {
-
-        const raw = await fetchViaJsonp(`${APPS_SCRIPT_URL}?custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(localToken)}`, 'getOrders');
-
-        serverOrders = Array.isArray(raw?.orders)
-
-          ? raw.orders
-
-          : (Array.isArray(raw?.data?.orders) ? raw.data.orders : null);
-
-      } catch (_) {}
-
-    }
-
-
-
-    if (!Array.isArray(serverOrders)) return;
-
-
-
-    const filteredServer = serverOrders
-
-      .filter(rec => {
-
-        const id = String(rec.id || rec.orderId || '').trim();
-
-        return id && !clearedSet.has(id);
-
-      })
-
-      .map(rec => ({
-
-        ...rec,
-
-        id: String(rec.id || rec.orderId || '').trim(),
-
-        custId: String(rec.custId || cleanCust).trim(),
-
-        carrierPhone: resolveCarrierPhone(rec),
-
-        items: Array.isArray(rec.items) ? rec.items : []
-
-      }));
-
-
-
-    if (filteredServer.length === 0) return;
-
-
-
-    const currentAll = getAllSavedOrders();
-
-    const otherCustOrders = currentAll.filter(r => String(r.custId || '').trim().toLowerCase() !== cleanCust.toLowerCase());
-
-    const localCustOrders = currentAll.filter(r => String(r.custId || '').trim().toLowerCase() === cleanCust.toLowerCase());
-
-
-
-    const mergedMap = new Map();
-
-    const cancelledSet = getCancelledOrderIdSet(cleanCust);
-
-    filteredServer.forEach(r => {
-
-      const rid = String(r.id || '').trim();
-
-      if (cancelledSet.has(rid)) {
-
-        r.status = 'ยกเลิกออร์เดอร์';
-
-        r.orderStatus = 'ยกเลิกออร์เดอร์';
-
-        r.cancelled = true;
-
-        r.isCancelled = true;
-
-      }
-
-      mergedMap.set(rid, r);
-
-    });
-
-    localCustOrders.forEach(r => {
-
-      const id = String(r.id || r.orderId || '').trim();
-
-      if (id && !clearedSet.has(id)) {
-
-        if (mergedMap.has(id)) {
-
-          const srv = mergedMap.get(id);
-
-          const mergedStatus = srv.status || srv.orderStatus || r.status || r.orderStatus || '';
-
-          const mergedIsCancelled = isOrderCancelled(srv) || isOrderCancelled(r) || cancelledSet.has(id);
-
-          const mergedCarrierPhone = resolveCarrierPhone(srv) || resolveCarrierPhone(r);
-
-          mergedMap.set(id, {
-
-            ...r,
-
-            ...srv,
-
-            carrierPhone: mergedCarrierPhone,
-
-            status: mergedIsCancelled ? 'ยกเลิกออร์เดอร์' : mergedStatus,
-
-            orderStatus: mergedIsCancelled ? 'ยกเลิกออร์เดอร์' : mergedStatus,
-
-            cancelled: mergedIsCancelled,
-
-            isCancelled: mergedIsCancelled,
-
-            items: (Array.isArray(srv.items) && srv.items.length > 0) ? srv.items : (Array.isArray(r.items) ? r.items : [])
-
-          });
+          addrEl.value = STORE_DELIVERY_ADDRESS_TEXT;
 
         } else {
 
-          mergedMap.set(id, r);
+          addrEl.value = '';
 
         }
 
       }
 
-    });
-
-
-
-    const mergedCustOrders = Array.from(mergedMap.values()).sort((a, b) => {
-
-      return String(b.id || '').localeCompare(String(a.id || ''));
-
-    });
-
-
-
-    setAllSavedOrders([...mergedCustOrders, ...otherCustOrders].slice(0, 150));
-
-
-
-    if (document.getElementById('historyScreen')?.classList.contains('active')) {
-
-      renderSavedHistoryList(selectedHistoryIndex);
-
-    }
-
-
-
-    if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
-
-      const refreshedRec = mergedCustOrders.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
-
-      if (refreshedRec) {
-
-        renderInvoiceContent(refreshedRec);
-
-      }
-
-    }
-
-  }
-
-
-
-  function autoFillCustomer() {
-
-    const idVal = document.getElementById('custId').value.trim();
-
-    const nameInput = document.getElementById('custName');
-
-    const addrInput = document.getElementById('address');
-
-    const deliveryTypeVal = (document.getElementById('deliveryType')?.value || '').trim();
-
-
-
-    if (deliveryTypeVal === 'รับเอง' && addrInput) {
-
-      addrInput.value = SELF_PICKUP_ADDRESS_TEXT;
-
-    } else if (deliveryTypeVal === 'จัดส่ง' && addrInput) {
-
-      addrInput.value = STORE_DELIVERY_ADDRESS_TEXT;
-
-    } else if (addrInput) {
-
-      addrInput.value = '';
-
-    }
-
-    syncAddressFieldState();
-
-
-
-    const found = customersData.find(c => String(c.id).trim().toLowerCase() === idVal.toLowerCase());
-
-    if (found) {
-
-      nameInput.value = found.name || '';
+      syncAddressFieldState();
 
       clearMissingHighlight('address', 'addressBox');
 
-    } else {
-
-      nameInput.value = '';
-
-    }
-
-
-
-    updateRedFieldColors();
-
-    updateSavedCountBadge();
-
-  }
-
-
-
-  function setDefaultNextDay() {
-
-    const tomorrow = new Date();
-
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const yyyy = tomorrow.getFullYear();
-
-    const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
-
-    const dd = String(tomorrow.getDate()).padStart(2, '0');
-
-    const nextDayStr = `${yyyy}-${mm}-${dd}`;
-
-
-
-    const dateInput = document.getElementById('pickupDate');
-
-    if (dateInput) {
-
-      dateInput.min = nextDayStr;
-
-      dateInput.value = nextDayStr;
+      updateRedFieldColors();
 
     }
 
@@ -13244,43 +12910,29 @@
 
 
 
-  function enforceNextDayDate() {
+  function getItemCode(item, fallbackIdx = '') {
 
-    const dateInput = document.getElementById('pickupDate');
+    if (!item) return String(fallbackIdx);
 
-    if (!dateInput) return;
+    const raw = item.code ?? item.sku ?? item.id ?? item.productCode ?? item.itemCode ?? item.barcode ?? fallbackIdx;
 
-    const minDate = dateInput.min;
-
-    if (dateInput.value && dateInput.value < minDate) {
-
-      dateInput.value = minDate;
-
-    }
+    return String(raw).trim();
 
   }
 
 
 
-  function getItemCode(item) {
-
-    return String(item.code || item.sku || item.productCode || '').trim();
-
-  }
-
-
-
-  function getItemCardKey(item, idx = -1) {
+  function getItemCardKey(item, idx = 0) {
 
     if (item && item._cardKey) return item._cardKey;
 
-    const code = getItemCode(item);
+    const codePart = getItemCode(item, idx);
 
-    const barcode = String(item?.barcode || '').trim();
+    const barcodePart = String(item?.barcode || '').trim();
 
-    const unit = String(item?.unit || '').trim();
+    const namePart = String(item?.name || '').trim();
 
-    return `${code}::${barcode}::${unit}::${idx}`;
+    return `${idx}__${codePart}__${barcodePart}__${namePart}`;
 
   }
 
@@ -13288,11 +12940,11 @@
 
   function ensureProductKeys() {
 
-    productsData.forEach((p, idx) => {
+    productsData.forEach((item, idx) => {
 
-      if (!p._cardKey) {
+      if (item && !item._cardKey) {
 
-        p._cardKey = getItemCardKey(p, idx);
+        item._cardKey = getItemCardKey(item, idx);
 
       }
 
@@ -13302,171 +12954,111 @@
 
 
 
-  function buildProductCardElement(item) {
+  function buildProductCardHtml(item, idx = 0) {
 
-    const cardKey = item._cardKey || getItemCardKey(item, productsData.indexOf(item));
+    const code = getItemCode(item, idx);
 
-    const itemCode = getItemCode(item);
+    const cardKey = getItemCardKey(item, idx);
 
-    const currentQty = cartQuantities[cardKey] || 0;
+    const safeKeyAttr = escapeHtml(cardKey);
 
-    const imgUrl = formatImageUrl(item.image);
+    const barcodeText = (item.barcode && String(item.barcode).trim()) ? String(item.barcode).trim() : '-';
 
-    const priceText = formatMoney2(item.price || 0);
+    const unit = item.unit || 'ชิ้น';
 
-    const barcodeVal = item.barcode ? String(item.barcode).trim() : '-';
+    const price = Number(item.price || 0);
 
-    const unitText = item.unit || 'ชิ้น';
+    const qty = cartQuantities[cardKey] || 0;
 
-    const hasQty = currentQty > 0;
+    const imgSrc = formatImageUrl(item.image);
 
-    const statusText = hasQty ? formatOrderedStatus(currentQty, unitText, item.price || 0) : '';
+    const statusText = formatOrderedStatus(qty, unit, price);
 
     const favEntry = getFavoriteEntryForProduct(item);
 
-    const favBadgeHtml = (favEntry && favEntry.rank <= 10)
+    const favBadgeHtml = favEntry
 
-      ? `<span class="fav-tag" title="สั่งแล้ว ${favEntry.orderCount} ครั้ง">★</span>`
+      ? `<div class="fav-tag" title="สั่งซ้ำบ่อย ${favEntry.orderCount} ครั้ง รวม ${favEntry.totalQty} ชิ้น">สั่งบ่อย</div>`
 
       : '';
 
 
 
-    const card = document.createElement('div');
+    return `
 
-    card.className = 'product-card';
+      <div class="product-card" data-card-key="${safeKeyAttr}" data-code="${escapeHtml(code)}">
 
-    card.innerHTML = `
+        <div class="card-img-box">
 
-      <div class="card-img-box">
+          ${favBadgeHtml}
 
-        ${favBadgeHtml}
+          <div class="price-tag">${formatMoney2(price)}</div>
 
-        <span class="price-tag">${priceText}</span>
+          <img
 
-        <img src="${imgUrl}" alt="${escapeHtml(item.name || '')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+            src="${imgSrc}"
 
-      </div>
+            alt="${escapeHtml(item.name || '')}"
 
-      <div class="card-meta-row">
+            loading="lazy"
 
-        <span class="code-barcode-text" title="รหัส ${escapeHtml(itemCode)} | บาร์โค๊ด ${escapeHtml(barcodeVal)}">${escapeHtml(itemCode)}<span class="code-sep">|</span>${escapeHtml(barcodeVal)}</span>
+            referrerpolicy="no-referrer"
 
-        <span class="unit-badge">${escapeHtml(unitText)}</span>
+            onerror="this.onerror=null;this.src=FALLBACK_IMG;"
 
-      </div>
+          >
 
-      <div class="card-name-box" title="${escapeHtml(item.name || '')}">${escapeHtml(item.name || '')}</div>
+        </div>
 
-      <div class="card-action-row">
 
-        <button type="button" class="qty-btn" data-action="minus">-</button>
 
-        <input type="number" class="qty-input" value="${hasQty ? currentQty : ''}" placeholder="0" min="0" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+        <div class="card-meta-row">
 
-        <button type="button" class="qty-btn" data-action="plus">+</button>
+          <div class="code-barcode-text" title="รหัส: ${escapeHtml(code)} | บาร์โค๊ด: ${escapeHtml(barcodeText)}">${escapeHtml(code)}<span class="code-sep">|</span>${escapeHtml(barcodeText)}</div>
 
-        <div class="confirmed-status-box ${hasQty ? 'has-qty' : ''}">${statusText}</div>
+          <div class="unit-badge">${escapeHtml(unit)}</div>
+
+        </div>
+
+
+
+        <div class="card-name-box" title="${escapeHtml(item.name || '')}">${escapeHtml(item.name || '')}</div>
+
+
+
+        <div class="card-action-row">
+
+          <button type="button" class="qty-btn" onclick="changeQty(this.closest('.product-card').dataset.cardKey, -1)">−</button>
+
+          <input
+
+            type="number"
+
+            min="0"
+
+            class="qty-input"
+
+            value="${qty > 0 ? qty : ''}"
+
+            placeholder="0"
+
+            onfocus="if(this.value==='0') this.value='';"
+
+            onblur="if(this.value==='' || Number(this.value)<=0){ this.value=''; setQty(this.closest('.product-card').dataset.cardKey, 0); }"
+
+            oninput="setQty(this.closest('.product-card').dataset.cardKey, this.value)"
+
+          >
+
+          <button type="button" class="qty-btn" onclick="changeQty(this.closest('.product-card').dataset.cardKey, 1)">+</button>
+
+          <div class="confirmed-status-box ${qty > 0 ? 'has-qty' : ''}">${statusText}</div>
+
+        </div>
 
       </div>
 
     `;
-
-
-
-    const inputEl = card.querySelector('.qty-input');
-
-    const minusBtn = card.querySelector('[data-action="minus"]');
-
-    const plusBtn = card.querySelector('[data-action="plus"]');
-
-    const statusBox = card.querySelector('.confirmed-status-box');
-
-
-
-    const updateQty = (val) => {
-
-      const cleanQty = Math.max(0, parseInt(val, 10) || 0);
-
-      if (cleanQty > 0) {
-
-        cartQuantities[cardKey] = cleanQty;
-
-        inputEl.value = cleanQty;
-
-        statusBox.textContent = formatOrderedStatus(cleanQty, unitText, item.price || 0);
-
-        statusBox.classList.add('has-qty');
-
-        setValidationNote('', 'orderValidationNote');
-
-      } else {
-
-        delete cartQuantities[cardKey];
-
-        inputEl.value = '';
-
-        statusBox.textContent = '';
-
-        statusBox.classList.remove('has-qty');
-
-      }
-
-      saveDraftCartForCustomer();
-
-      calculateTotal();
-
-    };
-
-
-
-    minusBtn.addEventListener('click', () => updateQty((cartQuantities[cardKey] || 0) - 1));
-
-    plusBtn.addEventListener('click', () => updateQty((cartQuantities[cardKey] || 0) + 1));
-
-
-
-    inputEl.addEventListener('input', () => {
-
-      const raw = inputEl.value.trim();
-
-      const parsed = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-
-      if (parsed > 0) {
-
-        cartQuantities[cardKey] = parsed;
-
-        statusBox.textContent = formatOrderedStatus(parsed, unitText, item.price || 0);
-
-        statusBox.classList.add('has-qty');
-
-        setValidationNote('', 'orderValidationNote');
-
-      } else {
-
-        delete cartQuantities[cardKey];
-
-        statusBox.textContent = '';
-
-        statusBox.classList.remove('has-qty');
-
-      }
-
-      saveDraftCartForCustomer();
-
-      calculateTotal();
-
-    });
-
-
-
-    inputEl.addEventListener('change', () => updateQty(inputEl.value));
-
-    inputEl.addEventListener('blur', () => updateQty(inputEl.value));
-
-
-
-    return card;
 
   }
 
@@ -13474,21 +13066,25 @@
 
   function renderProducts() {
 
-    ensureProductKeys();
-
     const grid = document.getElementById('productGrid');
 
-    const keyword = (document.getElementById('searchProduct')?.value || '').trim().toLowerCase();
+    const keyword = (document.getElementById('searchProduct').value || '').trim().toLowerCase();
 
-    const selectedCategory = document.getElementById('categorySelect')?.value || ALL_PRODUCTS_CAT_VALUE;
+    const selectedCat = document.getElementById('categorySelect').value;
 
 
 
-    const isFavoritesMode = selectedCategory === FAVORITES_CAT_VALUE;
+    ensureProductKeys();
 
-    const isAllProductsMode = selectedCategory === ALL_PRODUCTS_CAT_VALUE;
 
-    const isCategoryOverviewMode = selectedCategory === '' && !keyword;
+
+    if (productsData.length === 0) {
+
+      grid.innerHTML = `<div class="status-text">กำลังโหลดรายการสินค้า...</div>`;
+
+      return;
+
+    }
 
 
 
@@ -13500,43 +13096,43 @@
 
         !keyword ||
 
-        (item.name || '').toLowerCase().includes(keyword) ||
+        String(item.name || '').toLowerCase().includes(keyword) ||
 
         codeStr.includes(keyword) ||
 
-        (item.barcode || '').toString().toLowerCase().includes(keyword);
+        String(item.barcode || '').toLowerCase().includes(keyword);
 
+      const matchCat = selectedCat === ALL_PRODUCTS_CAT_VALUE || selectedCat === '' || selectedCat === FAVORITES_CAT_VALUE || item.category === selectedCat;
 
+      const matchFav = selectedCat !== FAVORITES_CAT_VALUE || Boolean(getFavoriteEntryForProduct(item));
 
-      if (isFavoritesMode) {
-
-        return matchKeyword && Boolean(getFavoriteEntryForProduct(item));
-
-      }
-
-
-
-      const matchCategory = isAllProductsMode || !selectedCategory || item.category === selectedCategory;
-
-      return matchKeyword && matchCategory;
+      return matchKeyword && matchCat && matchFav;
 
     });
 
 
 
-    if (isFavoritesMode) {
+    if (filtered.length === 0) {
 
-      filtered.sort((a, b) => {
+      grid.innerHTML = `<div class="status-text">ไม่พบสินค้าที่ค้นหา</div>`;
 
-        const fa = getFavoriteEntryForProduct(a);
+      return;
 
-        const fb = getFavoriteEntryForProduct(b);
+    }
 
-        if (!fa && !fb) return 0;
 
-        if (!fa) return 1;
 
-        if (!fb) return -1;
+    // โหมดรายการโปรด: เรียงตามความถี่ในการสั่งซื้อสูงสุดขึ้นก่อน
+
+    if (selectedCat === FAVORITES_CAT_VALUE) {
+
+      const sortedFavs = [...filtered].sort((a, b) => {
+
+        const fa = getFavoriteEntryForProduct(a) || { orderCount: 0, totalQty: 0, rank: 9999 };
+
+        const fb = getFavoriteEntryForProduct(b) || { orderCount: 0, totalQty: 0, rank: 9999 };
+
+        if (fa.rank !== fb.rank) return fa.rank - fb.rank;
 
         if (fb.orderCount !== fa.orderCount) return fb.orderCount - fa.orderCount;
 
@@ -13544,99 +13140,39 @@
 
       });
 
-    }
+      const rows = chunkArrayBySize(sortedFavs, ITEMS_PER_ROW);
 
+      const rowsHtml = rows.map(rowItems => `
 
+        <div class="all-products-independent-row">
 
-    if (filtered.length === 0) {
+          ${rowItems.map((item, idx) => buildProductCardHtml(item, idx)).join('')}
 
-      const emptyMsg = isFavoritesMode
+        </div>
 
-        ? 'ยังไม่มีประวัติการสั่งซื้อสินค้าสำหรับรายการโปรด'
+      `).join('');
 
-        : 'ไม่พบรายการสินค้า';
+      grid.innerHTML = `
 
-      grid.innerHTML = `<div class="status-text">${emptyMsg}</div>`;
+        <div class="category-sections-wrap">
 
-      calculateTotal();
+          <div class="category-section-block">
 
-      return;
+            <div class="category-section-header">
 
-    }
+              <span>รายการโปรด (สินค้าที่สั่งบ่อย)</span>
 
+              <span>${sortedFavs.length} รายการ</span>
 
+            </div>
 
-    grid.innerHTML = '';
+            <div class="all-products-rows-wrap">${rowsHtml}</div>
 
+          </div>
 
+        </div>
 
-    if (isCategoryOverviewMode) {
-
-      const wrap = document.createElement('div');
-
-      wrap.className = 'category-sections-wrap';
-
-
-
-      const grouped = new Map();
-
-      filtered.forEach(item => {
-
-        const catName = String(item.category || 'สินค้าทั่วไป').trim() || 'สินค้าทั่วไป';
-
-        if (!grouped.has(catName)) grouped.set(catName, []);
-
-        grouped.get(catName).push(item);
-
-      });
-
-
-
-      grouped.forEach((itemsInCat, catName) => {
-
-        const sec = document.createElement('div');
-
-        sec.className = 'category-section-block';
-
-
-
-        const header = document.createElement('div');
-
-        header.className = 'category-section-header';
-
-        header.innerHTML = `<span>${escapeHtml(catName)}</span><span>${itemsInCat.length} รายการ</span>`;
-
-        sec.appendChild(header);
-
-
-
-        const rowChunks = chunkArrayBySize(itemsInCat, ITEMS_PER_ROW);
-
-        rowChunks.forEach(chunk => {
-
-          const row = document.createElement('div');
-
-          row.className = 'category-horizontal-row';
-
-          chunk.forEach(item => {
-
-            row.appendChild(buildProductCardElement(item));
-
-          });
-
-          sec.appendChild(row);
-
-        });
-
-
-
-        wrap.appendChild(sec);
-
-      });
-
-
-
-      grid.appendChild(wrap);
+      `;
 
       calculateTotal();
 
@@ -13646,33 +13182,185 @@
 
 
 
-    const rowsWrap = document.createElement('div');
+    // กรณีเลือก "สินค้าทั้งหมด": แสดง 7 การ์ดต่อแถว และแต่ละแถวเลื่อนซ้าย-ขวาแยกอิสระ
 
-    rowsWrap.className = 'all-products-rows-wrap';
+    if (selectedCat === ALL_PRODUCTS_CAT_VALUE) {
+
+      const rows = chunkArrayBySize(filtered, ITEMS_PER_ROW);
+
+      const rowsHtml = rows.map(rowItems => `
+
+        <div class="all-products-independent-row">
+
+          ${rowItems.map((item, idx) => buildProductCardHtml(item, idx)).join('')}
+
+        </div>
+
+      `).join('');
+
+      grid.innerHTML = `<div class="all-products-rows-wrap">${rowsHtml}</div>`;
+
+      calculateTotal();
+
+      return;
+
+    }
 
 
 
-    const rowChunks = chunkArrayBySize(filtered, ITEMS_PER_ROW);
+    // กรณีเลือกหมวดหมู่ ("หมวดหมู่" หรือระบุหมวดเฉพาะ): แยกหัวหมวดหมู่และเลื่อนข้างอิสระ
 
-    rowChunks.forEach(chunk => {
+    const groupedMap = new Map();
 
-      const row = document.createElement('div');
+    filtered.forEach(item => {
 
-      row.className = 'all-products-independent-row';
+      const catName = item.category || 'อื่นๆ';
 
-      chunk.forEach(item => {
+      if (!groupedMap.has(catName)) groupedMap.set(catName, []);
 
-        row.appendChild(buildProductCardElement(item));
-
-      });
-
-      rowsWrap.appendChild(row);
+      groupedMap.get(catName).push(item);
 
     });
 
 
 
-    grid.appendChild(rowsWrap);
+    const sectionsHtml = Array.from(groupedMap.entries()).map(([catName, items]) => `
+
+      <div class="category-section-block">
+
+        <div class="category-section-header">
+
+          <span>${escapeHtml(catName)}</span>
+
+          <span>${items.length} รายการ</span>
+
+        </div>
+
+        <div class="category-horizontal-row">
+
+          ${items.map((item, idx) => buildProductCardHtml(item, idx)).join('')}
+
+        </div>
+
+      </div>
+
+    `).join('');
+
+
+
+    grid.innerHTML = `<div class="category-sections-wrap">${sectionsHtml}</div>`;
+
+    calculateTotal();
+
+  }
+
+
+
+  function findCardElByKey(cardKey) {
+
+    return Array.from(document.querySelectorAll('.product-card')).find(el => el.dataset.cardKey === cardKey) || null;
+
+  }
+
+
+
+  function findProductByCardKey(cardKey) {
+
+    ensureProductKeys();
+
+    return productsData.find((p, i) => getItemCardKey(p, i) === cardKey) || null;
+
+  }
+
+
+
+  function updateCardStatusUI(cardKey) {
+
+    const qty = cartQuantities[cardKey] || 0;
+
+    const product = findProductByCardKey(cardKey);
+
+    const unit = product?.unit || 'ชิ้น';
+
+    const price = Number(product?.price || 0);
+
+    const cardEl = findCardElByKey(cardKey);
+
+    if (!cardEl) return;
+
+
+
+    const statusBox = cardEl.querySelector('.confirmed-status-box');
+
+    if (statusBox) {
+
+      statusBox.textContent = formatOrderedStatus(qty, unit, price);
+
+      statusBox.classList.toggle('has-qty', qty > 0);
+
+    }
+
+  }
+
+
+
+  function changeQty(cardKey, delta) {
+
+    const current = cartQuantities[cardKey] || 0;
+
+    const next = Math.max(0, current + delta);
+
+    cartQuantities[cardKey] = next;
+
+
+
+    if (next > 0) {
+
+      setValidationNote('', 'orderValidationNote');
+
+    }
+
+
+
+    const cardEl = findCardElByKey(cardKey);
+
+    if (cardEl) {
+
+      const input = cardEl.querySelector('.qty-input');
+
+      if (input) input.value = next > 0 ? next : '';
+
+    }
+
+
+
+    updateCardStatusUI(cardKey);
+
+    calculateTotal();
+
+  }
+
+
+
+  function setQty(cardKey, val) {
+
+    const cleaned = String(val ?? '').trim();
+
+    const num = cleaned === '' ? 0 : Math.max(0, parseInt(cleaned, 10) || 0);
+
+    cartQuantities[cardKey] = num;
+
+
+
+    if (num > 0) {
+
+      setValidationNote('', 'orderValidationNote');
+
+    }
+
+
+
+    updateCardStatusUI(cardKey);
 
     calculateTotal();
 
@@ -13686,51 +13374,35 @@
 
     let total = 0;
 
-    let totalItems = 0;
-
     let totalQty = 0;
 
-
+    let itemCount = 0;
 
     productsData.forEach((item, idx) => {
 
-      const qty = cartQuantities[item._cardKey || getItemCardKey(item, idx)] || 0;
+      const key = getItemCardKey(item, idx);
+
+      const qty = cartQuantities[key] || 0;
 
       if (qty > 0) {
 
-        total += qty * (Number(item.price) || 0);
-
-        totalItems += 1;
+        total += qty * Number(item.price || 0);
 
         totalQty += qty;
+
+        itemCount += 1;
 
       }
 
     });
 
-
-
     const totalEl = document.getElementById('totalAmount');
 
-    if (totalEl) {
-
-      totalEl.value = formatMoney2(total);
-
-    }
+    if (totalEl) totalEl.value = formatMoney2(total);
 
 
 
-    const cartBadge = document.getElementById('cartCountBadge');
-
-    if (cartBadge) {
-
-      cartBadge.textContent = String(totalItems);
-
-    }
-
-
-
-    const hasItems = totalItems > 0 && totalQty > 0;
+    const hasItems = totalQty > 0 && itemCount > 0;
 
     const orderConfirmBtn = document.getElementById('orderConfirmBtn');
 
@@ -13738,11 +13410,9 @@
 
       orderConfirmBtn.disabled = !hasItems;
 
-      orderConfirmBtn.title = hasItems ? 'ไปยังตะกร้าสินค้าเพื่อตรวจสอบรายการ' : 'กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน';
+      orderConfirmBtn.title = hasItems ? 'ยืนยันรายการที่เลือก' : 'กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน';
 
     }
-
-
 
     const cartConfirmBtn = document.getElementById('cartConfirmBtn');
 
@@ -13750,67 +13420,41 @@
 
       cartConfirmBtn.disabled = !hasItems;
 
-      cartConfirmBtn.title = hasItems ? 'ไปยังหน้าสรุปรายการสั่งซื้อ' : 'กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน';
+      cartConfirmBtn.title = hasItems ? 'ยืนยันและไปหน้าสรุปรายการสั่งซื้อ' : 'กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน';
 
     }
 
 
 
-    return { total, totalItems, totalQty };
+    updateCartBadge();
+
+    saveDraftCartForCustomer();
 
   }
 
 
 
-  function getSelectedItemsList() {
+  function updateCartBadge() {
 
     ensureProductKeys();
 
-    const selectedItems = [];
+    let itemCount = 0;
 
     productsData.forEach((item, idx) => {
 
-      const cardKey = item._cardKey || getItemCardKey(item, idx);
+      const key = getItemCardKey(item, idx);
 
-      const qty = cartQuantities[cardKey] || 0;
-
-      if (qty > 0) {
-
-        const price = Number(item.price) || 0;
-
-        selectedItems.push({
-
-          cardKey: cardKey,
-
-          code: getItemCode(item),
-
-          barcode: item.barcode || '-',
-
-          name: item.name,
-
-          unit: item.unit || 'ชิ้น',
-
-          image: item.image || '',
-
-          qty: qty,
-
-          price: price,
-
-          subtotal: qty * price
-
-        });
-
-      }
+      if ((cartQuantities[key] || 0) > 0) itemCount += 1;
 
     });
 
-    return selectedItems;
+    const badge = document.getElementById('cartCountBadge');
+
+    if (badge) badge.textContent = String(itemCount);
 
   }
 
 
-
-  /* ================= หน้าตะกร้าสินค้า ================= */
 
   function openCartScreen() {
 
@@ -13848,6 +13492,8 @@
 
     renderProducts();
 
+    calculateTotal();
+
     window.scrollTo(0, 0);
 
   }
@@ -13856,37 +13502,73 @@
 
   function renderCartScreen() {
 
+    ensureProductKeys();
+
     const listEl = document.getElementById('cartItemsList');
 
     const countSubEl = document.getElementById('cartCountSub');
 
-    const moneyEl = document.getElementById('cartMoneyTotal');
-
-    const items = getSelectedItemsList();
-
-    const { total, totalItems, totalQty } = calculateTotal();
-
-
-
-    if (countSubEl) {
-
-      countSubEl.textContent = `${totalItems} รายการ | ${totalQty} ชิ้น`;
-
-    }
-
-    if (moneyEl) {
-
-      moneyEl.textContent = formatMoney2(total);
-
-    }
-
-
+    const moneyTotalEl = document.getElementById('cartMoneyTotal');
 
     if (!listEl) return;
 
-    if (items.length === 0) {
 
-      listEl.innerHTML = `<div class="status-text">ยังไม่มีสินค้าในตะกร้า<br><span style="font-size:12.5px;color:#667085;">กลับไปหน้าสั่งซื้อเพื่อเลือกสินค้า</span></div>`;
+
+    const selected = [];
+
+    let totalQty = 0;
+
+    let totalMoney = 0;
+
+
+
+    productsData.forEach((item, idx) => {
+
+      const key = getItemCardKey(item, idx);
+
+      const qty = cartQuantities[key] || 0;
+
+      if (qty > 0) {
+
+        const price = Number(item.price || 0);
+
+        const subtotal = qty * price;
+
+        totalQty += qty;
+
+        totalMoney += subtotal;
+
+        selected.push({ item, key, qty, price, subtotal });
+
+      }
+
+    });
+
+
+
+    if (countSubEl) countSubEl.textContent = `${selected.length} รายการ | ${totalQty} ชิ้น`;
+
+    if (moneyTotalEl) moneyTotalEl.textContent = formatMoney2(totalMoney);
+
+
+
+    const hasItems = selected.length > 0 && totalQty > 0;
+
+    const cartConfirmBtn = document.getElementById('cartConfirmBtn');
+
+    if (cartConfirmBtn) {
+
+      cartConfirmBtn.disabled = !hasItems;
+
+      cartConfirmBtn.title = hasItems ? 'ยืนยันและไปหน้าสรุปรายการสั่งซื้อ' : 'กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน';
+
+    }
+
+
+
+    if (selected.length === 0) {
+
+      listEl.innerHTML = `<div class="status-text" style="padding:36px 12px;">ยังไม่มีสินค้าในตะกร้า</div>`;
 
       return;
 
@@ -13894,45 +13576,65 @@
 
 
 
-    listEl.innerHTML = '';
+    listEl.innerHTML = selected.map(({ item, key, qty, price, subtotal }) => {
 
-    items.forEach(item => {
+      const code = getItemCode(item);
 
-      const card = document.createElement('div');
+      const barcode = (item.barcode && String(item.barcode).trim()) ? String(item.barcode).trim() : '-';
 
-      card.className = 'cart-item-card';
+      const unit = item.unit || 'ชิ้น';
 
-      const imgUrl = formatImageUrl(item.image);
+      const imgSrc = formatImageUrl(item.image);
+
+      const safeKey = escapeHtml(key);
 
 
 
-      card.innerHTML = `
+      return `
 
-        <button type="button" class="cart-remove-corner-btn" data-action="remove" title="ลบรายการนี้ออกจากตะกร้า" aria-label="ลบรายการนี้">
+        <div class="cart-item-card" data-card-key="${safeKey}">
 
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <button type="button" class="cart-remove-corner-btn" onclick="removeItemFromCart(this.closest('.cart-item-card').dataset.cardKey)" title="ลบสินค้านี้">
 
-        </button>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
 
-        <img class="cart-item-thumb" src="${imgUrl}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+          </button>
 
-        <div class="cart-item-info">
+          <img class="cart-item-thumb" src="${imgSrc}" alt="${escapeHtml(item.name || '')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=FALLBACK_IMG;">
 
-          <div class="cart-item-name">${escapeHtml(item.name)}</div>
+          <div class="cart-item-info">
 
-          <div class="cart-item-meta">รหัส: ${escapeHtml(item.code)} | ${escapeHtml(item.barcode)} | ${formatMoney2(item.price)}/${escapeHtml(item.unit)}</div>
+            <div class="cart-item-name">${escapeHtml(item.name || '')}</div>
 
-          <div class="cart-item-bottom-row">
+            <div class="cart-item-meta">${escapeHtml(code)} | ${escapeHtml(barcode)} | ${formatMoney2(price)}/${escapeHtml(unit)}</div>
 
-            <div class="cart-item-sub">รวม: ${formatMoney2(item.subtotal)}</div>
+            <div class="cart-item-bottom-row">
 
-            <div class="cart-qty-row">
+              <div class="cart-item-sub">รวม ${formatMoney2(subtotal)}</div>
 
-              <button type="button" class="qty-btn" data-action="minus">-</button>
+              <div class="cart-qty-row">
 
-              <input type="number" class="qty-input" value="${item.qty}" min="0" inputmode="numeric" pattern="[0-9]*">
+                <button type="button" class="qty-btn" onclick="changeCartItemQty(this.closest('.cart-item-card').dataset.cardKey, -1)">−</button>
 
-              <button type="button" class="qty-btn" data-action="plus">+</button>
+                <input
+
+                  type="number"
+
+                  min="0"
+
+                  class="qty-input"
+
+                  value="${qty}"
+
+                  oninput="setCartItemQty(this.closest('.cart-item-card').dataset.cardKey, this.value)"
+
+                  onblur="if(this.value==='' || Number(this.value)<=0) removeItemFromCart(this.closest('.cart-item-card').dataset.cardKey);"
+
+                >
+
+                <button type="button" class="qty-btn" onclick="changeCartItemQty(this.closest('.cart-item-card').dataset.cardKey, 1)">+</button>
+
+              </div>
 
             </div>
 
@@ -13942,55 +13644,79 @@
 
       `;
 
+    }).join('');
 
-
-      const inputEl = card.querySelector('.qty-input');
-
-      const minusBtn = card.querySelector('[data-action="minus"]');
-
-      const plusBtn = card.querySelector('[data-action="plus"]');
-
-      const removeBtn = card.querySelector('[data-action="remove"]');
+  }
 
 
 
-      const updateCartQty = (val) => {
+  function changeCartItemQty(cardKey, delta) {
 
-        const cleanQty = Math.max(0, parseInt(val, 10) || 0);
+    const current = cartQuantities[cardKey] || 0;
 
-        if (cleanQty > 0) {
+    const next = Math.max(0, current + delta);
 
-          cartQuantities[item.cardKey] = cleanQty;
+    cartQuantities[cardKey] = next;
 
-        } else {
+    setValidationNote('', 'cartValidationNote');
 
-          delete cartQuantities[item.cardKey];
+    calculateTotal();
 
-        }
+    renderCartScreen();
 
-        saveDraftCartForCustomer();
-
-        renderCartScreen();
-
-      };
+  }
 
 
 
-      minusBtn.addEventListener('click', () => updateCartQty((cartQuantities[item.cardKey] || 0) - 1));
+  function setCartItemQty(cardKey, val) {
 
-      plusBtn.addEventListener('click', () => updateCartQty((cartQuantities[item.cardKey] || 0) + 1));
+    const cleaned = String(val ?? '').trim();
 
-      removeBtn.addEventListener('click', () => updateCartQty(0));
+    const num = cleaned === '' ? 0 : Math.max(0, parseInt(cleaned, 10) || 0);
 
-      inputEl.addEventListener('change', () => updateCartQty(inputEl.value));
+    cartQuantities[cardKey] = num;
 
-      inputEl.addEventListener('blur', () => updateCartQty(inputEl.value));
+    setValidationNote('', 'cartValidationNote');
 
+    calculateTotal();
 
+    const subEl = document.getElementById('cartCountSub');
 
-      listEl.appendChild(card);
+    const moneyEl = document.getElementById('cartMoneyTotal');
+
+    let tq = 0, tm = 0, ic = 0;
+
+    ensureProductKeys();
+
+    productsData.forEach((item, idx) => {
+
+      const k = getItemCardKey(item, idx);
+
+      const q = cartQuantities[k] || 0;
+
+      if (q > 0) {
+
+        ic += 1; tq += q; tm += q * Number(item.price || 0);
+
+      }
 
     });
+
+    if (subEl) subEl.textContent = `${ic} รายการ | ${tq} ชิ้น`;
+
+    if (moneyEl) moneyEl.textContent = formatMoney2(tm);
+
+  }
+
+
+
+  function removeItemFromCart(cardKey) {
+
+    cartQuantities[cardKey] = 0;
+
+    calculateTotal();
+
+    renderCartScreen();
 
   }
 
@@ -13998,11 +13724,13 @@
 
   function confirmFromCartScreen() {
 
-    const items = getSelectedItemsList();
+    ensureProductKeys();
 
-    if (items.length === 0) {
+    const hasItems = productsData.some((item, idx) => (cartQuantities[getItemCardKey(item, idx)] || 0) > 0);
 
-      setValidationNote('กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนยืนยัน', 'cartValidationNote');
+    if (!hasItems) {
+
+      setValidationNote('กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อน', 'cartValidationNote');
 
       return;
 
@@ -14022,11 +13750,43 @@
 
     closeAllCustomDropdowns();
 
-    const selectedItems = getSelectedItemsList();
+    ensureProductKeys();
+
+    const selectedItems = [];
+
+    let totalQty = 0;
+
+    let totalMoney = 0;
+
+
+
+    productsData.forEach((item, idx) => {
+
+      const key = getItemCardKey(item, idx);
+
+      const qty = cartQuantities[key] || 0;
+
+      if (qty > 0) {
+
+        const price = Number(item.price || 0);
+
+        const subtotal = qty * price;
+
+        totalQty += qty;
+
+        totalMoney += subtotal;
+
+        selectedItems.push({ item, qty, price, subtotal });
+
+      }
+
+    });
+
+
 
     if (selectedItems.length === 0) {
 
-      setValidationNote('กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนกดยืนยัน', 'orderValidationNote');
+      setValidationNote('กรุณาเลือกจำนวนสินค้าอย่างน้อย 1 รายการก่อนกดยืนยัน', 'orderValidationNote');
 
       return;
 
@@ -14044,53 +13804,57 @@
 
     const custName = document.getElementById('custName').value.trim() || '-';
 
-    const { total, totalItems, totalQty } = calculateTotal();
-
-
-
     document.getElementById('sumCustomerInfo').textContent = `ลูกค้า : ${custId} | ${custName}`;
 
 
 
-    const countSubEl = document.getElementById('sumCountSub');
+    document.getElementById('sumCountSub').textContent = `${selectedItems.length} รายการ | ${totalQty} ชิ้น`;
 
-    if (countSubEl) {
-
-      countSubEl.textContent = `${totalItems} รายการ | ${totalQty} ชิ้น`;
-
-    } else {
-
-      document.getElementById('sumCountTotal').textContent = `สินค้าทั้งหมด ${totalItems} รายการ | ${totalQty} ชิ้น`;
-
-    }
-
-    document.getElementById('sumMoneyTotal').textContent = `Total : ${formatMoney2(total)}`;
+    document.getElementById('sumMoneyTotal').textContent = `Total : ${formatMoney2(totalMoney)}`;
 
 
 
-    const listEl = document.getElementById('summaryItemsList');
+    const itemsHtml = selectedItems.map(({ item, qty, price, subtotal }, idx) => {
 
-    listEl.innerHTML = selectedItems.map(item => `
+      const code = getItemCode(item, idx);
 
-      <div class="summary-item-card">
+      const barcode = (item.barcode && String(item.barcode).trim()) ? String(item.barcode).trim() : '-';
 
-        <div><strong>${escapeHtml(item.name)}</strong></div>
+      const unit = item.unit || 'ชิ้น';
 
-        <div>รหัส: ${escapeHtml(item.code)} | บาร์โค๊ด: ${escapeHtml(item.barcode)}</div>
+      return `
 
-        <div>ราคา: ${formatMoney2(item.price)} / ${escapeHtml(item.unit)} | จำนวน: ${item.qty} ${escapeHtml(item.unit)} | <strong>รวม: ${formatMoney2(item.subtotal)}</strong></div>
+        <div class="summary-item-card">
 
-      </div>
+          <div><strong>${idx + 1}. ${escapeHtml(item.name || '')}</strong></div>
 
-    `).join('');
+          <div>รหัส : ${escapeHtml(code)} | บาร์โค๊ด : ${escapeHtml(barcode)}</div>
+
+          <div>จำนวน : ${qty} ${escapeHtml(unit)} | ราคา/หน่วย : ${formatMoney2(price)}</div>
+
+          <div>รวมเงิน : <strong style="color:#d92d20;">${formatMoney2(subtotal)}</strong></div>
+
+        </div>
+
+      `;
+
+    }).join('');
+
+    document.getElementById('summaryItemsList').innerHTML = itemsHtml;
+
+
+
+    syncAddressFieldState();
+
+    updateRedFieldColors();
 
 
 
     document.getElementById('orderScreen').style.display = 'none';
 
-    document.getElementById('summaryScreen').classList.add('active');
+    document.getElementById('historyScreen').classList.remove('active');
 
-    updateRedFieldColors();
+    document.getElementById('summaryScreen').classList.add('active');
 
     window.scrollTo(0, 0);
 
@@ -14102,11 +13866,9 @@
 
     closeAllCustomDropdowns();
 
-    setValidationNote('', 'summaryValidationNote');
-
     document.getElementById('summaryScreen').classList.remove('active');
 
-    document.getElementById('cartScreen')?.classList.remove('active');
+    document.getElementById('historyScreen').classList.remove('active');
 
     document.getElementById('orderScreen').style.display = 'flex';
 
@@ -14116,13 +13878,317 @@
 
 
 
-  function formatIsoDateToDMY(isoDate) {
+  function getOrCreateSessionToken(custId) {
 
-    if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
+    const cleanId = String(custId || '').trim().toLowerCase();
 
-    const [yyyy, mm, dd] = isoDate.split('-');
+    if (!cleanId) return '';
 
-    return `${dd}/${mm}/${yyyy}`;
+    try {
+
+      const raw = localStorage.getItem(SESSION_TOKEN_KEY);
+
+      const map = raw ? JSON.parse(raw) : {};
+
+      if (map[cleanId]) return map[cleanId];
+
+      const token = 'tok_' + cleanId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+
+      map[cleanId] = token;
+
+      localStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(map));
+
+      return token;
+
+    } catch (_) {
+
+      return 'tok_' + cleanId + '_' + Date.now();
+
+    }
+
+  }
+
+
+
+  async function registerSessionTokenOnServer(custId, token) {
+
+    if (!custId || !token) return;
+
+    try {
+
+      await fetch(APPS_SCRIPT_URL, {
+
+        method: 'POST',
+
+        mode: 'no-cors',
+
+        headers: { 'Content-Type': 'application/json' },
+
+        body: JSON.stringify({
+
+          action: 'registerSession',
+
+          custId: String(custId).trim(),
+
+          sessionToken: token
+
+        })
+
+      });
+
+    } catch (_) {}
+
+  }
+
+
+
+  function getClearedOrderIdSet(custId = '') {
+
+    try {
+
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+
+      const parsed = raw ? JSON.parse(raw) : {};
+
+      if (!parsed || typeof parsed !== 'object') return new Set();
+
+      if (custId) {
+
+        const arr = parsed[String(custId).trim().toLowerCase()];
+
+        return new Set(Array.isArray(arr) ? arr.map(v => String(v).trim()).filter(Boolean) : []);
+
+      }
+
+      const all = [];
+
+      Object.values(parsed).forEach(arr => {
+
+        if (Array.isArray(arr)) arr.forEach(v => all.push(String(v).trim()));
+
+      });
+
+      return new Set(all.filter(Boolean));
+
+    } catch (_) {
+
+      return new Set();
+
+    }
+
+  }
+
+
+
+  function recordClearedOrderIds(custId, orderIds = []) {
+
+    const cleanCust = String(custId || '').trim().toLowerCase();
+
+    const cleanIds = orderIds.map(v => String(v || '').trim()).filter(Boolean);
+
+    if (!cleanCust || cleanIds.length === 0) return;
+
+    try {
+
+      const raw = localStorage.getItem(CLEARED_ORDERS_KEY);
+
+      const parsed = raw && typeof JSON.parse(raw) === 'object' ? JSON.parse(raw) : {};
+
+      const existing = Array.isArray(parsed[cleanCust]) ? parsed[cleanCust] : [];
+
+      parsed[cleanCust] = Array.from(new Set([...existing, ...cleanIds])).slice(-300);
+
+      localStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(parsed));
+
+    } catch (_) {}
+
+  }
+
+
+
+  async function syncOrdersFromServer(custId) {
+
+    const cleanCust = String(custId || getActiveCustomerId() || '').trim();
+
+    if (!cleanCust) return;
+
+    const token = activeSessionToken || getOrCreateSessionToken(cleanCust);
+
+    const clearedSet = getClearedOrderIdSet(cleanCust);
+
+
+
+    try {
+
+      let raw = null;
+
+      const query = `action=getOrdersByCustomer&custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(token)}&sheetName=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}&_t=${Date.now()}`;
+
+      try {
+
+        const res = await fetch(`${APPS_SCRIPT_URL}?${query}`);
+
+        if (res.ok) raw = await res.json();
+
+      } catch (_) {}
+
+
+
+      if (!raw || (!Array.isArray(raw.orders) && !(raw.data && Array.isArray(raw.data.orders)))) {
+
+        raw = await fetchViaJsonp(`${APPS_SCRIPT_URL}?custId=${encodeURIComponent(cleanCust)}&sessionToken=${encodeURIComponent(token)}&sheetName=${encodeURIComponent(CUSTOMER_HISTORY_SHEET_NAME)}`, 'getOrdersByCustomer');
+
+      }
+
+
+
+      const rawOrders = (raw && Array.isArray(raw.orders))
+
+        ? raw.orders
+
+        : ((raw && raw.data && Array.isArray(raw.data.orders)) ? raw.data.orders : []);
+
+
+
+      const rawHistoryCell = raw?.history ?? raw?.historyJson ?? raw?.data?.history ?? raw?.data?.historyJson ?? '';
+
+      const sheetHistoryOrders = parseHistoryEntriesFromSheetCell(
+
+        rawHistoryCell,
+
+        cleanCust,
+
+        document.getElementById('custName')?.value || ''
+
+      );
+
+
+
+      const serverOrders = [...rawOrders, ...sheetHistoryOrders];
+
+
+
+      if (serverOrders.length > 0) {
+
+        const existingAll = getAllSavedOrders();
+
+        const existingById = new Map();
+
+        existingAll.forEach(o => {
+
+          const oid = String(o.id || o.orderId || '').trim();
+
+          if (oid) existingById.set(oid, o);
+
+        });
+
+
+
+        const cancelledSet = getCancelledOrderIdSet(cleanCust);
+
+
+
+        serverOrders.forEach(so => {
+
+          const oid = String(so.id || so.orderId || '').trim();
+
+          if (!oid || clearedSet.has(oid)) return;
+
+          const prev = existingById.get(oid) || {};
+
+          const serverItems = Array.isArray(so.items) && so.items.length > 0 ? so.items : null;
+
+          const prevItems = Array.isArray(prev.items) && prev.items.length > 0 ? prev.items : [];
+
+          const mergedItems = serverItems || prevItems;
+
+          const mergedRecord = {
+
+            ...prev,
+
+            ...so,
+
+            id: oid,
+
+            custId: so.custId || prev.custId || cleanCust,
+
+            custName: so.custName || prev.custName || '',
+
+            orderDate: cleanDisplayText(so.orderDate || prev.orderDate),
+
+            orderTime: cleanDisplayText(so.orderTime || prev.orderTime),
+
+            pickupDate: cleanDisplayText(so.pickupDate || prev.pickupDate),
+
+            pickupTime: cleanDisplayText(so.pickupTime || prev.pickupTime),
+
+            deliveryType: so.deliveryType || prev.deliveryType || '-',
+
+            address: so.address || prev.address || '-',
+
+            remark: so.remark !== undefined ? so.remark : (prev.remark || '-'),
+
+            carrierPhone: resolveCarrierPhone(so) || resolveCarrierPhone(prev) || '',
+
+            status: cancelledSet.has(oid) ? 'ยกเลิกออร์เดอร์' : (so.status || prev.status || ''),
+
+            cancelled: cancelledSet.has(oid) || so.cancelled === true || prev.cancelled === true,
+
+            items: mergedItems,
+
+            itemCount: Number(so.itemCount || mergedItems.length || prev.itemCount || 0)
+
+          };
+
+          const recomputed = computeRecordTotals(mergedRecord);
+
+          mergedRecord.totalQty = recomputed.items.length > 0 ? recomputed.totalOrderedQty : Number(so.totalQty || prev.totalQty || 0);
+
+          mergedRecord.totalAmount = formatMoney2(recomputed.grandTotal);
+
+          existingById.set(oid, mergedRecord);
+
+        });
+
+
+
+        const mergedList = Array.from(existingById.values())
+
+          .filter(o => {
+
+            const oid = String(o.id || o.orderId || '').trim();
+
+            const oCust = String(o.custId || '').trim().toLowerCase();
+
+            return !(oCust === cleanCust.toLowerCase() && clearedSet.has(oid));
+
+          })
+
+          .slice(0, 200);
+
+        setAllSavedOrders(mergedList);
+
+        if (document.getElementById('historyScreen')?.classList.contains('active')) {
+
+          renderSavedHistoryList(selectedHistoryIndex);
+
+        }
+
+        if (document.getElementById('invoiceScreen')?.classList.contains('active') && activeInvoiceOrderId) {
+
+          const freshInvRec = mergedList.find(r => String(r.id || r.orderId || '').trim() === activeInvoiceOrderId);
+
+          if (freshInvRec) {
+
+            renderInvoiceContent(freshInvRec);
+
+          }
+
+        }
+
+      }
+
+    } catch (_) {}
 
   }
 
@@ -14132,7 +14198,51 @@
 
     if (!validateRequiredOrderFields('summaryValidationNote')) {
 
-      playFailSound1();
+      return;
+
+    }
+
+
+
+    ensureProductKeys();
+
+    const items = [];
+
+    productsData.forEach((item, idx) => {
+
+      const key = getItemCardKey(item, idx);
+
+      const qty = cartQuantities[key] || 0;
+
+      if (qty > 0) {
+
+        items.push({
+
+          code: getItemCode(item, idx),
+
+          barcode: item.barcode || '-',
+
+          name: item.name,
+
+          unit: item.unit || 'ชิ้น',
+
+          price: Number(item.price || 0),
+
+          qty,
+
+          subtotal: qty * Number(item.price || 0)
+
+        });
+
+      }
+
+    });
+
+
+
+    if (items.length === 0) {
+
+      setValidationNote('กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนส่งคำสั่งซื้อ', 'summaryValidationNote');
 
       return;
 
@@ -14140,69 +14250,57 @@
 
 
 
-    const selectedItems = getSelectedItemsList();
+    const submitBtn = document.getElementById('submitOrderBtn');
 
-    if (selectedItems.length === 0) {
+    const origText = submitBtn.innerHTML;
 
-      setValidationNote('ไม่พบรายการสินค้าที่เลือก', 'summaryValidationNote');
+    submitBtn.disabled = true;
 
-      playFailSound1();
-
-      return;
-
-    }
+    submitBtn.innerHTML = '<span>Saving...</span>';
 
 
-
-    const btn = document.getElementById('submitOrderBtn');
-
-    const originalHtml = btn.innerHTML;
-
-    btn.disabled = true;
-
-    btn.textContent = 'กำลังบันทึก...';
-
-
-
-    const { total } = calculateTotal();
 
     const stamp = formatStampDateTime(new Date());
 
-    const orderId = 'ORD-' + Date.now();
+    const activeCustId = document.getElementById('custId').value.trim();
 
-    const custIdVal = document.getElementById('custId').value.trim();
+    const activeCustName = document.getElementById('custName').value.trim();
 
-    const custNameVal = document.getElementById('custName').value.trim();
+    const newOrderId = 'ORD-' + Date.now();
+
+    const sessionToken = activeSessionToken || getOrCreateSessionToken(activeCustId);
 
 
 
     const payload = {
 
-      orderId: orderId,
+      action: 'saveOrder',
+
+      orderId: newOrderId,
+
+      sessionToken: sessionToken,
 
       orderDate: stamp.orderDate,
 
       orderTime: stamp.orderTime,
 
-      custId: custIdVal,
+      custId: activeCustId,
 
-      custName: custNameVal,
-
-      pickupDate: formatIsoDateToDMY(document.getElementById('pickupDate').value),
-
-      pickupTime: document.getElementById('pickupTime').value.trim(),
-
-      deliveryType: document.getElementById('deliveryType').value.trim(),
+      custName: activeCustName,
 
       address: document.getElementById('address').value.trim(),
 
+      deliveryType: document.getElementById('deliveryType').value,
+
+      pickupTime: document.getElementById('pickupTime').value,
+
+      pickupDate: formatThaiDateDisplay(document.getElementById('pickupDate').value),
+
       remark: document.getElementById('remark').value.trim(),
 
-      totalAmount: formatMoney2(total),
+      totalAmount: document.getElementById('totalAmount').value,
 
-      sessionToken: activeSessionToken || getOrCreateSessionToken(custIdVal),
-
-      items: selectedItems
+      items
 
     };
 
@@ -14210,19 +14308,13 @@
 
     try {
 
-      saveOrderRecord(payload, selectedItems, orderId);
+      saveOrderRecord(payload, items, newOrderId);
 
-      const customerHistorySync = buildCustomerHistorySyncPayload(custIdVal, custNameVal);
+      const customerHistorySync = buildCustomerHistorySyncPayload(activeCustId, activeCustName);
 
-      const postPayload = {
+      payload.customerHistorySheet = CUSTOMER_HISTORY_SHEET_NAME;
 
-        ...payload,
-
-        customerHistorySheet: CUSTOMER_HISTORY_SHEET_NAME,
-
-        customerHistorySync
-
-      };
+      payload.customerHistorySync = customerHistorySync;
 
 
 
@@ -14236,7 +14328,7 @@
 
             .withFailureHandler(reject)
 
-            .saveOrder(postPayload);
+            .saveOrder(payload);
 
         });
 
@@ -14248,9 +14340,9 @@
 
           mode: 'no-cors',
 
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          headers: { 'Content-Type': 'application/json' },
 
-          body: JSON.stringify(postPayload)
+          body: JSON.stringify(payload)
 
         });
 
@@ -14258,23 +14350,19 @@
 
 
 
-      clearDraftCartForCustomer(custIdVal);
-
       playCoinSound();
 
       document.getElementById('successModal').classList.add('active');
 
-    } catch (err) {
+    } catch (error) {
 
-      playFailSound1();
-
-      setValidationNote('ส่งคำสั่งซื้อไม่สำเร็จ: ' + err.message, 'summaryValidationNote');
+      setValidationNote('ส่งคำสั่งซื้อไม่สำเร็จ กรุณาลองอีกครั้ง: ' + error.message, 'summaryValidationNote');
 
     } finally {
 
-      btn.disabled = false;
+      submitBtn.disabled = false;
 
-      btn.innerHTML = originalHtml;
+      submitBtn.innerHTML = origText;
 
     }
 
@@ -14286,49 +14374,61 @@
 
     document.getElementById('successModal').classList.remove('active');
 
+    document.getElementById('summaryScreen').classList.remove('active');
+
+    document.getElementById('historyScreen').classList.remove('active');
+
+    document.getElementById('cartScreen')?.classList.remove('active');
+
+    document.getElementById('orderScreen').style.display = 'flex';
+
+    window.scrollTo(0, 0);
+
+
+
     cartQuantities = {};
 
     clearDraftCartForCustomer();
 
+    document.getElementById('searchProduct').value = '';
 
+    const catSelect = document.getElementById('categorySelect');
 
-    document.getElementById('address').value = '';
+    if (catSelect) {
 
-    document.getElementById('pickupTime').value = '';
+      catSelect.value = ALL_PRODUCTS_CAT_VALUE;
+
+      catSelect.classList.remove('has-filter');
+
+      syncCustomDropdown('categorySelect');
+
+      syncCategoryFunnelButton();
+
+    }
 
     document.getElementById('deliveryType').value = '';
 
+    document.getElementById('pickupTime').value = '';
+
+    document.getElementById('address').value = '';
+
     document.getElementById('remark').value = '';
-
-    document.getElementById('searchProduct').value = '';
-
-    document.getElementById('categorySelect').value = ALL_PRODUCTS_CAT_VALUE;
-
-    document.getElementById('categorySelect').classList.remove('has-filter');
-
-    syncCustomDropdown('categorySelect');
-
-    syncCategoryFunnelButton();
-
-    renderCategoryPills();
 
     syncAddressFieldState();
 
     setDefaultNextDay();
 
-    updateRedFieldColors();
+    clearMissingHighlight('address', 'addressBox');
+
+    clearMissingHighlight('pickupTime', 'pickupTimeBox');
+
+    clearMissingHighlight('deliveryType', 'deliveryTypeBox');
 
     setValidationNote('', 'orderValidationNote');
 
     setValidationNote('', 'summaryValidationNote');
 
-
-
-    document.getElementById('summaryScreen').classList.remove('active');
-
-    document.getElementById('historyScreen').classList.remove('active');
-
-    document.getElementById('orderScreen').style.display = 'flex';
+    updateRedFieldColors();
 
     renderProducts();
 
@@ -14340,795 +14440,153 @@
 
     if (activeCust) fetchCustomerFavorites(activeCust, false);
 
-    window.scrollTo(0, 0);
+  }
+
+
+
+  function getNextDayDateObj() {
+
+    const d = new Date();
+
+    d.setDate(d.getDate() + 1);
+
+    return d;
 
   }
+
+
+
+  function formatDateInput(dateObj) {
+
+    const y = dateObj.getFullYear();
+
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+
+    const d = String(dateObj.getDate()).padStart(2, '0');
+
+    return `${y}-${m}-${d}`;
+
+  }
+
+
+
+  function formatThaiDateDisplay(isoDate) {
+
+    if (!isoDate) return '-';
+
+    const [y, m, d] = isoDate.split('-');
+
+    return `${d}/${m}/${y}`;
+
+  }
+
+
+
+  function setDefaultNextDay() {
+
+    const minStr = formatDateInput(getNextDayDateObj());
+
+    const input = document.getElementById('pickupDate');
+
+    input.min = minStr;
+
+    input.value = minStr;
+
+    updateRedFieldColors();
+
+  }
+
+
+
+  function enforceNextDayDate() {
+
+    const input = document.getElementById('pickupDate');
+
+    const minStr = formatDateInput(getNextDayDateObj());
+
+    if (!input.value || input.value < minStr) {
+
+      input.value = minStr;
+
+    }
+
+  }
+
+
+
+  // ป้องกันการซูมเข้า-ออกบน iOS Safari และ Android (Pinch-to-zoom, Double-tap zoom, Ctrl+Wheel)
+
+  document.addEventListener('gesturestart', function(e) {
+
+    e.preventDefault();
+
+  }, { passive: false });
+
+  document.addEventListener('gesturechange', function(e) {
+
+    e.preventDefault();
+
+  }, { passive: false });
+
+  document.addEventListener('gestureend', function(e) {
+
+    e.preventDefault();
+
+  }, { passive: false });
+
+
+
+  document.addEventListener('touchmove', function(e) {
+
+    if (e.touches && e.touches.length > 1) {
+
+      e.preventDefault();
+
+    }
+
+  }, { passive: false });
+
+
+
+  let lastTouchEndTime = 0;
+
+  document.addEventListener('touchend', function(e) {
+
+    const now = Date.now();
+
+    if (now - lastTouchEndTime <= 300) {
+
+      const target = e.target;
+
+      const isInteractive = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.tagName === 'BUTTON');
+
+      if (!isInteractive) {
+
+        e.preventDefault();
+
+      }
+
+    }
+
+    lastTouchEndTime = now;
+
+  }, { passive: false });
+
+
+
+  document.addEventListener('wheel', function(e) {
+
+    if (e.ctrlKey) {
+
+      e.preventDefault();
+
+    }
+
+  }, { passive: false });
 
 </script>
 
 
-
-<!-- ================= PRODUCT DETAIL POPUP ADDON (ไม่แก้ไขโค้ดเดิม) ================= -->
-
-<style id="productDetailPopupStyles">
-
-  .pd-clickable-img {
-
-    cursor: zoom-in;
-
-    transition: transform 0.14s ease;
-
-  }
-
-  .pd-clickable-img:hover {
-
-    transform: scale(1.03);
-
-  }
-
-  .pd-backdrop {
-
-    display: none;
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 9998;
-
-    background: rgba(16, 37, 56, 0.58);
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 16px;
-
-  }
-
-  .pd-backdrop.open {
-
-    display: flex;
-
-  }
-
-  .pd-card {
-
-    position: relative;
-
-    width: 100%;
-
-    max-width: 390px;
-
-    background: #ffffff;
-
-    border: 2px solid var(--lotus-yellow-dark, #e3b424);
-
-    border-radius: 14px;
-
-    box-shadow: 0 18px 42px rgba(16, 37, 56, 0.3);
-
-    padding: 16px 16px 14px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 10px;
-
-    animation: popupPopIn 0.2s ease-out;
-
-  }
-
-  .pd-close-btn {
-
-    position: absolute;
-
-    top: 8px;
-
-    right: 8px;
-
-    width: 30px;
-
-    height: 30px;
-
-    border-radius: 999px;
-
-    border: 1px solid #cbd5e1;
-
-    background: #f8fafc;
-
-    color: #102538;
-
-    font-size: 16px;
-
-    font-weight: 800;
-
-    line-height: 1;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    cursor: pointer;
-
-    z-index: 3;
-
-  }
-
-  .pd-close-btn:hover {
-
-    background: #e2e8f0;
-
-  }
-
-  .pd-img-wrap {
-
-    width: 100%;
-
-    height: 220px;
-
-    background: #f8fafc;
-
-    border: 1px solid #e2e8f0;
-
-    border-radius: 10px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 10px;
-
-    position: relative;
-
-    overflow: hidden;
-
-  }
-
-  .pd-img-wrap img {
-
-    max-width: 100%;
-
-    max-height: 100%;
-
-    object-fit: contain;
-
-  }
-
-  .pd-price-badge {
-
-    position: absolute;
-
-    bottom: 8px;
-
-    right: 8px;
-
-    background: #d92d20;
-
-    color: #ffffff;
-
-    font-family: 'Prompt', 'Sarabun', sans-serif;
-
-    font-size: 14px;
-
-    font-weight: 800;
-
-    padding: 3px 10px;
-
-    border-radius: 7px;
-
-    box-shadow: 0 2px 6px rgba(217, 45, 32, 0.35);
-
-  }
-
-  .pd-name {
-
-    font-family: 'Prompt', 'Sarabun', sans-serif;
-
-    font-size: 15.5px;
-
-    font-weight: 800;
-
-    color: #102538;
-
-    line-height: 1.35;
-
-    word-break: break-word;
-
-  }
-
-  .pd-meta-grid {
-
-    display: grid;
-
-    grid-template-columns: auto 1fr;
-
-    gap: 4px 10px;
-
-    font-size: 13px;
-
-    background: #f8fafc;
-
-    border: 1px solid #e2e8f0;
-
-    border-radius: 8px;
-
-    padding: 8px 10px;
-
-  }
-
-  .pd-meta-label {
-
-    font-weight: 700;
-
-    color: #475467;
-
-    white-space: nowrap;
-
-  }
-
-  .pd-meta-val {
-
-    font-weight: 700;
-
-    color: #102538;
-
-    word-break: break-all;
-
-  }
-
-  .pd-desc {
-
-    font-size: 12.5px;
-
-    line-height: 1.45;
-
-    color: #334155;
-
-    background: #fffbeb;
-
-    border: 1px solid #f3e2a3;
-
-    border-radius: 8px;
-
-    padding: 7px 10px;
-
-    max-height: 84px;
-
-    overflow-y: auto;
-
-  }
-
-  .pd-desc:empty {
-
-    display: none;
-
-  }
-
-  .pd-qty-bar {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 10px;
-
-    padding-top: 2px;
-
-  }
-
-  .pd-qty-controls {
-
-    display: grid;
-
-    grid-template-columns: 36px 56px 36px;
-
-    gap: 5px;
-
-    align-items: center;
-
-  }
-
-  .pd-qty-controls .qty-btn {
-
-    height: 36px;
-
-    min-height: 36px;
-
-    font-size: 18px;
-
-    border-radius: 7px;
-
-  }
-
-  .pd-qty-controls .qty-input {
-
-    height: 36px;
-
-    min-height: 36px;
-
-    font-size: 16px;
-
-    border-radius: 7px;
-
-  }
-
-  .pd-line-total {
-
-    font-family: 'Prompt', 'Sarabun', sans-serif;
-
-    font-size: 14px;
-
-    font-weight: 800;
-
-    color: var(--lotus-green-dark, #1f7d6c);
-
-    text-align: right;
-
-  }
-
-  .pd-done-btn {
-
-    width: 100%;
-
-    height: 40px;
-
-    border: none;
-
-    border-radius: 8px;
-
-    background: var(--lotus-green, #269984);
-
-    color: #ffffff;
-
-    font-family: 'Prompt', 'Sarabun', sans-serif;
-
-    font-size: 14px;
-
-    font-weight: 700;
-
-    cursor: pointer;
-
-  }
-
-  .pd-done-btn:hover {
-
-    background: var(--lotus-green-dark, #1f7d6c);
-
-  }
-
-  .pd-card-detail-btn {
-
-    background: #eef2f6;
-
-    border: 1px solid #dce3ec;
-
-    color: #102538;
-
-    border-radius: 5px;
-
-    padding: 1px 5px;
-
-    font-size: 9px;
-
-    font-weight: 700;
-
-    cursor: pointer;
-
-    flex-shrink: 0;
-
-    white-space: nowrap;
-
-  }
-
-  .pd-card-detail-btn:hover {
-
-    background: #dce3ec;
-
-  }
-
-</style>
-
-
-
-<div id="productDetailBackdrop" class="pd-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdNameTitle">
-
-  <div class="pd-card" onclick="event.stopPropagation()">
-
-    <button type="button" class="pd-close-btn" id="pdCloseBtn" aria-label="ปิดหน้าต่าง">×</button>
-
-    <div class="pd-img-wrap">
-
-      <img id="pdImg" src="" alt="" referrerpolicy="no-referrer">
-
-      <span id="pdPriceBadge" class="pd-price-badge">฿0.00</span>
-
-    </div>
-
-    <div id="pdNameTitle" class="pd-name">-</div>
-
-    <div class="pd-meta-grid">
-
-      <div class="pd-meta-label">รหัสสินค้า</div>
-
-      <div class="pd-meta-val" id="pdCode">-</div>
-
-      <div class="pd-meta-label">บาร์โค๊ด</div>
-
-      <div class="pd-meta-val" id="pdBarcode">-</div>
-
-      <div class="pd-meta-label">หน่วยขาย</div>
-
-      <div class="pd-meta-val" id="pdUnit">-</div>
-
-      <div class="pd-meta-label">หมวดหมู่</div>
-
-      <div class="pd-meta-val" id="pdCategory">-</div>
-
-    </div>
-
-    <div id="pdDesc" class="pd-desc"></div>
-
-    <div class="pd-qty-bar">
-
-      <div class="pd-qty-controls">
-
-        <button type="button" class="qty-btn" id="pdMinusBtn">-</button>
-
-        <input type="number" class="qty-input" id="pdQtyInput" min="0" inputmode="numeric" pattern="[0-9]*" placeholder="0">
-
-        <button type="button" class="qty-btn" id="pdPlusBtn">+</button>
-
-      </div>
-
-      <div id="pdLineTotal" class="pd-line-total">รวม ฿0.00</div>
-
-    </div>
-
-    <button type="button" class="pd-done-btn" id="pdDoneBtn">ตกลง / ปิดหน้าต่าง</button>
-
-  </div>
-
-</div>
-
-
-
-<script id="productDetailPopupScript">
-
-  (function() {
-
-    let activePdItem = null;
-
-    let activePdKey = '';
-
-
-
-    const backdrop = document.getElementById('productDetailBackdrop');
-
-    const closeBtn = document.getElementById('pdCloseBtn');
-
-    const doneBtn = document.getElementById('pdDoneBtn');
-
-    const imgEl = document.getElementById('pdImg');
-
-    const priceEl = document.getElementById('pdPriceBadge');
-
-    const nameEl = document.getElementById('pdNameTitle');
-
-    const codeEl = document.getElementById('pdCode');
-
-    const barcodeEl = document.getElementById('pdBarcode');
-
-    const unitEl = document.getElementById('pdUnit');
-
-    const catEl = document.getElementById('pdCategory');
-
-    const descEl = document.getElementById('pdDesc');
-
-    const minusBtn = document.getElementById('pdMinusBtn');
-
-    const plusBtn = document.getElementById('pdPlusBtn');
-
-    const qtyInput = document.getElementById('pdQtyInput');
-
-    const lineTotalEl = document.getElementById('pdLineTotal');
-
-
-
-    function closeProductDetail() {
-
-      backdrop.classList.remove('open');
-
-      activePdItem = null;
-
-      activePdKey = '';
-
-      if (typeof renderProducts === 'function') {
-
-        renderProducts();
-
-      }
-
-    }
-
-
-
-    function syncPopupQtyUI() {
-
-      if (!activePdItem || !activePdKey) return;
-
-      const qty = Math.max(0, Number(cartQuantities[activePdKey] || 0));
-
-      const price = Number(activePdItem.price || 0);
-
-      qtyInput.value = qty > 0 ? qty : '';
-
-      lineTotalEl.textContent = qty > 0
-
-        ? `รวม ${formatMoney2(qty * price)}`
-
-        : 'รวม ฿0.00';
-
-    }
-
-
-
-    function setPopupQty(val) {
-
-      if (!activePdItem || !activePdKey) return;
-
-      const cleanQty = Math.max(0, parseInt(val, 10) || 0);
-
-      if (cleanQty > 0) {
-
-        cartQuantities[activePdKey] = cleanQty;
-
-      } else {
-
-        delete cartQuantities[activePdKey];
-
-      }
-
-      if (typeof saveDraftCartForCustomer === 'function') saveDraftCartForCustomer();
-
-      if (typeof calculateTotal === 'function') calculateTotal();
-
-      syncPopupQtyUI();
-
-    }
-
-
-
-    function openProductDetail(item) {
-
-      if (!item) return;
-
-      if (typeof ensureProductKeys === 'function') ensureProductKeys();
-
-      activePdItem = item;
-
-      activePdKey = item._cardKey || getItemCardKey(item, productsData.indexOf(item));
-
-
-
-      imgEl.src = formatImageUrl(item.image);
-
-      imgEl.alt = item.name || '';
-
-      imgEl.onerror = function() {
-
-        this.onerror = null;
-
-        this.src = FALLBACK_IMG;
-
-      };
-
-
-
-      const price = Number(item.price || 0);
-
-      const unit = item.unit || 'ชิ้น';
-
-      priceEl.textContent = `${formatMoney2(price)} / ${unit}`;
-
-      nameEl.textContent = item.name || '-';
-
-      codeEl.textContent = (typeof getItemCode === 'function' ? getItemCode(item) : (item.code || '-')) || '-';
-
-      barcodeEl.textContent = item.barcode ? String(item.barcode).trim() : '-';
-
-      unitEl.textContent = unit;
-
-      catEl.textContent = item.category || 'สินค้าทั่วไป';
-
-
-
-      const descText = String(item.description || item.detail || item.details || item.note || item.remark || '').trim();
-
-      descEl.textContent = descText;
-
-
-
-      syncPopupQtyUI();
-
-      backdrop.classList.add('open');
-
-    }
-
-
-
-    function findProductByCardEl(cardEl) {
-
-      if (!cardEl || !Array.isArray(productsData)) return null;
-
-      const metaEl = cardEl.querySelector('.code-barcode-text');
-
-      const nameBoxEl = cardEl.querySelector('.card-name-box');
-
-      if (metaEl) {
-
-        const parts = (metaEl.textContent || '').split('|').map(s => s.trim());
-
-        const codePart = parts[0] || '';
-
-        const barcodePart = parts[1] || '';
-
-        const unitElText = (cardEl.querySelector('.unit-badge')?.textContent || '').trim();
-
-
-
-        const exactMatch = productsData.find(p => {
-
-          const pCode = (typeof getItemCode === 'function' ? getItemCode(p) : String(p.code || '')).trim();
-
-          const pBarcode = String(p.barcode || '-').trim();
-
-          const pUnit = String(p.unit || 'ชิ้น').trim();
-
-          return pCode === codePart && pBarcode === barcodePart && pUnit === unitElText;
-
-        });
-
-        if (exactMatch) return exactMatch;
-
-
-
-        const codeMatch = productsData.find(p => {
-
-          const pCode = (typeof getItemCode === 'function' ? getItemCode(p) : String(p.code || '')).trim();
-
-          return codePart && pCode === codePart;
-
-        });
-
-        if (codeMatch) return codeMatch;
-
-      }
-
-
-
-      if (nameBoxEl) {
-
-        const titleName = (nameBoxEl.getAttribute('title') || nameBoxEl.textContent || '').trim();
-
-        return productsData.find(p => String(p.name || '').trim() === titleName) || null;
-
-      }
-
-      return null;
-
-    }
-
-
-
-    backdrop.addEventListener('click', closeProductDetail);
-
-    closeBtn.addEventListener('click', closeProductDetail);
-
-    doneBtn.addEventListener('click', closeProductDetail);
-
-    minusBtn.addEventListener('click', () => setPopupQty((cartQuantities[activePdKey] || 0) - 1));
-
-    plusBtn.addEventListener('click', () => setPopupQty((cartQuantities[activePdKey] || 0) + 1));
-
-    qtyInput.addEventListener('input', () => setPopupQty(qtyInput.value));
-
-    qtyInput.addEventListener('change', () => setPopupQty(qtyInput.value));
-
-
-
-    document.addEventListener('keydown', (e) => {
-
-      if (e.key === 'Escape' && backdrop.classList.contains('open')) {
-
-        closeProductDetail();
-
-      }
-
-    });
-
-
-
-    // เปิด Popup เมื่อแตะที่รูปสินค้า ชื่อสินค้า หรือปุ่ม "ดูรายละเอียด" ในหน้าหลัก
-
-    const productGridEl = document.getElementById('productGrid');
-
-    if (productGridEl) {
-
-      productGridEl.addEventListener('click', (e) => {
-
-        const imgBox = e.target.closest('.card-img-box');
-
-        const nameBox = e.target.closest('.card-name-box');
-
-        const detailBtn = e.target.closest('.pd-card-detail-btn');
-
-        if (!imgBox && !nameBox && !detailBtn) return;
-
-
-
-        const cardEl = e.target.closest('.product-card');
-
-        if (!cardEl) return;
-
-        const found = findProductByCardEl(cardEl);
-
-        if (found) {
-
-          e.stopPropagation();
-
-          openProductDetail(found);
-
-        }
-
-      });
-
-
-
-      // เพิ่มปุ่ม "ดู" เล็กๆ ข้างหน่วยสินค้าอัตโนมัติ โดยไม่แตะฟังก์ชัน buildProductCardElement เดิม
-
-      const decorateCards = () => {
-
-        productGridEl.querySelectorAll('.product-card').forEach(cardEl => {
-
-          const img = cardEl.querySelector('.card-img-box img');
-
-          if (img && !img.classList.contains('pd-clickable-img')) {
-
-            img.classList.add('pd-clickable-img');
-
-            img.setAttribute('title', 'แตะเพื่อดูรายละเอียดสินค้า');
-
-          }
-
-        });
-
-      };
-
-
-
-      const observer = new MutationObserver(decorateCards);
-
-      observer.observe(productGridEl, { childList: true, subtree: true });
-
-      decorateCards();
-
-    }
-
-
-
-    window.openProductDetail = openProductDetail;
-
-  })();
-
-</script>
 
 </body>
 
